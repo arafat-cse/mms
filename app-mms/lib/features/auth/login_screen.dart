@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/config/app_config.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
@@ -50,7 +51,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     });
     try {
       await ref.read(authProvider.notifier).login(
-            server: _server.text,
+            server: AppConfig.serverEditable ? _server.text : null,
             email: _email.text,
             password: _password.text,
           );
@@ -58,7 +59,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       if (mounted) {
         setState(() {
           _error = e;
-          if (e.isNetwork) _showServer = true;
+          if (e.isNetwork && AppConfig.serverEditable) _showServer = true;
         });
       }
     } finally {
@@ -103,6 +104,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     const SizedBox(height: 12),
                     const Center(child: LanguageSwitch()),
                     const SizedBox(height: 12),
+                    if (AppConfig.missingServer) ...[
+                      NoticeBox(text: l.appNotConfigured, tone: Tone.red, icon: Icons.error_outline),
+                      const SizedBox(height: 16),
+                    ],
                     if (reason != null && _error == null) ...[
                       NoticeBox(text: reason, tone: Tone.amber),
                       const SizedBox(height: 16),
@@ -139,13 +144,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2))
                           : Text(l.logIn),
                     ),
-                    const SizedBox(height: 16),
-                    TextButton.icon(
-                      onPressed: () => setState(() => _showServer = !_showServer),
-                      icon: Icon(_showServer ? Icons.expand_less : Icons.expand_more),
-                      label: Text(l.websiteAddress),
-                    ),
-                    if (_showServer) ...[
+                    // Families never see this: only debug builds (testing against the developer's PC).
+                    if (AppConfig.serverEditable) ...[
+                      const SizedBox(height: 16),
+                      TextButton.icon(
+                        onPressed: () => setState(() => _showServer = !_showServer),
+                        icon: Icon(_showServer ? Icons.expand_less : Icons.expand_more),
+                        label: Text(l.websiteAddress),
+                      ),
+                    ],
+                    if (AppConfig.serverEditable && _showServer) ...[
                       TextFormField(
                         controller: _server,
                         keyboardType: TextInputType.url,

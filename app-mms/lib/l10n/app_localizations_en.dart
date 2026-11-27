@@ -252,7 +252,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get websiteHelper =>
-      'Given by the company, for example https://smartmms.com';
+      'Test builds only. The real app has the website built in.';
+
+  @override
+  String get appNotConfigured =>
+      'This copy of the app was made without the website address. Please get the app again from the company.';
 
   @override
   String get typeWebsite => 'Type the website address.';

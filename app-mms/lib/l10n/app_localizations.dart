@@ -557,8 +557,14 @@ abstract class AppLocalizations {
   /// No description provided for @websiteHelper.
   ///
   /// In en, this message translates to:
-  /// **'Given by the company, for example https://smartmms.com'**
+  /// **'Test builds only. The real app has the website built in.'**
   String get websiteHelper;
+
+  /// No description provided for @appNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'This copy of the app was made without the website address. Please get the app again from the company.'**
+  String get appNotConfigured;
 
   /// No description provided for @typeWebsite.
   ///

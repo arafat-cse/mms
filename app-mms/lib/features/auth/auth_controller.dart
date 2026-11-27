@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/config/app_config.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/providers.dart';
 import '../../core/push/push_service.dart';
@@ -95,13 +96,16 @@ class AuthController extends Notifier<AuthState> {
   }
 
   /// Throws [ApiException] with field errors for the login form.
+  /// [server] is only used by debug builds (developer testing); the real app has the address built in.
   Future<void> login({
-    required String server,
+    String? server,
     required String email,
     required String password,
   }) async {
     final api = ref.read(apiClientProvider);
-    final normalized = SessionStorage.normalizeServer(server);
+    final normalized = AppConfig.serverEditable && server != null && server.trim().isNotEmpty
+        ? SessionStorage.normalizeServer(server)
+        : AppConfig.defaultServer;
     api.configure(server: normalized);
     final json = asJson(await api.post('/auth/login', {
       'email': email.trim(),

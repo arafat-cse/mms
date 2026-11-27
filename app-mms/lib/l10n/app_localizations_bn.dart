@@ -251,7 +251,12 @@ class AppLocalizationsBn extends AppLocalizations {
   String get websiteAddress => 'ওয়েবসাইটের ঠিকানা';
 
   @override
-  String get websiteHelper => 'কোম্পানি দেবে, যেমন https://smartmms.com';
+  String get websiteHelper =>
+      'শুধু পরীক্ষার সংস্করণে। আসল অ্যাপে ওয়েবসাইট আগে থেকেই দেওয়া থাকে।';
+
+  @override
+  String get appNotConfigured =>
+      'অ্যাপের এই কপিতে ওয়েবসাইটের ঠিকানা দেওয়া হয়নি। কোম্পানি থেকে অ্যাপটি আবার নিন।';
 
   @override
   String get typeWebsite => 'ওয়েবসাইটের ঠিকানা লিখুন।';

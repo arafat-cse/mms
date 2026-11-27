@@ -57,11 +57,30 @@ HTTP: Dio. Token: flutter_secure_storage. Chart: fl_chart.
    flutter run                  # Android emulator: website = http://10.0.2.2:8000 (default)
    ```
    On a real phone on the same Wi-Fi, open "Website address" on the login screen and type the PC's
-   address, e.g. `http://192.168.0.10:8000`.
+   address, e.g. `http://192.168.0.10:8000`. That field exists **only in debug builds**.
 3. Demo login (after `php artisan migrate --seed`): `owner@smartmms.test` / `password`.
 
 Plain `http://` works only in **debug** builds (`android/app/src/debug/AndroidManifest.xml`).
 Release builds need the website on **https**.
+
+## Website address (built into the app)
+
+Families never type a website address: they log in with email + password only. The address of the
+live website is put into the app when it is built:
+
+```
+# firebase.json (copy firebase.example.json)
+"API_BASE_URL": "https://your-smartmms-website.com"
+
+flutter build apk --release --dart-define-from-file=firebase.json
+```
+
+- **Release build:** always uses that address; no address field on the login screen or in Profile.
+  A release build made without `API_BASE_URL` shows "made without the website address" on the login
+  screen instead of trying a wrong server.
+- **Debug build** (`flutter run`): default `http://10.0.2.2:8000` (the PC from the Android emulator);
+  a "Website address" field on the login screen lets the developer point it at another test server.
+- The website moves to a new address → build and hand out a new app version with the new `API_BASE_URL`.
 
 ## Languages (বাংলা / English)
 

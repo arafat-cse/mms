@@ -21,6 +21,8 @@ class SessionStorage {
   Future<void> clearToken() => _secure.delete(key: _tokenKey);
 
   Future<String> readServer() async {
+    // The real app always talks to the website it was built for.
+    if (!AppConfig.serverEditable) return AppConfig.defaultServer;
     final prefs = await SharedPreferences.getInstance();
     return prefs.getString(_serverKey) ?? AppConfig.defaultServer;
   }

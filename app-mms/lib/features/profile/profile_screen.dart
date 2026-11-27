@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/config/app_config.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/providers.dart';
 import '../../core/utils/labels.dart';
@@ -75,7 +76,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 InfoRow(l.email, Text(auth.user?.email ?? '')),
                 InfoRow(l.familyLabel, Text(auth.family?.name ?? '')),
                 InfoRow(l.role, Text(auth.isOwner ? l.owner : l.familyLogin)),
-                InfoRow(l.website, Text(server)),
+                if (AppConfig.serverEditable) InfoRow(l.website, Text(server)),
               ],
             ),
           ),
