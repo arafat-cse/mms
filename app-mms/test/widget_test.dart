@@ -1,0 +1,99 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:smartmms/core/network/api_exception.dart';
+import 'package:smartmms/core/storage/session_storage.dart';
+import 'package:smartmms/core/theme/app_theme.dart';
+import 'package:smartmms/core/utils/labels.dart';
+import 'package:smartmms/models/models.dart';
+
+/// Parsing of the shapes in API.md, with the same example values.
+void main() {
+  group('models', () {
+    test('Dose parses status, slot and local time', () {
+      final dose = Dose.fromJson({
+        'id': 10,
+        'schedule_id': 4,
+        'member': {'id': 2, 'name': 'Father', 'color': '#2563eb'},
+        'medicine': {'id': 1, 'name': 'Metformin', 'strength': '500 mg', 'kind': 'oral'},
+        'slot': 1,
+        'slot_label': 'Morning',
+        'dose_text': '1 tablet',
+        'insulin_units': null,
+        'meal': 'after_meal',
+        'scheduled_for': '2026-11-27T02:00:00Z',
+        'local_date': '2026-11-27',
+        'local_time': '08:00',
+        'status': {'key': 'confirmed', 'label': 'Taken', 'tone': 'green'},
+        'confirmed_at': '2026-11-27T02:03:00Z',
+        'confirmed_local_time': '08:03',
+        'snooze_count': 0,
+      });
+      expect(dose.medicine.label, 'Metformin 500 mg');
+      expect(dose.slot, 1);
+      expect(dose.localTime, '08:00');
+      expect(dose.status.tone, Tone.green);
+      expect(dose.member!.name, 'Father');
+    });
+
+    test('Member with and without a box', () {
+      final m = Member.fromJson({
+        'id': 2,
+        'name': 'Father',
+        'type': 'diabetic',
+        'glucose_low': '70',
+        'box': {'id': 3, 'serial': 'SMMS-0001', 'slot_count': 4, 'status': 'online'},
+      });
+      expect(m.isDiabetic, isTrue);
+      expect(m.glucoseLow, 70);
+      expect(m.box!.statusInfo.label, 'Online');
+      expect(Member.fromJson({'id': 1, 'name': 'Mother', 'box': null}).box, isNull);
+    });
+
+    test('Week rows always have 7 days', () {
+      final row = WeekRow.fromJson({
+        'time': '08:00',
+        'days': [
+          [
+            {'medicine_id': 1, 'name': 'Metformin', 'slot': 1},
+          ],
+        ],
+      });
+      expect(row.days.length, 7);
+      expect(row.days.first.single.name, 'Metformin');
+      expect(row.days.last, isEmpty);
+    });
+
+    test('Paginated list', () {
+      final page = PageOf.fromJson({
+        'data': [
+          {'id': 1, 'name': 'A', 'email': 'a@x.com'},
+        ],
+        'meta': {'current_page': 1, 'last_page': 3, 'total': 51},
+      }, FamilyLogin.fromJson);
+      expect(page.items.single.email, 'a@x.com');
+      expect(page.hasNext, isTrue);
+      expect(page.hasPrevious, isFalse);
+    });
+  });
+
+  group('helpers', () {
+    test('website address is normalised', () {
+      expect(SessionStorage.normalizeServer('smartmms.com/'), 'https://smartmms.com');
+      expect(SessionStorage.normalizeServer('http://10.0.2.2:8000/api/v1'), 'http://10.0.2.2:8000');
+    });
+
+    test('field errors match array items', () {
+      const e = ApiException(message: 'x', statusCode: 422, errors: {
+        'times.0': ['The time is not valid.'],
+      });
+      expect(e.field('times'), 'The time is not valid.');
+      expect(e.hasAny(['name', 'times']), isTrue);
+    });
+
+    test('labels', () {
+      expect(Labels.days([0, 1, 2, 3, 4, 5, 6]), 'Every day');
+      expect(Labels.days([3, 1]), 'Mon, Wed');
+      expect(Labels.units(8), '8 units');
+      expect(Labels.units(7.5), '7.5 units');
+    });
+  });
+}

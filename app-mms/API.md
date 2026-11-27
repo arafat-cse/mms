@@ -1,0 +1,180 @@
+# SmartMMS mobile API (`/api/v1`)
+
+Contract between the Laravel website and the Flutter app in this folder. Both sides must follow it exactly.
+Only **family logins** (`family_owner`, `family_user`) can use it. The company admin stays on the website.
+
+## General rules
+
+- Base URL: `{WEBSITE}/api/v1`. All requests send `Accept: application/json`; bodies are JSON.
+- Auth: `Authorization: Bearer {token}` (Laravel Sanctum personal access token, from `POST /auth/login`).
+- Times: every timestamp is UTC ISO 8601 (`2026-11-27T02:00:00Z`). Where the website shows a local time, the API **also** sends it already converted to the member's box timezone: `local_date` (`YYYY-MM-DD`), `local_time` (`HH:MM`). The app shows the `local_*` values and never converts by itself.
+- Lists that can grow are paginated: `{ "data": [...], "meta": { "current_page", "last_page", "per_page", "total" } }`. Query `?page=N`.
+- Writes reuse the website's rules (form requests, policies, services), so the error texts are the same as on the website.
+
+### Errors
+
+| HTTP | Body | When |
+|---|---|---|
+| 401 | `{ "message": "Unauthenticated." }` | No / bad / deleted token |
+| 401 | `{ "message": "...", "code": "account_disabled" }` | Login or family switched off (its tokens are deleted) |
+| 401 | `{ "message": "Your password was changed. Please log in again.", "code": "password_changed" }` | The password was changed or reset (on the website, by the owner or by the company) after this app logged in. The token is deleted; show the login screen |
+| 403 | `{ "message": "...", "code": "must_change_password" }` | Temporary password still in use. Allowed: `GET /me`, `PUT /me/password`, `POST /auth/logout` |
+| 403 | `{ "message": "..." }` | Not allowed (other family, owner-only action, company login) |
+| 404 | `{ "message": "Not found." }` | |
+| 422 | `{ "message": "...", "errors": { "field": ["text"] } }` | Validation; field names are the request field names |
+| 429 | `{ "message": "Too many attempts..." }` | Throttle |
+
+## Shared objects
+
+```jsonc
+// User
+{ "id": 1, "name": "Karim", "email": "owner@x.com", "role": "family_owner", "is_owner": true, "must_change_password": false }
+
+// Family
+{ "id": 1, "name": "Rahman Family", "has_diabetic_member": true }
+
+// BoxBrief
+{ "id": 3, "serial": "SMMS-0001", "name": "Father's box", "slot_count": 4,
+  "status": "online",                // online | offline | never
+  "last_seen_at": "…Z|null", "temp_alarm": false, "time_valid": true }
+
+// MemberBrief
+{ "id": 2, "name": "Father", "color": "#2563eb" }
+
+// Member
+{ "id": 2, "name": "Father", "relation": "Father", "age": 68, "color": "#2563eb", "notes": null,
+  "type": "diabetic",                // general | diabetic
+  "diabetes_type": "type2", "glucose_low": 70, "glucose_high": 180,
+  "box": BoxBrief | null }
+
+// Status (same labels as the website, DoseStatus)
+{ "key": "confirmed", "label": "Taken", "tone": "green" }
+// key: confirmed | missed | snoozed | due | pending ; tone: green | red | amber | gray ; label without emoji
+
+// Dose (one dose_logs row)
+{ "id": 10, "schedule_id": 4, "member": MemberBrief,
+  "medicine": { "id": 1, "name": "Metformin", "strength": "500 mg", "kind": "oral" },
+  "slot": 1, "slot_label": "Morning",          // slot null = no compartment
+  "dose_text": "1 tablet", "insulin_units": null, "insulin_type": null,
+  "meal": "after_meal",                         // any | before_meal | after_meal
+  "scheduled_for": "…Z", "local_date": "2026-11-27", "local_time": "08:00",
+  "status": Status, "confirmed_at": "…Z|null", "confirmed_local_time": "08:03|null", "snooze_count": 0 }
+
+// Schedule (one dose time)
+{ "id": 4, "medicine_id": 1, "time": "08:00", "days": [0,1,2,3,4,5,6], "days_label": "Every day",
+  "dose_text": "1 tablet", "insulin_units": null, "meal": "after_meal",
+  "start_date": "2026-11-01|null", "end_date": null, "enabled": true }
+
+// Medicine
+{ "id": 1, "member_id": 2, "name": "Metformin", "strength": "500 mg", "kind": "oral",   // oral | insulin
+  "insulin_type": null, "notes": null, "slot": 1, "slot_label": "Morning", "active": true,
+  "schedules": [Schedule] }
+
+// Box (full, Boxes page)
+BoxBrief + {
+  "member": MemberBrief | null, "rssi": -60, "signal": "Good", "firmware": "1.0.0",
+  "last_temp_c": 5.2, "temperature": { "state": "in_range", "label": "In range", "tone": "green" },
+  "slot_labels": ["Morning","Noon","Evening","Night"],
+  "settings": { "tz_offset_min": 360, "snooze_minutes": 10, "missed_after_minutes": 30, "sync_interval_sec": 60,
+                "buzzer_enabled": true, "temp_monitor": false, "temp_min": 2.0, "temp_max": 8.0 },
+  "test_pending": false,
+  "can_unassign": true,                       // owner only
+  "give_to": [MemberBrief]                    // members without a box (only when the box is free)
+}
+
+// GlucoseReading
+{ "id": 5, "member_id": 2, "value_mgdl": 140, "context": "fasting",  // fasting|before_meal|after_meal|bedtime|random
+  "level": { "key": "in_range", "label": "In range", "tone": "green" },   // low|in_range|high
+  "measured_at": "…Z", "local_date": "2026-11-27", "local_time": "07:30",
+  "note": null, "entered_by": "Karim" }
+
+// Login (family logins page)
+{ "id": 7, "name": "Rina", "email": "rina@x.com", "role": "family_user", "is_owner": false,
+  "active": true, "must_change_password": true, "created_at": "…Z" }
+```
+
+## Endpoints
+
+### Auth and profile
+| Method | Path | Body | Response |
+|---|---|---|---|
+| POST | `/auth/login` | `email, password, device_name` | `{ token, user: User, family: Family }`. Wrong email/password or a company login → 422 `errors.email = ["Wrong email or password."]` (neutral). Right password but switched off → 422 `errors.email` = "This login is switched off. Please contact support." / "This family account is switched off. Please contact support." (same as the website). 5 wrong tries per minute → 422 "Too many tries. Please wait N seconds and try again." |
+| POST | `/auth/logout` | – | 204, deletes the current token |
+| GET | `/me` | – | `{ user: User, family: Family }` |
+| PUT | `/me` | `name` | `{ user }` |
+| PUT | `/me/password` | `current_password, password, password_confirmation` | 204. Clears `must_change_password`. Other tokens of this user are deleted |
+
+### Board (home)
+`GET /board` →
+```jsonc
+{ "today_text": "Friday, 27 November",
+  "alerts": [ { "tone": "red", "type": "missed", "message": "Father missed 1 dose today." } ],
+  "members": [ { "member": Member, "doses": [Dose], "taken": 1, "total": 3 } ] }
+```
+(Alerts = the website's `BoardAlerts`, red first then amber; `type`: temperature | missed | glucose | offline | other. No `member_id`. Empty list = "No problems right now".)
+
+### Members
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/members` | `[Member]` |
+| GET | `/members/form-options?member={id?}` | `{ colors: ["#006699",…], relations: ["mother","father",…,"other"] (lowercase, same list as the website), diabetes_types: ["type1","type2","gestational","other"], free_boxes: [BoxBrief] }` (free boxes of the family + the member's own box). Another family's `member` → 403 |
+| GET | `/members/{id}` | `Member` |
+| POST | `/members` | `name, relation, age, color, notes, type, diabetes_type, glucose_low, glucose_high, device_id` → 201 `Member` |
+| PUT | `/members/{id}` | same → `Member`. Send the current `device_id` to keep the box; `null` takes it away (owner only, otherwise 403 and nothing is saved) |
+| DELETE | `/members/{id}` | owner only → 204 |
+
+### Medicines and dose times
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/medicines?member={id}` | `{ member: Member, medicines: [Medicine], week: { rows: [ { time: "08:00", days: [ [ {medicine_id, name, slot} ], … 7 lists Sun..Sat ] } ] } }`. Without `member` → first member. Another family's `member` → 403. No members yet → `{ message: "Add a family member first. …", member: null, medicines: [], week: { rows: [] } }` |
+| GET | `/members/{id}/compartments` | `[ { number: 1, label: "Morning", contents: ["Metformin"] } ]` (names of active medicines in it; empty list if no box) |
+| POST | `/medicines` | Wizard in one call: `member_id, name, strength, kind, insulin_type, notes, slot (null = no compartment), times: ["08:00","20:00"], days: [0..6], dose_text, insulin_units, meal, start_date, end_date` → 201 `{ medicine: Medicine, summary: "Father's box will beep at 08:00 and 20:00 and light compartment 1." }` |
+| GET | `/medicines/{id}` | `Medicine` |
+| PUT | `/medicines/{id}` | `name, strength, insulin_type, notes, slot` → `Medicine` |
+| PATCH | `/medicines/{id}/toggle` | switch off / on → `Medicine`. Switching on when its compartment is not usable any more → 422 `errors.slot` |
+| DELETE | `/medicines/{id}` | 204 (removes its history) |
+| POST | `/medicines/{id}/times` | `times[], days[], dose_text, insulin_units, meal, start_date, end_date` → 201 `[Schedule]` |
+| PUT | `/times/{id}` | `time, days[], dose_text, insulin_units, meal, start_date, end_date` → `Schedule` |
+| PATCH | `/times/{id}/toggle` | → `Schedule` |
+| DELETE | `/times/{id}` | 204 |
+
+### Boxes
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/boxes` | `[Box]` |
+| GET | `/boxes/{id}` | `Box` |
+| GET | `/meta/timezones` | `[ { offset_min: 360, label: "UTC+06:00 · Bangladesh (Dhaka)" } ]` |
+| PUT | `/boxes/{id}` | all settings fields (`tz_offset_min, snooze_minutes, missed_after_minutes, sync_interval_sec, buzzer_enabled, temp_monitor, temp_min, temp_max`) + `slot_labels` as a list (first = compartment 1, `""` = default name) → `Box` |
+| PATCH | `/boxes/{id}/assign` | `member_id` → `Box`. Member already has a box → 422 `errors.member_id` |
+| PATCH | `/boxes/{id}/unassign` | owner only → `Box` |
+| POST | `/boxes/{id}/test` | → `Box` (`test_pending: true`) |
+
+### History
+`GET /history?member=&from=YYYY-MM-DD&to=YYYY-MM-DD&status=&page=` (default last 7 days, status `confirmed|missed|snoozed|pending` like the website; 25 per page; only doses that already happened) →
+`{ summary: { taken, missed, snoozed, pending, open, on_time_percent, total }, filters: { member, from, to, status }, data: [Dose], meta }`
+(`open` = snoozed + pending; `on_time_percent` = taken / (taken + missed), null when both are 0. Another family's `member` → 422 `errors.member`.)
+
+`GET /history/export?…same` → `text/csv` file (same as the website).
+
+### Diabetes
+| Method | Path | Response |
+|---|---|---|
+| GET | `/diabetes` | `[ { member: Member, latest: GlucoseReading|null } ]` (diabetic members only) |
+| GET | `/diabetes/{member}` | `{ member, today_text, latest, stats: Stats (last 7 days), doses: { insulin: [Dose], other: [Dose] }, storage: Storage|null, disclaimer }`. A general (non-diabetic) member → 404, another family → 403 |
+| GET | `/diabetes/{member}/glucose?days=7|14|30&page=` | `{ days, stats: Stats, chart: [ { local: "2026-11-27T07:30", value, level } ], target: { low, high }, data: [GlucoseReading], meta }` |
+| GET | `/diabetes/{member}/glucose/export?days=` | CSV |
+| POST | `/diabetes/{member}/glucose` | `value_mgdl, context, measured_at ("YYYY-MM-DD HH:MM" local), note` → 201 `{ reading, safety_note: string|null }` |
+| PUT | `/glucose/{id}` | same → `{ reading, safety_note }` |
+| DELETE | `/glucose/{id}` | 204 |
+| GET | `/diabetes/{member}/insulin` | `[Medicine]` (insulin only) |
+
+`Stats = { average, in_range_percent, count, lowest, highest, low_count, high_count }` (nulls when no readings)
+`Storage = { box: BoxBrief, monitor: bool, temp_c, temp_min, temp_max, temperature: {state,label,tone}, help: "…" }`
+
+### Family logins (owner only, others 403)
+| Method | Path | Response |
+|---|---|---|
+| GET | `/logins` | `[Login]` |
+| POST | `/logins` | `name, email, password?` → 201 `{ login, temporary_password, message }` |
+| PATCH | `/logins/{id}/toggle` | `Login` (switching off deletes their tokens) |
+| POST | `/logins/{id}/reset-password` | `{ login, temporary_password, message }` (deletes their tokens) |

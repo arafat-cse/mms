@@ -1,0 +1,341 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='960' viewBox='0 0 1200 960'>
+<rect width='1200' height='960' fill='#ffffff'/>
+<text x='600' y='38' font-size='24' text-anchor='middle' fill='#1e293b' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >SmartMMS Box — Wiring Diagram</text>
+<text x='600' y='62' font-size='13' text-anchor='middle' fill='#475569' font-weight='normal' font-family='Segoe UI, Arial, sans-serif' >ESP32 DevKit V1 (30 pin, ESP32-WROOM-32)  •  Shob GND ek line-e  •  Board-e lekha "D18" mane GPIO 18</text>
+<rect x='470' y='112' width='260' height='588' rx='14' fill='#1e3a5f' stroke='#0f2340' stroke-width='3'/>
+<rect x='530' y='124' width='140' height='34' rx='3' fill='#0f2340'/>
+<path d='M545 150 h18 v-16 h14 v16 h14 v-16 h14 v16 h14 v-16 h14 v16 h18' fill='none' stroke='#c9a227' stroke-width='3'/>
+<rect x='525' y='164' width='150' height='170' rx='4' fill='#c0c6ce' stroke='#8b939c' stroke-width='2'/>
+<text x='600' y='240' font-size='20' text-anchor='middle' fill='#334155' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >ESP32</text>
+<text x='600' y='262' font-size='13' text-anchor='middle' fill='#334155' font-weight='normal' font-family='Segoe UI, Arial, sans-serif' >WROOM-32</text>
+<text x='600' y='380' font-size='18' text-anchor='middle' fill='#ffffff' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >ESP32</text>
+<text x='600' y='402' font-size='14' text-anchor='middle' fill='#cbd5e1' font-weight='normal' font-family='Segoe UI, Arial, sans-serif' >DevKit V1</text>
+<rect x='520' y='600' width='26' height='20' rx='3' fill='#334155'/><circle cx='533' cy='610' r='6' fill='#111'/>
+<rect x='654' y='600' width='26' height='20' rx='3' fill='#334155'/><circle cx='667' cy='610' r='6' fill='#111'/>
+<text x='533' y='636' font-size='10' text-anchor='middle' fill='#cbd5e1' font-weight='normal' font-family='Segoe UI, Arial, sans-serif' >EN</text>
+<text x='667' y='636' font-size='10' text-anchor='middle' fill='#cbd5e1' font-weight='normal' font-family='Segoe UI, Arial, sans-serif' >BOOT</text>
+<circle cx='600' cy='560' r='7' fill='#3b82f6' stroke='#bfdbfe' stroke-width='2'/>
+<text x='600' y='584' font-size='10' text-anchor='middle' fill='#bfdbfe' font-weight='normal' font-family='Segoe UI, Arial, sans-serif' >neel LED (GPIO 2)</text>
+<rect x='572' y='684' width='56' height='30' rx='4' fill='#9ca3af' stroke='#6b7280' stroke-width='2'/>
+<text x='600' y='734' font-size='11' text-anchor='middle' fill='#475569' font-weight='normal' font-family='Segoe UI, Arial, sans-serif' >USB (power + upload)</text>
+<circle cx='470' cy='170' r='6' fill='#9ca3af'/>
+<text x='484' y='174' font-size='12' text-anchor='start' fill='#94a3b8' font-weight='normal' font-family='Segoe UI, Arial, sans-serif' >EN</text>
+<circle cx='470' cy='204' r='6' fill='#9ca3af'/>
+<text x='484' y='208' font-size='12' text-anchor='start' fill='#94a3b8' font-weight='normal' font-family='Segoe UI, Arial, sans-serif' >VP</text>
+<circle cx='470' cy='238' r='6' fill='#9ca3af'/>
+<text x='484' y='242' font-size='12' text-anchor='start' fill='#94a3b8' font-weight='normal' font-family='Segoe UI, Arial, sans-serif' >VN</text>
+<circle cx='470' cy='272' r='6' fill='#9ca3af'/>
+<text x='484' y='276' font-size='12' text-anchor='start' fill='#94a3b8' font-weight='normal' font-family='Segoe UI, Arial, sans-serif' >D34</text>
+<circle cx='470' cy='306' r='6' fill='#9ca3af'/>
+<text x='484' y='310' font-size='12' text-anchor='start' fill='#94a3b8' font-weight='normal' font-family='Segoe UI, Arial, sans-serif' >D35</text>
+<circle cx='470' cy='340' r='6' fill='#9ca3af'/>
+<text x='484' y='344' font-size='12' text-anchor='start' fill='#94a3b8' font-weight='normal' font-family='Segoe UI, Arial, sans-serif' >D32</text>
+<circle cx='470' cy='374' r='6' fill='#9ca3af'/>
+<text x='484' y='378' font-size='12' text-anchor='start' fill='#94a3b8' font-weight='normal' font-family='Segoe UI, Arial, sans-serif' >D33</text>
+<circle cx='470' cy='408' r='6' fill='#facc15'/>
+<text x='484' y='412' font-size='12' text-anchor='start' fill='#fde047' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >D25</text>
+<circle cx='470' cy='442' r='6' fill='#facc15'/>
+<text x='484' y='446' font-size='12' text-anchor='start' fill='#fde047' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >D26</text>
+<circle cx='470' cy='476' r='6' fill='#facc15'/>
+<text x='484' y='480' font-size='12' text-anchor='start' fill='#fde047' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >D27</text>
+<circle cx='470' cy='510' r='6' fill='#facc15'/>
+<text x='484' y='514' font-size='12' text-anchor='start' fill='#fde047' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >D14</text>
+<circle cx='470' cy='544' r='6' fill='#9ca3af'/>
+<text x='484' y='548' font-size='12' text-anchor='start' fill='#94a3b8' font-weight='normal' font-family='Segoe UI, Arial, sans-serif' >D12</text>
+<circle cx='470' cy='578' r='6' fill='#9ca3af'/>
+<text x='484' y='582' font-size='12' text-anchor='start' fill='#94a3b8' font-weight='normal' font-family='Segoe UI, Arial, sans-serif' >D13</text>
+<circle cx='470' cy='612' r='6' fill='#facc15'/>
+<text x='484' y='616' font-size='12' text-anchor='start' fill='#fde047' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >GND</text>
+<circle cx='470' cy='646' r='6' fill='#9ca3af'/>
+<text x='484' y='650' font-size='12' text-anchor='start' fill='#94a3b8' font-weight='normal' font-family='Segoe UI, Arial, sans-serif' >VIN</text>
+<circle cx='730' cy='170' r='6' fill='#facc15'/>
+<text x='716' y='174' font-size='12' text-anchor='end' fill='#fde047' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >D23</text>
+<circle cx='730' cy='204' r='6' fill='#facc15'/>
+<text x='716' y='208' font-size='12' text-anchor='end' fill='#fde047' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >D22</text>
+<circle cx='730' cy='238' r='6' fill='#9ca3af'/>
+<text x='716' y='242' font-size='12' text-anchor='end' fill='#94a3b8' font-weight='normal' font-family='Segoe UI, Arial, sans-serif' >TX0</text>
+<circle cx='730' cy='272' r='6' fill='#9ca3af'/>
+<text x='716' y='276' font-size='12' text-anchor='end' fill='#94a3b8' font-weight='normal' font-family='Segoe UI, Arial, sans-serif' >RX0</text>
+<circle cx='730' cy='306' r='6' fill='#facc15'/>
+<text x='716' y='310' font-size='12' text-anchor='end' fill='#fde047' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >D21</text>
+<circle cx='730' cy='340' r='6' fill='#facc15'/>
+<text x='716' y='344' font-size='12' text-anchor='end' fill='#fde047' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >D19</text>
+<circle cx='730' cy='374' r='6' fill='#facc15'/>
+<text x='716' y='378' font-size='12' text-anchor='end' fill='#fde047' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >D18</text>
+<circle cx='730' cy='408' r='6' fill='#9ca3af'/>
+<text x='716' y='412' font-size='12' text-anchor='end' fill='#94a3b8' font-weight='normal' font-family='Segoe UI, Arial, sans-serif' >D5</text>
+<circle cx='730' cy='442' r='6' fill='#facc15'/>
+<text x='716' y='446' font-size='12' text-anchor='end' fill='#fde047' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >TX2</text>
+<circle cx='730' cy='476' r='6' fill='#facc15'/>
+<text x='716' y='480' font-size='12' text-anchor='end' fill='#fde047' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >RX2</text>
+<circle cx='730' cy='510' r='6' fill='#facc15'/>
+<text x='716' y='514' font-size='12' text-anchor='end' fill='#fde047' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >D4</text>
+<circle cx='730' cy='544' r='6' fill='#9ca3af'/>
+<text x='716' y='548' font-size='12' text-anchor='end' fill='#94a3b8' font-weight='normal' font-family='Segoe UI, Arial, sans-serif' >D2</text>
+<circle cx='730' cy='578' r='6' fill='#9ca3af'/>
+<text x='716' y='582' font-size='12' text-anchor='end' fill='#94a3b8' font-weight='normal' font-family='Segoe UI, Arial, sans-serif' >D15</text>
+<circle cx='730' cy='612' r='6' fill='#9ca3af'/>
+<text x='716' y='616' font-size='12' text-anchor='end' fill='#94a3b8' font-weight='normal' font-family='Segoe UI, Arial, sans-serif' >GND</text>
+<circle cx='730' cy='646' r='6' fill='#facc15'/>
+<text x='716' y='650' font-size='12' text-anchor='end' fill='#fde047' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >3V3</text>
+<polyline points='1135,170 1135,770 65,770 65,408' fill='none' stroke='#111827' stroke-width='5' stroke-linejoin='round' stroke-linecap='round'/>
+<text x='600' y='790' font-size='13' text-anchor='middle' fill='#111827' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >GND line  (breadboard-er neel / − rail)  — shob “−” ekhane</text>
+<polyline points='730,170 886,170' fill='none' stroke='#7c3aed' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/>
+<text x='746' y='163' font-size='11' text-anchor='start' fill='#7c3aed' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >GPIO 23</text>
+<circle cx='900' cy='170' r='15' fill='#111827' stroke='#7c3aed' stroke-width='2'/>
+<circle cx='900' cy='170' r='4' fill='#374151'/>
+<text x='880' y='152' font-size='13' text-anchor='middle' fill='#dc2626' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >+</text>
+<polyline points='915,170 1135,170' fill='none' stroke='#111827' stroke-width='2.5' stroke-linejoin='round' stroke-linecap='round'/>
+<text x='1005' y='163' font-size='11' text-anchor='start' fill='#1e293b' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >Active buzzer</text>
+<circle cx='1135' cy='170' r='5' fill='#111827'/>
+<polyline points='730,204 869,204' fill='none' stroke='#d97706' stroke-width='3' stroke-linejoin='round' stroke-linecap='round' stroke-dasharray='8 6'/>
+<text x='746' y='197' font-size='11' text-anchor='start' fill='#d97706' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >GPIO 22</text>
+<g opacity='0.45'>
+<circle cx='880' cy='204' r='11' fill='#facc15' stroke='#1e293b' stroke-width='1.5'/>
+<circle cx='877' cy='200' r='3' fill='#ffffff' opacity='0.7'/>
+<text x='862' y='195' font-size='12' text-anchor='middle' fill='#dc2626' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >+</text>
+<text x='898' y='195' font-size='13' text-anchor='middle' fill='#1e293b' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >−</text>
+</g>
+<polyline points='891,204 935,204' fill='none' stroke='#111827' stroke-width='2.5' stroke-linejoin='round' stroke-linecap='round' stroke-dasharray='8 6'/>
+<rect x='935' y='197' width='60' height='14' rx='3' fill='#e7d3a8' stroke='#8a6d3b' stroke-width='1.5'/>
+<rect x='945' y='197' width='4' height='14' fill='#dc2626'/>
+<rect x='956' y='197' width='4' height='14' fill='#dc2626'/>
+<rect x='967' y='197' width='4' height='14' fill='#7c4a1e'/>
+<rect x='983' y='197' width='4' height='14' fill='#c9a227'/>
+<text x='965.0' y='193' font-size='10' text-anchor='middle' fill='#6b4f1d' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >220Ω</text>
+<polyline points='995,204 1135,204' fill='none' stroke='#111827' stroke-width='2.5' stroke-linejoin='round' stroke-linecap='round' stroke-dasharray='8 6'/>
+<text x='1005' y='197' font-size='11' text-anchor='start' fill='#94a3b8' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >Comp. 6 (optional)</text>
+<circle cx='1135' cy='204' r='5' fill='#111827'/>
+<polyline points='730,306 869,306' fill='none' stroke='#d97706' stroke-width='3' stroke-linejoin='round' stroke-linecap='round' stroke-dasharray='8 6'/>
+<text x='746' y='299' font-size='11' text-anchor='start' fill='#d97706' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >GPIO 21</text>
+<g opacity='0.45'>
+<circle cx='880' cy='306' r='11' fill='#facc15' stroke='#1e293b' stroke-width='1.5'/>
+<circle cx='877' cy='302' r='3' fill='#ffffff' opacity='0.7'/>
+<text x='862' y='297' font-size='12' text-anchor='middle' fill='#dc2626' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >+</text>
+<text x='898' y='297' font-size='13' text-anchor='middle' fill='#1e293b' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >−</text>
+</g>
+<polyline points='891,306 935,306' fill='none' stroke='#111827' stroke-width='2.5' stroke-linejoin='round' stroke-linecap='round' stroke-dasharray='8 6'/>
+<rect x='935' y='299' width='60' height='14' rx='3' fill='#e7d3a8' stroke='#8a6d3b' stroke-width='1.5'/>
+<rect x='945' y='299' width='4' height='14' fill='#dc2626'/>
+<rect x='956' y='299' width='4' height='14' fill='#dc2626'/>
+<rect x='967' y='299' width='4' height='14' fill='#7c4a1e'/>
+<rect x='983' y='299' width='4' height='14' fill='#c9a227'/>
+<text x='965.0' y='295' font-size='10' text-anchor='middle' fill='#6b4f1d' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >220Ω</text>
+<polyline points='995,306 1135,306' fill='none' stroke='#111827' stroke-width='2.5' stroke-linejoin='round' stroke-linecap='round' stroke-dasharray='8 6'/>
+<text x='1005' y='299' font-size='11' text-anchor='start' fill='#94a3b8' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >Comp. 5 (optional)</text>
+<circle cx='1135' cy='306' r='5' fill='#111827'/>
+<polyline points='730,340 869,340' fill='none' stroke='#d97706' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/>
+<text x='746' y='333' font-size='11' text-anchor='start' fill='#d97706' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >GPIO 19</text>
+<g>
+<circle cx='880' cy='340' r='11' fill='#facc15' stroke='#1e293b' stroke-width='1.5'/>
+<circle cx='877' cy='336' r='3' fill='#ffffff' opacity='0.7'/>
+<text x='862' y='331' font-size='12' text-anchor='middle' fill='#dc2626' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >+</text>
+<text x='898' y='331' font-size='13' text-anchor='middle' fill='#1e293b' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >−</text>
+</g>
+<polyline points='891,340 935,340' fill='none' stroke='#111827' stroke-width='2.5' stroke-linejoin='round' stroke-linecap='round'/>
+<rect x='935' y='333' width='60' height='14' rx='3' fill='#e7d3a8' stroke='#8a6d3b' stroke-width='1.5'/>
+<rect x='945' y='333' width='4' height='14' fill='#dc2626'/>
+<rect x='956' y='333' width='4' height='14' fill='#dc2626'/>
+<rect x='967' y='333' width='4' height='14' fill='#7c4a1e'/>
+<rect x='983' y='333' width='4' height='14' fill='#c9a227'/>
+<text x='965.0' y='329' font-size='10' text-anchor='middle' fill='#6b4f1d' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >220Ω</text>
+<polyline points='995,340 1135,340' fill='none' stroke='#111827' stroke-width='2.5' stroke-linejoin='round' stroke-linecap='round'/>
+<text x='1005' y='333' font-size='11' text-anchor='start' fill='#1e293b' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >Compartment 4</text>
+<circle cx='1135' cy='340' r='5' fill='#111827'/>
+<polyline points='730,374 869,374' fill='none' stroke='#d97706' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/>
+<text x='746' y='367' font-size='11' text-anchor='start' fill='#d97706' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >GPIO 18</text>
+<g>
+<circle cx='880' cy='374' r='11' fill='#facc15' stroke='#1e293b' stroke-width='1.5'/>
+<circle cx='877' cy='370' r='3' fill='#ffffff' opacity='0.7'/>
+<text x='862' y='365' font-size='12' text-anchor='middle' fill='#dc2626' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >+</text>
+<text x='898' y='365' font-size='13' text-anchor='middle' fill='#1e293b' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >−</text>
+</g>
+<polyline points='891,374 935,374' fill='none' stroke='#111827' stroke-width='2.5' stroke-linejoin='round' stroke-linecap='round'/>
+<rect x='935' y='367' width='60' height='14' rx='3' fill='#e7d3a8' stroke='#8a6d3b' stroke-width='1.5'/>
+<rect x='945' y='367' width='4' height='14' fill='#dc2626'/>
+<rect x='956' y='367' width='4' height='14' fill='#dc2626'/>
+<rect x='967' y='367' width='4' height='14' fill='#7c4a1e'/>
+<rect x='983' y='367' width='4' height='14' fill='#c9a227'/>
+<text x='965.0' y='363' font-size='10' text-anchor='middle' fill='#6b4f1d' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >220Ω</text>
+<polyline points='995,374 1135,374' fill='none' stroke='#111827' stroke-width='2.5' stroke-linejoin='round' stroke-linecap='round'/>
+<text x='1005' y='367' font-size='11' text-anchor='start' fill='#1e293b' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >Compartment 3</text>
+<circle cx='1135' cy='374' r='5' fill='#111827'/>
+<polyline points='730,442 869,442' fill='none' stroke='#d97706' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/>
+<text x='746' y='435' font-size='11' text-anchor='start' fill='#d97706' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >GPIO 17 (TX2)</text>
+<g>
+<circle cx='880' cy='442' r='11' fill='#facc15' stroke='#1e293b' stroke-width='1.5'/>
+<circle cx='877' cy='438' r='3' fill='#ffffff' opacity='0.7'/>
+<text x='862' y='433' font-size='12' text-anchor='middle' fill='#dc2626' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >+</text>
+<text x='898' y='433' font-size='13' text-anchor='middle' fill='#1e293b' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >−</text>
+</g>
+<polyline points='891,442 935,442' fill='none' stroke='#111827' stroke-width='2.5' stroke-linejoin='round' stroke-linecap='round'/>
+<rect x='935' y='435' width='60' height='14' rx='3' fill='#e7d3a8' stroke='#8a6d3b' stroke-width='1.5'/>
+<rect x='945' y='435' width='4' height='14' fill='#dc2626'/>
+<rect x='956' y='435' width='4' height='14' fill='#dc2626'/>
+<rect x='967' y='435' width='4' height='14' fill='#7c4a1e'/>
+<rect x='983' y='435' width='4' height='14' fill='#c9a227'/>
+<text x='965.0' y='431' font-size='10' text-anchor='middle' fill='#6b4f1d' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >220Ω</text>
+<polyline points='995,442 1135,442' fill='none' stroke='#111827' stroke-width='2.5' stroke-linejoin='round' stroke-linecap='round'/>
+<text x='1005' y='435' font-size='11' text-anchor='start' fill='#1e293b' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >Compartment 2</text>
+<circle cx='1135' cy='442' r='5' fill='#111827'/>
+<polyline points='730,476 869,476' fill='none' stroke='#d97706' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/>
+<text x='746' y='469' font-size='11' text-anchor='start' fill='#d97706' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >GPIO 16 (RX2)</text>
+<g>
+<circle cx='880' cy='476' r='11' fill='#facc15' stroke='#1e293b' stroke-width='1.5'/>
+<circle cx='877' cy='472' r='3' fill='#ffffff' opacity='0.7'/>
+<text x='862' y='467' font-size='12' text-anchor='middle' fill='#dc2626' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >+</text>
+<text x='898' y='467' font-size='13' text-anchor='middle' fill='#1e293b' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >−</text>
+</g>
+<polyline points='891,476 935,476' fill='none' stroke='#111827' stroke-width='2.5' stroke-linejoin='round' stroke-linecap='round'/>
+<rect x='935' y='469' width='60' height='14' rx='3' fill='#e7d3a8' stroke='#8a6d3b' stroke-width='1.5'/>
+<rect x='945' y='469' width='4' height='14' fill='#dc2626'/>
+<rect x='956' y='469' width='4' height='14' fill='#dc2626'/>
+<rect x='967' y='469' width='4' height='14' fill='#7c4a1e'/>
+<rect x='983' y='469' width='4' height='14' fill='#c9a227'/>
+<text x='965.0' y='465' font-size='10' text-anchor='middle' fill='#6b4f1d' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >220Ω</text>
+<polyline points='995,476 1135,476' fill='none' stroke='#111827' stroke-width='2.5' stroke-linejoin='round' stroke-linecap='round'/>
+<text x='1005' y='469' font-size='11' text-anchor='start' fill='#1e293b' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >Compartment 1</text>
+<circle cx='1135' cy='476' r='5' fill='#111827'/>
+<polyline points='730,510 840,510 840,560 905,560' fill='none' stroke='#0891b2' stroke-width='3' stroke-linejoin='round' stroke-linecap='round' stroke-dasharray='8 6'/>
+<text x='746' y='503' font-size='11' text-anchor='start' fill='#0891b2' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >GPIO 4</text>
+<polyline points='730,646 870,646 870,620 905,620' fill='none' stroke='#e11d48' stroke-width='3' stroke-linejoin='round' stroke-linecap='round' stroke-dasharray='8 6'/>
+<text x='746' y='639' font-size='11' text-anchor='start' fill='#e11d48' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >3.3V</text>
+<polyline points='870,560 870,570' fill='none' stroke='#1e293b' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/>
+<rect x='863' y='570' width='14' height='40' rx='3' fill='#e7d3a8' stroke='#8a6d3b' stroke-width='1.5'/>
+<rect x='863' y='576' width='14' height='4' fill='#eab308'/>
+<rect x='863' y='585' width='14' height='4' fill='#7c3aed'/>
+<rect x='863' y='594' width='14' height='4' fill='#dc2626'/>
+<polyline points='870,610 870,620' fill='none' stroke='#1e293b' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/>
+<circle cx='870' cy='560' r='4' fill='#0891b2'/>
+<circle cx='870' cy='620' r='4' fill='#e11d48'/>
+<text x='856' y='594' font-size='11' text-anchor='end' fill='#6b4f1d' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >4.7kΩ</text>
+<rect x='905' y='540' width='110' height='100' rx='10' fill='#1f2937' stroke='#0f172a' stroke-width='2' stroke-dasharray='6 4'/>
+<text x='912' y='564' font-size='11' text-anchor='start' fill='#67e8f9' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >DQ</text>
+<text x='912' y='624' font-size='11' text-anchor='start' fill='#fda4af' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >VDD</text>
+<text x='1008' y='594' font-size='11' text-anchor='end' fill='#e5e7eb' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >GND</text>
+<text x='948' y='600' font-size='12' text-anchor='middle' fill='#ffffff' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >DS18B20</text>
+<polyline points='1015,590 1135,590' fill='none' stroke='#111827' stroke-width='2.5' stroke-linejoin='round' stroke-linecap='round' stroke-dasharray='8 6'/>
+<circle cx='1135' cy='590' r='5' fill='#111827'/>
+<text x='905' y='530' font-size='11' text-anchor='start' fill='#0891b2' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >Temp sensor (optional)</text>
+<text x='746' y='548' font-size='10' text-anchor='start' fill='#94a3b8' font-weight='normal' font-family='Segoe UI, Arial, sans-serif' >← neel LED</text>
+<text x='746' y='616' font-size='10' text-anchor='start' fill='#94a3b8' font-weight='normal' font-family='Segoe UI, Arial, sans-serif' >← eta-o GND (lagbe na)</text>
+<polyline points='470,408 300,408' fill='none' stroke='#2563eb' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/>
+<text x='454' y='401' font-size='11' text-anchor='end' fill='#2563eb' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >GPIO 25</text>
+<circle cx='250' cy='408' r='4' fill='#fff' stroke='#2563eb' stroke-width='2'/>
+<circle cx='300' cy='408' r='4' fill='#fff' stroke='#2563eb' stroke-width='2'/>
+<line x1='246' y1='399' x2='304' y2='399' stroke='#2563eb' stroke-width='3' stroke-linecap='round'/>
+<line x1='275.0' y1='399' x2='275.0' y2='391' stroke='#2563eb' stroke-width='3'/>
+<line x1='266.0' y1='391' x2='284.0' y2='391' stroke='#2563eb' stroke-width='3' stroke-linecap='round'/>
+<polyline points='250,408 65,408' fill='none' stroke='#111827' stroke-width='2.5' stroke-linejoin='round' stroke-linecap='round'/>
+<text x='150' y='401' font-size='11' text-anchor='middle' fill='#1e293b' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >Confirm button</text>
+<circle cx='65' cy='408' r='5' fill='#111827'/>
+<polyline points='470,442 300,442' fill='none' stroke='#2563eb' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/>
+<text x='454' y='435' font-size='11' text-anchor='end' fill='#2563eb' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >GPIO 26</text>
+<circle cx='250' cy='442' r='4' fill='#fff' stroke='#2563eb' stroke-width='2'/>
+<circle cx='300' cy='442' r='4' fill='#fff' stroke='#2563eb' stroke-width='2'/>
+<line x1='246' y1='433' x2='304' y2='433' stroke='#2563eb' stroke-width='3' stroke-linecap='round'/>
+<line x1='275.0' y1='433' x2='275.0' y2='425' stroke='#2563eb' stroke-width='3'/>
+<line x1='266.0' y1='425' x2='284.0' y2='425' stroke='#2563eb' stroke-width='3' stroke-linecap='round'/>
+<polyline points='250,442 65,442' fill='none' stroke='#111827' stroke-width='2.5' stroke-linejoin='round' stroke-linecap='round'/>
+<text x='150' y='435' font-size='11' text-anchor='middle' fill='#1e293b' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >Snooze button</text>
+<circle cx='65' cy='442' r='5' fill='#111827'/>
+<polyline points='470,476 331,476' fill='none' stroke='#16a34a' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/>
+<text x='454' y='469' font-size='11' text-anchor='end' fill='#16a34a' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >GPIO 27</text>
+<g>
+<circle cx='320' cy='476' r='11' fill='#22c55e' stroke='#1e293b' stroke-width='1.5'/>
+<circle cx='317' cy='472' r='3' fill='#ffffff' opacity='0.7'/>
+<text x='338' y='467' font-size='12' text-anchor='middle' fill='#dc2626' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >+</text>
+<text x='302' y='467' font-size='13' text-anchor='middle' fill='#1e293b' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >−</text>
+</g>
+<polyline points='309,476 260,476' fill='none' stroke='#111827' stroke-width='2.5' stroke-linejoin='round' stroke-linecap='round'/>
+<rect x='200' y='469' width='60' height='14' rx='3' fill='#e7d3a8' stroke='#8a6d3b' stroke-width='1.5'/>
+<rect x='210' y='469' width='4' height='14' fill='#dc2626'/>
+<rect x='221' y='469' width='4' height='14' fill='#dc2626'/>
+<rect x='232' y='469' width='4' height='14' fill='#7c4a1e'/>
+<rect x='248' y='469' width='4' height='14' fill='#c9a227'/>
+<text x='230.0' y='465' font-size='10' text-anchor='middle' fill='#6b4f1d' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >220Ω</text>
+<polyline points='200,476 65,476' fill='none' stroke='#111827' stroke-width='2.5' stroke-linejoin='round' stroke-linecap='round'/>
+<text x='132' y='469' font-size='11' text-anchor='middle' fill='#1e293b' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >Green LED (taken)</text>
+<circle cx='65' cy='476' r='5' fill='#111827'/>
+<polyline points='470,510 331,510' fill='none' stroke='#dc2626' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/>
+<text x='454' y='503' font-size='11' text-anchor='end' fill='#dc2626' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >GPIO 14</text>
+<g>
+<circle cx='320' cy='510' r='11' fill='#ef4444' stroke='#1e293b' stroke-width='1.5'/>
+<circle cx='317' cy='506' r='3' fill='#ffffff' opacity='0.7'/>
+<text x='338' y='501' font-size='12' text-anchor='middle' fill='#dc2626' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >+</text>
+<text x='302' y='501' font-size='13' text-anchor='middle' fill='#1e293b' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >−</text>
+</g>
+<polyline points='309,510 260,510' fill='none' stroke='#111827' stroke-width='2.5' stroke-linejoin='round' stroke-linecap='round'/>
+<rect x='200' y='503' width='60' height='14' rx='3' fill='#e7d3a8' stroke='#8a6d3b' stroke-width='1.5'/>
+<rect x='210' y='503' width='4' height='14' fill='#dc2626'/>
+<rect x='221' y='503' width='4' height='14' fill='#dc2626'/>
+<rect x='232' y='503' width='4' height='14' fill='#7c4a1e'/>
+<rect x='248' y='503' width='4' height='14' fill='#c9a227'/>
+<text x='230.0' y='499' font-size='10' text-anchor='middle' fill='#6b4f1d' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >220Ω</text>
+<polyline points='200,510 65,510' fill='none' stroke='#111827' stroke-width='2.5' stroke-linejoin='round' stroke-linecap='round'/>
+<text x='132' y='503' font-size='11' text-anchor='middle' fill='#1e293b' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >Red LED (missed)</text>
+<circle cx='65' cy='510' r='5' fill='#111827'/>
+<polyline points='470,612 65,612' fill='none' stroke='#111827' stroke-width='5' stroke-linejoin='round' stroke-linecap='round'/>
+<text x='454' y='604' font-size='12' text-anchor='end' fill='#111827' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >GND</text>
+<circle cx='65' cy='612' r='6' fill='#111827'/>
+<text x='454' y='650' font-size='10' text-anchor='end' fill='#94a3b8' font-weight='normal' font-family='Segoe UI, Arial, sans-serif' >VIN = 5V (USB theke, kichu lagbe na) →</text>
+<rect x='22' y='96' width='420' height='272' rx='10' fill='#f8fafc' stroke='#cbd5e1'/>
+<text x='40' y='122' font-size='15' text-anchor='start' fill='#1e293b' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >Pin summary</text>
+<rect x='40' y='139' width='12' height='12' rx='2' fill='#d97706'/>
+<text x='60' y='150' font-size='12' text-anchor='start' fill='#d97706' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >GPIO 16 / 17 / 18 / 19</text>
+<text x='225' y='150' font-size='12' text-anchor='start' fill='#1e293b' font-weight='normal' font-family='Segoe UI, Arial, sans-serif' >Compartment LED 1 / 2 / 3 / 4</text>
+<rect x='40' y='163' width='12' height='12' rx='2' fill='#d97706'/>
+<text x='60' y='174' font-size='12' text-anchor='start' fill='#d97706' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >GPIO 21 / 22</text>
+<text x='225' y='174' font-size='12' text-anchor='start' fill='#1e293b' font-weight='normal' font-family='Segoe UI, Arial, sans-serif' >Compartment LED 5 / 6 (lagle)</text>
+<rect x='40' y='187' width='12' height='12' rx='2' fill='#7c3aed'/>
+<text x='60' y='198' font-size='12' text-anchor='start' fill='#7c3aed' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >GPIO 23</text>
+<text x='225' y='198' font-size='12' text-anchor='start' fill='#1e293b' font-weight='normal' font-family='Segoe UI, Arial, sans-serif' >Buzzer (+)</text>
+<rect x='40' y='211' width='12' height='12' rx='2' fill='#2563eb'/>
+<text x='60' y='222' font-size='12' text-anchor='start' fill='#2563eb' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >GPIO 25</text>
+<text x='225' y='222' font-size='12' text-anchor='start' fill='#1e293b' font-weight='normal' font-family='Segoe UI, Arial, sans-serif' >Confirm button</text>
+<rect x='40' y='235' width='12' height='12' rx='2' fill='#2563eb'/>
+<text x='60' y='246' font-size='12' text-anchor='start' fill='#2563eb' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >GPIO 26</text>
+<text x='225' y='246' font-size='12' text-anchor='start' fill='#1e293b' font-weight='normal' font-family='Segoe UI, Arial, sans-serif' >Snooze button</text>
+<rect x='40' y='259' width='12' height='12' rx='2' fill='#16a34a'/>
+<text x='60' y='270' font-size='12' text-anchor='start' fill='#16a34a' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >GPIO 27</text>
+<text x='225' y='270' font-size='12' text-anchor='start' fill='#1e293b' font-weight='normal' font-family='Segoe UI, Arial, sans-serif' >Green LED</text>
+<rect x='40' y='283' width='12' height='12' rx='2' fill='#dc2626'/>
+<text x='60' y='294' font-size='12' text-anchor='start' fill='#dc2626' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >GPIO 14</text>
+<text x='225' y='294' font-size='12' text-anchor='start' fill='#1e293b' font-weight='normal' font-family='Segoe UI, Arial, sans-serif' >Red LED</text>
+<rect x='40' y='307' width='12' height='12' rx='2' fill='#0891b2'/>
+<text x='60' y='318' font-size='12' text-anchor='start' fill='#0891b2' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >GPIO 4 + 3.3V</text>
+<text x='225' y='318' font-size='12' text-anchor='start' fill='#1e293b' font-weight='normal' font-family='Segoe UI, Arial, sans-serif' >DS18B20 (optional)</text>
+<rect x='40' y='331' width='12' height='12' rx='2' fill='#111827'/>
+<text x='60' y='342' font-size='12' text-anchor='start' fill='#111827' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >GND</text>
+<text x='225' y='342' font-size='12' text-anchor='start' fill='#1e293b' font-weight='normal' font-family='Segoe UI, Arial, sans-serif' >Shob “−”, button-er onno pa</text>
+<rect x='22' y='820' width='1156' height='122' rx='10' fill='#f8fafc' stroke='#cbd5e1'/>
+<text x='40' y='846' font-size='15' text-anchor='start' fill='#1e293b' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >Kivabe porbe</text>
+<circle cx='60' cy='880' r='11' fill='#facc15' stroke='#1e293b' stroke-width='1.5'/>
+<line x1='54' y1='891' x2='54' y2='920' stroke='#1e293b' stroke-width='2'/>
+<line x1='66' y1='891' x2='66' y2='912' stroke='#1e293b' stroke-width='2'/>
+<text x='88' y='876' font-size='12' text-anchor='start' fill='#1e293b' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >LED: lomba pa = + (GPIO dik)</text>
+<text x='88' y='894' font-size='12' text-anchor='start' fill='#1e293b' font-weight='normal' font-family='Segoe UI, Arial, sans-serif' >chhoto pa = − (resistor hoye GND)</text>
+<text x='88' y='912' font-size='12' text-anchor='start' fill='#475569' font-weight='normal' font-family='Segoe UI, Arial, sans-serif' >LED-er gaye chapta dik = − pa</text>
+<rect x='330' y='875' width='60' height='14' rx='3' fill='#e7d3a8' stroke='#8a6d3b' stroke-width='1.5'/>
+<rect x='340' y='875' width='4' height='14' fill='#dc2626'/>
+<rect x='351' y='875' width='4' height='14' fill='#dc2626'/>
+<rect x='362' y='875' width='4' height='14' fill='#7c4a1e'/>
+<rect x='378' y='875' width='4' height='14' fill='#c9a227'/>
+<text x='360.0' y='871' font-size='10' text-anchor='middle' fill='#6b4f1d' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' ></text>
+<text x='404' y='876' font-size='12' text-anchor='start' fill='#1e293b' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >220Ω = lal-lal-badami</text>
+<text x='404' y='894' font-size='12' text-anchor='start' fill='#1e293b' font-weight='normal' font-family='Segoe UI, Arial, sans-serif' >4.7kΩ = holud-begun-lal</text>
+<text x='404' y='912' font-size='12' text-anchor='start' fill='#475569' font-weight='normal' font-family='Segoe UI, Arial, sans-serif' >resistor-er ulta-palta nei</text>
+<circle cx='640' cy='886' r='4' fill='#fff' stroke='#2563eb' stroke-width='2'/>
+<circle cx='690' cy='886' r='4' fill='#fff' stroke='#2563eb' stroke-width='2'/>
+<line x1='636' y1='877' x2='694' y2='877' stroke='#2563eb' stroke-width='3' stroke-linecap='round'/>
+<line x1='665.0' y1='877' x2='665.0' y2='869' stroke='#2563eb' stroke-width='3'/>
+<line x1='656.0' y1='869' x2='674.0' y2='869' stroke='#2563eb' stroke-width='3' stroke-linecap='round'/>
+<text x='706' y='876' font-size='12' text-anchor='start' fill='#1e293b' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >Button: ek pa GPIO, ek pa GND</text>
+<text x='706' y='894' font-size='12' text-anchor='start' fill='#1e293b' font-weight='normal' font-family='Segoe UI, Arial, sans-serif' >4 pa wala hole koni-koni (diagonal)</text>
+<text x='706' y='912' font-size='12' text-anchor='start' fill='#475569' font-weight='normal' font-family='Segoe UI, Arial, sans-serif' >duto pa use koro. Resistor lagbe na</text>
+<polyline points='940,882 990,882' fill='none' stroke='#94a3b8' stroke-width='3' stroke-linejoin='round' stroke-linecap='round' stroke-dasharray='8 6'/>
+<text x='1002' y='876' font-size='12' text-anchor='start' fill='#1e293b' font-weight='bold' font-family='Segoe UI, Arial, sans-serif' >Dash line = optional</text>
+<text x='1002' y='894' font-size='12' text-anchor='start' fill='#1e293b' font-weight='normal' font-family='Segoe UI, Arial, sans-serif' >lagle lagao, na hole bad</text>
+<text x='1002' y='912' font-size='12' text-anchor='start' fill='#475569' font-weight='normal' font-family='Segoe UI, Arial, sans-serif' >(code bodlate hobe na)</text>
+<text x='600' y='934' font-size='10' text-anchor='middle' fill='#1e293b' font-weight='normal' font-family='Segoe UI, Arial, sans-serif' ></text>
+</svg>
