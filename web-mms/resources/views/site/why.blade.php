@@ -1,14 +1,16 @@
 @extends('layouts.public')
 
-@section('title', 'Why a family needs SmartMMS')
-@section('description', 'Forgotten doses, double doses, parents living alone, children and insulin timing: why families use SmartMMS.')
+@section('title', __('Why a family needs SmartMMS'))
+@section('description', __('Forgotten doses, double doses, parents living alone, children and insulin timing: why families use SmartMMS.'))
 
 @section('content')
     <section class="mx-auto max-w-6xl px-4 pb-4 pt-12 md:pt-16">
-        <p class="bn text-lg font-medium text-brand-light">কেন দরকার</p>
-        <h1 class="font-display mt-2 max-w-3xl text-4xl font-bold leading-tight text-brand md:text-5xl">Why a family needs SmartMMS</h1>
+        @if (app()->getLocale() === 'en')
+            <p class="bn text-lg font-medium text-brand-light">কেন দরকার</p>
+        @endif
+        <h1 class="font-display mt-2 max-w-3xl text-4xl font-bold leading-tight text-brand md:text-5xl">{{ __('Why a family needs SmartMMS') }}</h1>
         <p class="mt-4 max-w-2xl text-xl leading-relaxed text-slate-700">
-            One person with one tablet is easy. Three people with six medicines between them, at different times, is where things slip.
+            {{ __('One person with one tablet is easy. Three people with six medicines between them, at different times, is where things slip.') }}
         </p>
     </section>
 
@@ -29,8 +31,8 @@
                         <x-site-icon :name="$icon" class="h-6 w-6" />
                     </span>
                     <div>
-                        <h2 class="text-xl font-semibold text-slate-900">{{ $title }}</h2>
-                        <p class="mt-2 text-lg leading-relaxed text-slate-700">{{ $text }}</p>
+                        <h2 class="text-xl font-semibold text-slate-900">{{ __($title) }}</h2>
+                        <p class="mt-2 text-lg leading-relaxed text-slate-700">{{ __($text) }}</p>
                     </div>
                 </article>
             @endforeach
@@ -44,17 +46,15 @@
                 <x-site-icon name="shield" class="h-8 w-8" />
             </span>
             <div>
-                <h2 class="font-display text-2xl font-bold md:text-3xl">Your family's medicines stay with your family</h2>
+                <h2 class="font-display text-2xl font-bold md:text-3xl">{{ __('Your family\'s medicines stay with your family') }}</h2>
                 <p class="mt-3 max-w-3xl text-lg leading-relaxed text-white/85">
-                    Only the logins of your family see which medicines anyone takes. Our staff can see whether a box is online and how many doses
-                    were taken or missed, so we can help when something is wrong, but never the names of the medicines.
+                    {{ __('Only the logins of your family see which medicines anyone takes. Our staff can see whether a box is online and how many doses were taken or missed, so we can help when something is wrong, but never the names of the medicines.') }}
                 </p>
             </div>
         </div>
 
         <p class="mt-6 rounded-2xl border border-amber-300 bg-amber-50 p-5 text-lg text-amber-900">
-            <strong>Please note:</strong> SmartMMS is a reminder and logging tool. It is not a medical device and does not replace medical advice.
-            Always follow your doctor's prescription.
+            <strong>{{ __('Please note:') }}</strong> {{ __('SmartMMS is a reminder and logging tool. It is not a medical device and does not replace medical advice. Always follow your doctor\'s prescription.') }}
         </p>
     </section>
 

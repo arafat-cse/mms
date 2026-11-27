@@ -1,14 +1,16 @@
 @extends('layouts.public')
 
-@section('title', 'How SmartMMS works')
-@section('description', 'From your first request to the first dose: how SmartMMS works step by step, with the box buttons and lights explained.')
+@section('title', __('How SmartMMS works'))
+@section('description', __('From your first request to the first dose: how SmartMMS works step by step, with the box buttons and lights explained.'))
 
 @section('content')
     <section class="mx-auto max-w-6xl px-4 pb-6 pt-12 md:pt-16">
-        <p class="bn text-lg font-medium text-brand-light">কীভাবে কাজ করে</p>
-        <h1 class="font-display mt-2 max-w-3xl text-4xl font-bold leading-tight text-brand md:text-5xl">How SmartMMS works</h1>
+        @if (app()->getLocale() === 'en')
+            <p class="bn text-lg font-medium text-brand-light">কীভাবে কাজ করে</p>
+        @endif
+        <h1 class="font-display mt-2 max-w-3xl text-4xl font-bold leading-tight text-brand md:text-5xl">{{ __('How SmartMMS works') }}</h1>
         <p class="mt-4 max-w-2xl text-xl leading-relaxed text-slate-700">
-            You fill in one short form. We do the setup. After that, the only thing anyone at home does is press one button.
+            {{ __('You fill in one short form. We do the setup. After that, the only thing anyone at home does is press one button.') }}
         </p>
     </section>
 
@@ -35,19 +37,19 @@
         <div class="space-y-12">
             @foreach ($stages as [$stage, $steps])
                 <div class="grid gap-6 md:grid-cols-[14rem_1fr]">
-                    <h2 class="font-display text-2xl font-bold text-slate-400 md:pt-3">{{ $stage }}</h2>
+                    <h2 class="font-display text-2xl font-bold text-slate-400 md:pt-3">{{ __($stage) }}</h2>
                     <ol class="divide-y divide-slate-200 rounded-3xl bg-white ring-1 ring-slate-200">
                         @foreach ($steps as [$icon, $title, $text])
                             @php $n++; @endphp
                             <li class="flex gap-5 p-6 md:p-7">
                                 <div class="flex shrink-0 flex-col items-center">
-                                    <span class="font-display text-3xl font-bold tabular-nums text-brand">{{ $n }}</span>
+                                    <span class="font-display text-3xl font-bold tabular-nums text-brand">{{ \App\Support\SiteText::n($n) }}</span>
                                 </div>
                                 <div>
                                     <h3 class="flex items-center gap-2 text-xl font-semibold text-slate-900">
-                                        <x-site-icon :name="$icon" class="h-6 w-6 text-brand-light" /> {{ $title }}
+                                        <x-site-icon :name="$icon" class="h-6 w-6 text-brand-light" /> {{ __($title) }}
                                     </h3>
-                                    <p class="mt-2 text-lg leading-relaxed text-slate-700">{{ $text }}</p>
+                                    <p class="mt-2 text-lg leading-relaxed text-slate-700">{{ __($text) }}</p>
                                 </div>
                             </li>
                         @endforeach
@@ -61,29 +63,29 @@
     <section class="mx-auto mt-16 max-w-6xl px-4">
         <div class="grid items-start gap-10 rounded-3xl bg-white p-7 ring-1 ring-slate-200 md:grid-cols-[1fr_1.1fr] md:p-10">
             <div>
-                <h2 class="font-display text-3xl font-bold text-brand">The box, up close</h2>
-                <p class="mt-2 text-lg text-slate-600">The usual box has four compartments: morning, noon, evening and night. One light under each, and two buttons.</p>
+                <h2 class="font-display text-3xl font-bold text-brand">{{ __('The box, up close') }}</h2>
+                <p class="mt-2 text-lg text-slate-600">{{ __('The usual box has four compartments: morning, noon, evening and night. One light under each, and two buttons.') }}</p>
                 <x-site-box class="mt-6" />
             </div>
 
             <div class="space-y-8">
                 <div>
-                    <h3 class="text-xl font-semibold text-slate-900">The two buttons</h3>
+                    <h3 class="text-xl font-semibold text-slate-900">{{ __('The two buttons') }}</h3>
                     <dl class="mt-3 space-y-3 text-lg">
-                        <div class="flex gap-3"><dt class="w-28 shrink-0 font-semibold text-green-700">Confirm</dt><dd class="text-slate-700">“I took my medicine.” Confirms every compartment that is lit.</dd></div>
-                        <div class="flex gap-3"><dt class="w-28 shrink-0 font-semibold text-slate-700">Snooze</dt><dd class="text-slate-700">“Remind me again in a few minutes.”</dd></div>
-                        <div class="flex gap-3"><dt class="w-28 shrink-0 font-semibold text-slate-700">Hold both for 15 seconds</dt><dd class="text-slate-700">Factory reset. The box forgets its Wi-Fi and settings, so please ask us first.</dd></div>
+                        <div class="flex gap-3"><dt class="w-28 shrink-0 font-semibold text-green-700">{{ __('Confirm') }}</dt><dd class="text-slate-700">{{ __('“I took my medicine.” Confirms every compartment that is lit.') }}</dd></div>
+                        <div class="flex gap-3"><dt class="w-28 shrink-0 font-semibold text-slate-700">{{ __('Snooze') }}</dt><dd class="text-slate-700">{{ __('“Remind me again in a few minutes.”') }}</dd></div>
+                        <div class="flex gap-3"><dt class="w-28 shrink-0 font-semibold text-slate-700">{{ __('Hold both for 15 seconds') }}</dt><dd class="text-slate-700">{{ __('Factory reset. The box forgets its Wi-Fi and settings, so please ask us first.') }}</dd></div>
                     </dl>
                 </div>
 
                 <div>
-                    <h3 class="text-xl font-semibold text-slate-900">What the lights mean</h3>
+                    <h3 class="text-xl font-semibold text-slate-900">{{ __('What the lights mean') }}</h3>
                     <ul class="mt-3 space-y-3 text-lg text-slate-700">
-                        <li class="flex items-start gap-3"><span class="mt-1.5 h-4 w-4 shrink-0 rounded-full bg-yellow-400 ring-4 ring-yellow-100"></span><span>A compartment light is on: <strong>take the medicine from that compartment</strong>. Steady is a normal reminder.</span></li>
-                        <li class="flex items-start gap-3"><span class="mt-1.5 h-4 w-4 shrink-0 animate-pulse rounded-full bg-yellow-400"></span><span>Yellow blinking fast: insulin. Slow blink: snoozed.</span></li>
-                        <li class="flex items-start gap-3"><span class="mt-1.5 h-4 w-4 shrink-0 rounded-full bg-green-500"></span><span>Green: confirmed, well done.</span></li>
-                        <li class="flex items-start gap-3"><span class="mt-1.5 h-4 w-4 shrink-0 rounded-full bg-red-500"></span><span>Red: a dose was missed.</span></li>
-                        <li class="flex items-start gap-3"><span class="mt-1.5 h-4 w-4 shrink-0 animate-pulse rounded-full bg-red-500"></span><span>Red double blink: the storage temperature is out of range.</span></li>
+                        <li class="flex items-start gap-3"><span class="mt-1.5 h-4 w-4 shrink-0 rounded-full bg-yellow-400 ring-4 ring-yellow-100"></span><span>{!! __('A compartment light is on: <strong>take the medicine from that compartment</strong>. Steady is a normal reminder.') !!}</span></li>
+                        <li class="flex items-start gap-3"><span class="mt-1.5 h-4 w-4 shrink-0 animate-pulse rounded-full bg-yellow-400"></span><span>{{ __('Yellow blinking fast: insulin. Slow blink: snoozed.') }}</span></li>
+                        <li class="flex items-start gap-3"><span class="mt-1.5 h-4 w-4 shrink-0 rounded-full bg-green-500"></span><span>{{ __('Green: confirmed, well done.') }}</span></li>
+                        <li class="flex items-start gap-3"><span class="mt-1.5 h-4 w-4 shrink-0 rounded-full bg-red-500"></span><span>{{ __('Red: a dose was missed.') }}</span></li>
+                        <li class="flex items-start gap-3"><span class="mt-1.5 h-4 w-4 shrink-0 animate-pulse rounded-full bg-red-500"></span><span>{{ __('Red double blink: the storage temperature is out of range.') }}</span></li>
                     </ul>
                 </div>
             </div>
@@ -94,10 +96,9 @@
         <div class="flex gap-4 rounded-2xl border border-amber-300 bg-amber-50 p-6">
             <x-site-icon name="shield" class="h-7 w-7 shrink-0 text-amber-700" />
             <div>
-                <h2 class="text-xl font-semibold text-amber-900">What SmartMMS does not do</h2>
+                <h2 class="text-xl font-semibold text-amber-900">{{ __('What SmartMMS does not do') }}</h2>
                 <p class="mt-1 text-lg text-amber-900">
-                    SmartMMS is a reminder and logging tool. It does not calculate or recommend insulin doses, it does not diagnose, and it is not a medical device.
-                    You enter the doses your doctor prescribed, and SmartMMS reminds you.
+                    {{ __('SmartMMS is a reminder and logging tool. It does not calculate or recommend insulin doses, it does not diagnose, and it is not a medical device. You enter the doses your doctor prescribed, and SmartMMS reminds you.') }}
                 </p>
             </div>
         </div>

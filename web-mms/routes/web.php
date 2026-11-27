@@ -24,17 +24,20 @@ use App\Http\Controllers\Site\PageController;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
-// Public website: no login needed.
-Route::get('/', [PageController::class, 'home'])->name('home');
-Route::get('/how-it-works', [PageController::class, 'howItWorks'])->name('site.how');
-Route::get('/why-smartmms', [PageController::class, 'why'])->name('site.why');
-Route::get('/support', [PageController::class, 'support'])->name('site.support');
-Route::get('/faq', [PageController::class, 'faq'])->name('site.faq');
+// Public website: no login needed. English or Bangla (switch in the header, kept in the session).
+Route::middleware('site.locale')->group(function () {
+    Route::get('/language/{locale}', \App\Http\Controllers\Site\LanguageController::class)->name('site.language');
+    Route::get('/', [PageController::class, 'home'])->name('home');
+    Route::get('/how-it-works', [PageController::class, 'howItWorks'])->name('site.how');
+    Route::get('/why-smartmms', [PageController::class, 'why'])->name('site.why');
+    Route::get('/support', [PageController::class, 'support'])->name('site.support');
+    Route::get('/faq', [PageController::class, 'faq'])->name('site.faq');
 
-// Request an account. This only sends a request to the company; it does not create a login.
-Route::get('/request-account', [AccountRequestController::class, 'create'])->name('site.request');
-Route::post('/request-account', [AccountRequestController::class, 'store'])->middleware('throttle:5,10')->name('site.request.store');
-Route::get('/request-account/thanks', [AccountRequestController::class, 'thanks'])->name('site.request.thanks');
+    // Request an account. This only sends a request to the company; it does not create a login.
+    Route::get('/request-account', [AccountRequestController::class, 'create'])->name('site.request');
+    Route::post('/request-account', [AccountRequestController::class, 'store'])->middleware('throttle:5,10')->name('site.request.store');
+    Route::get('/request-account/thanks', [AccountRequestController::class, 'thanks'])->name('site.request.thanks');
+});
 
 // Login pages: family logins at /login, company login at /login/system/admin.
 Route::middleware('guest')->group(function () {
