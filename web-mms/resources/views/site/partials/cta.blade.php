@@ -1,13 +1,18 @@
-{{-- Call to action band at the bottom of public pages. --}}
+{{-- Call to action at the bottom of public pages. --}}
 <section class="mx-auto mt-16 max-w-6xl px-4">
-    <div class="rounded-3xl bg-gradient-to-br from-brand to-brand-light p-8 text-center text-white shadow-lg md:p-12">
-        <h2 class="text-2xl font-extrabold md:text-3xl">Ready to look after your family's medicines in one place?</h2>
-        <p class="mx-auto mt-2 max-w-2xl text-lg text-white/90">
-            Send us a short request. Our team will call you, set everything up and send you the boxes.
-        </p>
-        <div class="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <a href="{{ route('site.request') }}" class="w-full rounded-xl bg-white px-8 py-4 text-lg font-bold text-brand shadow hover:bg-slate-100 sm:w-auto">Request an account</a>
-            <a href="{{ route('site.support') }}" class="w-full rounded-xl border-2 border-white/70 px-8 py-4 text-lg font-semibold text-white hover:bg-white/10 sm:w-auto">Talk to us first</a>
+    <div class="relative overflow-hidden rounded-3xl bg-brand px-7 py-10 text-white md:px-12 md:py-12">
+        <div class="absolute -right-10 -top-10 h-48 w-48 rounded-full bg-amber-300/20" aria-hidden="true"></div>
+        <div class="relative grid items-center gap-8 md:grid-cols-[1fr_auto]">
+            <div>
+                <h2 class="font-display text-3xl font-bold leading-tight">Tell us who takes medicine. We do the rest.</h2>
+                <p class="mt-3 max-w-2xl text-lg text-white/85">
+                    Send a short request: no password, no payment. We call you, set up the account and the Wi-Fi, and bring the boxes.
+                </p>
+            </div>
+            <div class="flex flex-col gap-3 sm:flex-row md:flex-col">
+                <a href="{{ route('site.request') }}" class="rounded-xl bg-white px-7 py-4 text-center text-lg font-semibold text-brand shadow hover:bg-slate-100">Request an account</a>
+                <a href="{{ route('site.support') }}" class="rounded-xl px-7 py-3 text-center text-lg font-semibold text-white ring-1 ring-white/50 hover:bg-white/10">Talk to us first</a>
+            </div>
         </div>
     </div>
 </section>

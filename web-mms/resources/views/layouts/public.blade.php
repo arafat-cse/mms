@@ -1,6 +1,19 @@
 @extends('layouts.base')
 
+@push('head')
+    {{-- Hind Siliguri reads well in Bangla and English; Fraunces gives the headings a printed, human feel. --}}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .site { font-family: "Hind Siliguri", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: #f7f5f0; }
+        .site .font-display { font-family: "Fraunces", Georgia, "Times New Roman", serif; font-optical-sizing: auto; letter-spacing: -0.01em; }
+        .site .bn { font-family: "Hind Siliguri", sans-serif; }
+    </style>
+@endpush
+
 @section('body')
+<div class="site min-h-screen">
     @php
         $links = [
             ['home', 'Home'],
@@ -15,9 +28,9 @@
 
     <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
         <div class="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
-            <a href="{{ route('home') }}" class="flex items-center gap-2">
-                <span class="text-2xl" aria-hidden="true">💊</span>
-                <span class="text-xl font-extrabold tracking-tight text-brand">{{ config('smartmms.company_name') }}</span>
+            <a href="{{ route('home') }}" class="flex items-center gap-2.5">
+                <x-brand-mark class="h-9 w-9" />
+                <span class="text-xl font-bold tracking-tight text-brand">{{ config('smartmms.company_name') }}</span>
             </a>
 
             <nav class="ml-6 hidden items-center gap-1 md:flex" aria-label="Main">
@@ -59,20 +72,21 @@
         @yield('content')
     </main>
 
-    <footer class="mt-16 bg-brand text-white">
+    <footer class="mt-20 bg-brand text-white">
         <div class="mx-auto grid max-w-6xl gap-8 px-4 py-10 md:grid-cols-3">
             <div>
-                <div class="text-xl font-extrabold">💊 {{ config('smartmms.company_name') }}</div>
-                <p class="mt-2 text-base text-white/80">One dashboard for the whole family's medicines. Smart boxes remind each person at the right time.</p>
+                <div class="flex items-center gap-2.5 text-xl font-bold"><x-brand-mark class="h-8 w-8 rounded-lg ring-1 ring-white/30" /> {{ config('smartmms.company_name') }}</div>
+                <p class="mt-3 text-base text-white/80">A medicine box for each person and one page for the family, so nobody has to remember everyone's tablets.</p>
+                <p class="bn mt-1 text-base text-white/60">পরিবারের সবার ওষুধ, এক জায়গায়।</p>
             </div>
 
             <div>
                 <div class="text-sm font-semibold uppercase tracking-wide text-white/60">Talk to a person</div>
-                <ul class="mt-2 space-y-1 text-base">
-                    <li>📞 <a class="hover:underline" href="tel:{{ preg_replace('/[^0-9+]/', '', (string) config('smartmms.support_phone')) }}">{{ config('smartmms.support_phone') }}</a></li>
-                    <li>💬 <a class="hover:underline" href="https://wa.me/{{ $whatsappDigits }}" rel="noopener">WhatsApp {{ config('smartmms.support_whatsapp') }}</a></li>
-                    <li>✉️ <a class="hover:underline" href="mailto:{{ config('smartmms.support_email') }}">{{ config('smartmms.support_email') }}</a></li>
-                    <li class="text-white/70">🕘 {{ config('smartmms.support_hours') }}</li>
+                <ul class="mt-3 space-y-2 text-base">
+                    <li class="flex items-center gap-2"><x-site-icon name="call" class="h-5 w-5 text-white/60" /><a class="hover:underline" href="tel:{{ preg_replace('/[^0-9+]/', '', (string) config('smartmms.support_phone')) }}">{{ config('smartmms.support_phone') }}</a></li>
+                    <li class="flex items-center gap-2"><x-site-icon name="chat" class="h-5 w-5 text-white/60" /><a class="hover:underline" href="https://wa.me/{{ $whatsappDigits }}" rel="noopener">WhatsApp {{ config('smartmms.support_whatsapp') }}</a></li>
+                    <li class="flex items-center gap-2"><x-site-icon name="mail" class="h-5 w-5 text-white/60" /><a class="hover:underline" href="mailto:{{ config('smartmms.support_email') }}">{{ config('smartmms.support_email') }}</a></li>
+                    <li class="flex items-center gap-2 text-white/70"><x-site-icon name="clock" class="h-5 w-5 text-white/60" />{{ config('smartmms.support_hours') }}</li>
                 </ul>
             </div>
 
@@ -95,6 +109,7 @@
             </p>
         </div>
     </footer>
+</div>
 @endsection
 
 @push('scripts')

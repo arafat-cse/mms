@@ -67,10 +67,10 @@
                 <table class="min-w-full text-left text-base">
                     <thead class="bg-slate-50 text-sm text-slate-500">
                         <tr>
-                            <th class="px-4 py-3 font-semibold">When</th>
-                            <th class="px-4 py-3 font-semibold">Glucose</th>
+                            <th class="px-3 py-3 font-semibold sm:px-4">When</th>
+                            <th class="px-3 py-3 font-semibold sm:px-4">Glucose</th>
                             <th class="hidden px-4 py-3 font-semibold sm:table-cell">Note</th>
-                            <th class="px-4 py-3 font-semibold"><span class="sr-only">Actions</span></th>
+                            <th class="px-3 py-3 font-semibold sm:px-4"><span class="sr-only">Actions</span></th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
@@ -80,11 +80,11 @@
                                 $local = $reading->measured_at->copy()->setTimezone($timezone);
                             @endphp
                             <tr>
-                                <td class="whitespace-nowrap px-4 py-3">
+                                <td class="whitespace-nowrap px-3 py-3 sm:px-4">
                                     <div class="font-bold tabular-nums">{{ $local->format('H:i') }}</div>
-                                    <div class="text-sm text-slate-500">{{ $local->format('D, j M Y') }}</div>
+                                    <div class="text-sm text-slate-500"><span class="hidden sm:inline">{{ $local->format('D, j M Y') }}</span><span class="sm:hidden">{{ $local->format('j M') }}</span></div>
                                 </td>
-                                <td class="px-4 py-3">
+                                <td class="px-3 py-3 sm:px-4">
                                     <div class="flex flex-wrap items-center gap-2">
                                         <span class="text-xl font-extrabold">{{ $reading->value_mgdl }}</span>
                                         <x-chip :tone="$present['tone']">{{ $present['label'] }}</x-chip>
@@ -95,8 +95,9 @@
                                     {{ $reading->note }}
                                     @if ($reading->enteredBy)<div class="text-xs text-slate-400">by {{ $reading->enteredBy->name }}</div>@endif
                                 </td>
-                                <td class="whitespace-nowrap px-4 py-3 text-right">
-                                    <div class="flex justify-end gap-2">
+                                <td class="whitespace-nowrap px-3 py-3 text-right sm:px-4">
+                                    {{-- Phone: the two buttons are stacked so both stay on screen. --}}
+                                    <div class="flex flex-col items-end gap-2 sm:flex-row sm:justify-end">
                                         <x-btn :href="route('glucose.edit', $reading)" variant="secondary" size="sm">Edit</x-btn>
                                         <form method="POST" action="{{ route('glucose.destroy', $reading) }}"
                                               onsubmit="return confirm('Delete the reading of {{ $reading->value_mgdl }} mg/dL?')">

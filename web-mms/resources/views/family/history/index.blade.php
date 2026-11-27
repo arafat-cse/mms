@@ -72,10 +72,11 @@
             <table class="min-w-full text-left text-base">
                 <thead class="bg-slate-50 text-sm text-slate-500">
                     <tr>
-                        <th class="px-4 py-3 font-semibold">When</th>
-                        <th class="px-4 py-3 font-semibold">Who</th>
-                        <th class="px-4 py-3 font-semibold">Medicine</th>
-                        <th class="px-4 py-3 font-semibold">Status</th>
+                        <th class="px-3 py-3 font-semibold sm:px-4">When</th>
+                        {{-- Phone: the person is shown under the medicine, so the Status column fits on screen. --}}
+                        <th class="hidden px-4 py-3 font-semibold sm:table-cell">Who</th>
+                        <th class="px-3 py-3 font-semibold sm:px-4">Medicine</th>
+                        <th class="px-3 py-3 font-semibold sm:px-4">Status</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -87,21 +88,24 @@
                             $medicine = $log->schedule->medicine;
                         @endphp
                         <tr>
-                            <td class="whitespace-nowrap px-4 py-3">
+                            <td class="whitespace-nowrap px-3 py-3 align-top sm:px-4 sm:align-middle">
                                 <div class="font-bold tabular-nums">{{ $local->format('H:i') }}</div>
-                                <div class="text-sm text-slate-500">{{ $local->format('D, j M Y') }}</div>
+                                <div class="text-sm text-slate-500"><span class="hidden sm:inline">{{ $local->format('D, j M Y') }}</span><span class="sm:hidden">{{ $local->format('j M') }}</span></div>
                             </td>
-                            <td class="px-4 py-3">
+                            <td class="hidden px-4 py-3 sm:table-cell">
                                 <span class="mr-1 inline-block h-3 w-3 rounded-full align-middle" style="background-color: {{ $log->member->color }}"></span>{{ $log->member->name }}
                             </td>
-                            <td class="px-4 py-3">
+                            <td class="px-3 py-3 align-top sm:px-4 sm:align-middle">
+                                <div class="mb-0.5 text-sm text-slate-600 sm:hidden">
+                                    <span class="mr-1 inline-block h-2.5 w-2.5 rounded-full align-middle" style="background-color: {{ $log->member->color }}"></span>{{ $log->member->name }}
+                                </div>
                                 <div class="font-semibold">{{ $medicine->label() }}</div>
                                 <div class="mt-1 flex flex-wrap items-center gap-2 text-sm text-slate-600">
                                     <x-slot-chip :number="$medicine->slot" />
                                     <span>{{ $log->schedule->dose_text }}</span>
                                 </div>
                             </td>
-                            <td class="px-4 py-3">
+                            <td class="px-3 py-3 align-top sm:px-4 sm:align-middle">
                                 <x-chip :tone="$present['tone']">{{ $present['label'] }}</x-chip>
                                 @if ($log->confirmed_at)
                                     <div class="mt-1 text-xs text-slate-500">at {{ $log->confirmed_at->copy()->setTimezone($timezone)->format('H:i') }}</div>
