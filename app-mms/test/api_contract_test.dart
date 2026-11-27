@@ -168,6 +168,35 @@ void main() {
     expect((await repo.list()).any((l) => l.isOwner), isTrue);
   }, skip: server.isEmpty);
 
+  test('Bangla: website texts come in Bangla, codes stay the same', () async {
+    api.language = 'bn';
+    try {
+      final board = Board.fromJson(asJson(await api.get('/board')));
+      final bangla = RegExp('[\u0980-\u09FF]');
+      expect(board.todayText, matches(bangla));
+      final doses = board.cards.expand((c) => c.doses).toList();
+      expect(doses, isNotEmpty);
+      expect(doses.first.status.label, matches(bangla));
+      expect(doses.first.localTime, matches(RegExp(r'^\d\d:\d\d$')), reason: 'data stays ASCII');
+      expect(['confirmed', 'missed', 'snoozed', 'due', 'pending'], contains(doses.first.status.key));
+      try {
+        await MedicinesRepository(api).create({'name': '', 'kind': 'oral', 'times': [], 'days': []});
+        fail('should be refused');
+      } on ApiException catch (e) {
+        expect(e.message, matches(bangla));
+      }
+    } finally {
+      api.language = 'en';
+    }
+  }, skip: server.isEmpty);
+
+  test('push token: register, update language, remove', () async {
+    await api.post('/push-tokens', {'token': 'contract-test-token', 'platform': 'android', 'locale': 'bn'});
+    await api.post('/push-tokens', {'token': 'contract-test-token', 'platform': 'android', 'locale': 'en'});
+    await api.delete('/push-tokens', {'token': 'contract-test-token'});
+    await api.delete('/push-tokens', {'token': 'never-registered'});
+  }, skip: server.isEmpty);
+
   test('logout ends the token', () async {
     await api.post('/auth/logout');
     try {

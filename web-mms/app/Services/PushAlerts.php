@@ -72,6 +72,8 @@ class PushAlerts
             ->where('status', DoseLog::STATUS_MISSED)
             // updated_at = when the dose became "missed" (box event or server sweep).
             ->where('updated_at', '>=', now()->subHours((int) config('smartmms.push.missed_window_hours', 6)))
+            // A box that comes back online days later may report old doses: those are not news any more.
+            ->where('scheduled_for', '>=', now()->subHours(24))
             ->with(['schedule.medicine', 'member.family', 'member.device'])
             ->orderBy('scheduled_for')
             ->get();

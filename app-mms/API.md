@@ -203,7 +203,7 @@ Allowed while `must_change_password` is true? **No** (403 like other endpoints) 
 
 | `data.type` | When | Once per |
 |---|---|---|
-| `missed` | A dose became `missed` (box or server sweep) within the last 6 hours | dose (several missed doses of one member in the same run = one notification) |
+| `missed` | A dose became `missed` (box or server sweep) within the last 6 hours **and** was due within the last 24 hours (a box that reports old doses days later sends no alert) | dose (several missed doses of one member in the same run = one notification) |
 | `temperature` | A box reports `temp_alarm = true` | alarm episode (again only after the alarm cleared) |
 | `offline` | A box assigned to a member has not checked in for 60 minutes (and had connected before) | offline episode (again only after it came back online) |
 

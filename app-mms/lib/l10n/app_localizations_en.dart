@@ -456,7 +456,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String boxInfo(String n, String serial) {
+  String boxInfo(String serial, String n) {
     return '$serial · $n compartments';
   }
 
@@ -591,7 +591,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stepCheck => 'Check';
 
   @override
-  String stepTitle(String n, String title, String total) {
+  String stepTitle(String n, String total, String title) {
     return 'Step $n of $total: $title';
   }
 
@@ -726,7 +726,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String summarySlot(String name, String slot, String times) {
+  String summarySlot(String name, String times, String slot) {
     return '$name\'s box will beep at $times and light compartment $slot.';
   }
 
@@ -899,7 +899,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get temperature => 'Temperature';
 
   @override
-  String safeRange(String max, String min) {
+  String safeRange(String min, String max) {
     return 'safe $min–$max °C';
   }
 
@@ -908,9 +908,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String settingsSummary(
-    String buzzer,
-    String missed,
     String snooze,
+    String missed,
+    String buzzer,
     String sync,
   ) {
     return 'Snooze $snooze min · missed after $missed min · buzzer $buzzer · check-in every $sync s';
@@ -1103,7 +1103,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noReadingYet => 'No glucose reading yet';
 
   @override
-  String latestValue(String date, String time, String value) {
+  String latestValue(String value, String date, String time) {
     return 'Latest $value mg/dL · $date $time';
   }
 
@@ -1124,7 +1124,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'No reading yet. Tap \"+ Glucose\" to add the first one.';
 
   @override
-  String target(String high, String low) {
+  String target(String low, String high) {
     return 'Target $low–$high mg/dL';
   }
 

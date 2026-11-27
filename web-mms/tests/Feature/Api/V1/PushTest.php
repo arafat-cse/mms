@@ -183,6 +183,17 @@ class PushTest extends ApiTestCase
         $this->assertArrayNotHasKey('dose_id', $message->data);
     }
 
+    public function test_a_box_reporting_days_old_doses_late_sends_no_alert(): void
+    {
+        $this->register($this->owner, 'owner-phone', 'en');
+
+        // Became "missed" just now (box came back online), but the dose was due three days ago.
+        $this->missed('2026-11-22 20:00:00');
+        $this->runAlerts();
+
+        $this->assertSame([], $this->sent);
+    }
+
     public function test_old_missed_doses_and_switched_off_families_are_never_pushed(): void
     {
         $this->register($this->owner, 'owner-phone', 'en');

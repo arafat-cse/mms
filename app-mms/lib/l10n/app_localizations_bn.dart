@@ -453,7 +453,7 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String boxInfo(String n, String serial) {
+  String boxInfo(String serial, String n) {
     return '$serial · $nটি খোপ';
   }
 
@@ -588,7 +588,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get stepCheck => 'যাচাই';
 
   @override
-  String stepTitle(String n, String title, String total) {
+  String stepTitle(String n, String total, String title) {
     return 'ধাপ $n/$total: $title';
   }
 
@@ -722,7 +722,7 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String summarySlot(String name, String slot, String times) {
+  String summarySlot(String name, String times, String slot) {
     return '$name-এর বক্স $times-এ বিপ দেবে আর খোপ $slot-এর আলো জ্বলবে।';
   }
 
@@ -895,7 +895,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get temperature => 'তাপমাত্রা';
 
   @override
-  String safeRange(String max, String min) {
+  String safeRange(String min, String max) {
     return 'নিরাপদ $min–$max °C';
   }
 
@@ -904,9 +904,9 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String settingsSummary(
-    String buzzer,
-    String missed,
     String snooze,
+    String missed,
+    String buzzer,
     String sync,
   ) {
     return 'স্নুজ $snooze মিনিট · $missed মিনিট পরে বাদ · বাজার $buzzer · প্রতি $sync সেকেন্ডে সংযোগ';
@@ -1098,7 +1098,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get noReadingYet => 'এখনো গ্লুকোজের রিডিং নেই';
 
   @override
-  String latestValue(String date, String time, String value) {
+  String latestValue(String value, String date, String time) {
     return 'সর্বশেষ $value mg/dL · $date $time';
   }
 
@@ -1119,7 +1119,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'এখনো রিডিং নেই। প্রথমটি যোগ করতে \"+ গ্লুকোজ\" চাপুন।';
 
   @override
-  String target(String high, String low) {
+  String target(String low, String high) {
     return 'লক্ষ্য $low–$high mg/dL';
   }
 

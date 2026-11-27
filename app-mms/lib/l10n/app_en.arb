@@ -234,10 +234,10 @@
   "boxInfo": "{serial} · {n} compartments",
   "@boxInfo": {
     "placeholders": {
-      "n": {
+      "serial": {
         "type": "String"
       },
-      "serial": {
+      "n": {
         "type": "String"
       }
     }
@@ -322,10 +322,10 @@
       "n": {
         "type": "String"
       },
-      "title": {
+      "total": {
         "type": "String"
       },
-      "total": {
+      "title": {
         "type": "String"
       }
     }
@@ -410,10 +410,10 @@
       "name": {
         "type": "String"
       },
-      "slot": {
+      "times": {
         "type": "String"
       },
-      "times": {
+      "slot": {
         "type": "String"
       }
     }
@@ -532,10 +532,10 @@
   "safeRange": "safe {min}–{max} °C",
   "@safeRange": {
     "placeholders": {
-      "max": {
+      "min": {
         "type": "String"
       },
-      "min": {
+      "max": {
         "type": "String"
       }
     }
@@ -544,13 +544,13 @@
   "settingsSummary": "Snooze {snooze} min · missed after {missed} min · buzzer {buzzer} · check-in every {sync} s",
   "@settingsSummary": {
     "placeholders": {
-      "buzzer": {
+      "snooze": {
         "type": "String"
       },
       "missed": {
         "type": "String"
       },
-      "snooze": {
+      "buzzer": {
         "type": "String"
       },
       "sync": {
@@ -641,13 +641,13 @@
   "latestValue": "Latest {value} mg/dL · {date} {time}",
   "@latestValue": {
     "placeholders": {
+      "value": {
+        "type": "String"
+      },
       "date": {
         "type": "String"
       },
       "time": {
-        "type": "String"
-      },
-      "value": {
         "type": "String"
       }
     }
@@ -660,10 +660,10 @@
   "target": "Target {low}–{high} mg/dL",
   "@target": {
     "placeholders": {
-      "high": {
+      "low": {
         "type": "String"
       },
-      "low": {
+      "high": {
         "type": "String"
       }
     }

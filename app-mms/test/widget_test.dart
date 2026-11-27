@@ -127,6 +127,12 @@ void main() {
           expect(Labels.relation(ctx.l, 'mother'), 'মা');
           expect(ctx.n('08:00'), '০৮:০০');
         }
+        // Parameters keep the order they have in the sentence (min before max, low before high).
+        final l = ctx.l;
+        expect(l.safeRange('2', '8'), contains('2–8'));
+        expect(l.target('70', '180'), contains('70–180'));
+        expect(l.settingsSummary('5', '30', 'X', '60'), allOf(contains('5'), contains('X'), contains('60')));
+        expect(l.settingsSummary('5', '30', 'X', '60').indexOf('5'), lessThan(l.settingsSummary('5', '30', 'X', '60').indexOf('X')));
         // Anything the family typed stays as typed.
         expect(Labels.relation(ctx.l, 'Chacha'), 'Chacha');
       });

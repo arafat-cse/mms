@@ -924,7 +924,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{serial} · {n} compartments'**
-  String boxInfo(String n, String serial);
+  String boxInfo(String serial, String n);
 
   /// No description provided for @editMember.
   ///
@@ -1164,7 +1164,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Step {n} of {total}: {title}'**
-  String stepTitle(String n, String title, String total);
+  String stepTitle(String n, String total, String title);
 
   /// No description provided for @chooseWho.
   ///
@@ -1410,7 +1410,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{name}\'s box will beep at {times} and light compartment {slot}.'**
-  String summarySlot(String name, String slot, String times);
+  String summarySlot(String name, String times, String slot);
 
   /// No description provided for @morning.
   ///
@@ -1704,7 +1704,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'safe {min}–{max} °C'**
-  String safeRange(String max, String min);
+  String safeRange(String min, String max);
 
   /// No description provided for @settings.
   ///
@@ -1717,9 +1717,9 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Snooze {snooze} min · missed after {missed} min · buzzer {buzzer} · check-in every {sync} s'**
   String settingsSummary(
-    String buzzer,
-    String missed,
     String snooze,
+    String missed,
+    String buzzer,
     String sync,
   );
 
@@ -2063,7 +2063,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Latest {value} mg/dL · {date} {time}'**
-  String latestValue(String date, String time, String value);
+  String latestValue(String value, String date, String time);
 
   /// No description provided for @overview.
   ///
@@ -2099,7 +2099,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Target {low}–{high} mg/dL'**
-  String target(String high, String low);
+  String target(String low, String high);
 
   /// No description provided for @todayInsulin.
   ///
