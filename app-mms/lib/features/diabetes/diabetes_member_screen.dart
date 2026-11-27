@@ -13,10 +13,6 @@ import 'diabetes_data.dart';
 import 'glucose_chart.dart';
 import 'glucose_form.dart';
 
-const _disclaimer =
-    'SmartMMS is a reminder and logging tool. It does not calculate or recommend insulin doses and is not '
-    'a medical device. Follow your doctor\'s prescription.';
-
 /// One diabetic member: Overview | Glucose log | Insulin schedule (same tabs as the website).
 class DiabetesMemberScreen extends ConsumerWidget {
   const DiabetesMemberScreen({super.key, required this.memberId});
@@ -27,23 +23,24 @@ class DiabetesMemberScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final overview = ref.watch(diabetesOverviewProvider(memberId));
     final name = overview.value?.member.name;
+    final l = context.l;
 
     return DefaultTabController(
       length: 3,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(name == null ? 'Diabetes care' : 'Diabetes care · $name'),
-          bottom: const TabBar(
+          title: Text(name == null ? l.diabetesCare : l.diabetesCareOf(name)),
+          bottom: TabBar(
             labelColor: Colors.white,
             unselectedLabelColor: Colors.white70,
             indicatorColor: Colors.white,
-            tabs: [Tab(text: 'Overview'), Tab(text: 'Glucose log'), Tab(text: 'Insulin')],
+            tabs: [Tab(text: l.overview), Tab(text: l.glucoseLog), Tab(text: l.insulin)],
           ),
         ),
         floatingActionButton: FloatingActionButton.extended(
           onPressed: () => showGlucoseForm(context, memberId: memberId),
           icon: const Icon(Icons.add),
-          label: const Text('Glucose'),
+          label: Text(l.glucoseFab),
         ),
         body: TabBarView(
           children: [
@@ -64,7 +61,7 @@ class _Disclaimer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => NoticeBox(
-        text: (text == null || text!.isEmpty) ? _disclaimer : text!,
+        text: (text == null || text!.isEmpty) ? context.l.disclaimer : text!,
         tone: Tone.amber,
         icon: Icons.health_and_safety_outlined,
       );
@@ -92,19 +89,19 @@ class _OverviewTab extends ConsumerWidget {
             const SizedBox(height: 16),
             _LatestCard(member: o.member, latest: o.latest),
             const SizedBox(height: 12),
-            _StatsRow(stats: o.stats, label: 'last 7 days'),
+            _StatsRow(stats: o.stats, label: context.l.lastNDays(context.n(7))),
             const SizedBox(height: 16),
             SectionCard(
-              title: 'Today: insulin',
+              title: context.l.todayInsulin,
               child: o.insulinDoses.isEmpty
-                  ? const Text('No insulin today.')
+                  ? Text(context.l.noInsulinToday)
                   : Column(children: [for (final d in o.insulinDoses) DoseTile(dose: d)]),
             ),
             const SizedBox(height: 12),
             SectionCard(
-              title: 'Today: tablets and other',
+              title: context.l.todayOther,
               child: o.otherDoses.isEmpty
-                  ? const Text('No other medicines today.')
+                  ? Text(context.l.noOtherToday)
                   : Column(children: [for (final d in o.otherDoses) DoseTile(dose: d)]),
             ),
             if (o.storage != null) ...[
@@ -128,10 +125,11 @@ class _LatestCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final r = latest;
+    final l = context.l;
     return SectionCard(
-      title: 'Latest glucose',
+      title: l.latestGlucose,
       child: r == null
-          ? const Text('No reading yet. Tap "+ Glucose" to add the first one.')
+          ? Text(l.noReadingAddFirst)
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -139,7 +137,7 @@ class _LatestCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      '${r.valueMgdl}',
+                      context.n(r.valueMgdl),
                       style: theme.textTheme.displaySmall?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: r.level.tone.color,
@@ -152,12 +150,12 @@ class _LatestCard extends StatelessWidget {
                   ],
                 ),
                 Text(
-                  '${Labels.glucoseContext(r.context)} · ${Labels.niceDate(r.localDate)} ${r.localTime}',
+                  '${Labels.glucoseContext(l, r.context)} · ${Labels.niceDate(context, r.localDate)} ${context.n(r.localTime)}',
                   style: theme.textTheme.bodySmall,
                 ),
                 if (member.glucoseLow != null && member.glucoseHigh != null)
                   Text(
-                    'Target ${member.glucoseLow}–${member.glucoseHigh} mg/dL',
+                    l.target(context.n(member.glucoseLow), context.n(member.glucoseHigh)),
                     style: theme.textTheme.bodySmall,
                   ),
               ],
@@ -174,30 +172,31 @@ class _StatsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
-            Expanded(child: StatTile(value: Labels.number(stats.average), label: 'Average\n$label')),
+            Expanded(child: StatTile(value: Labels.number(context, stats.average), label: '${l.average}\n$label')),
             Expanded(
               child: StatTile(
-                value: stats.inRangePercent == null ? '—' : '${Labels.number(stats.inRangePercent)}%',
-                label: 'In range',
+                value: stats.inRangePercent == null ? '—' : '${Labels.number(context, stats.inRangePercent)}%',
+                label: l.inRange,
                 tone: Tone.green,
               ),
             ),
-            Expanded(child: StatTile(value: '${stats.count}', label: 'Readings')),
+            Expanded(child: StatTile(value: context.n(stats.count), label: l.readings)),
           ],
         ),
         Row(
           children: [
-            Expanded(child: StatTile(value: '${stats.lowCount}', label: 'Low', tone: Tone.red)),
-            Expanded(child: StatTile(value: '${stats.highCount}', label: 'High', tone: Tone.amber)),
+            Expanded(child: StatTile(value: context.n(stats.lowCount), label: l.low, tone: Tone.red)),
+            Expanded(child: StatTile(value: context.n(stats.highCount), label: l.high, tone: Tone.amber)),
             Expanded(
               child: StatTile(
-                value: stats.lowest == null ? '—' : '${stats.lowest}–${stats.highest}',
-                label: 'Lowest–highest',
+                value: stats.lowest == null ? '—' : context.n('${stats.lowest}–${stats.highest}'),
+                label: l.lowestHighest,
               ),
             ),
           ],
@@ -205,7 +204,7 @@ class _StatsRow extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(top: 4),
           child: Text(
-            '"In range" = share of readings between the member\'s targets.',
+            l.inRangeExplain,
             style: Theme.of(context).textTheme.bodySmall,
           ),
         ),
@@ -222,15 +221,16 @@ class _StorageCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SectionCard(
-      title: 'Insulin storage',
+      title: context.l.insulinStorage,
       trailing: StatusChip.info(storage.temperature),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (storage.tempC != null) InfoRow('Now', Text('${storage.tempC!.toStringAsFixed(1)} °C')),
+          if (storage.tempC != null)
+            InfoRow(context.l.nowLabel, Text('${context.n(storage.tempC!.toStringAsFixed(1))} °C')),
           if (storage.tempMin != null && storage.tempMax != null)
-            InfoRow('Safe range', Text('${storage.tempMin} – ${storage.tempMax} °C')),
-          if (storage.box != null) InfoRow('Box', Text(storage.box!.title)),
+            InfoRow(context.l.safeRangeLabel, Text(context.n('${storage.tempMin} – ${storage.tempMax} °C'))),
+          if (storage.box != null) InfoRow(context.l.box, Text(storage.box!.title)),
           if (storage.help != null) ...[
             const SizedBox(height: 8),
             Text(storage.help!, style: Theme.of(context).textTheme.bodySmall),
@@ -240,7 +240,7 @@ class _StorageCard extends StatelessWidget {
               alignment: Alignment.centerRight,
               child: TextButton(
                 onPressed: () => context.push('/boxes/${storage.box!.id}/settings'),
-                child: const Text('Box settings'),
+                child: Text(context.l.boxSettings),
               ),
             ),
         ],
@@ -272,9 +272,9 @@ class _GlucoseTabState extends ConsumerState<_GlucoseTab> with AutomaticKeepAliv
   Future<void> _delete(GlucoseReading r) async {
     final ok = await confirmAction(
       context,
-      title: 'Delete this reading?',
-      message: '${r.valueMgdl} mg/dL on ${r.localDate} ${r.localTime}.',
-      confirmLabel: 'Delete',
+      title: context.l.deleteReadingTitle,
+      message: context.n('${r.valueMgdl} mg/dL · ${r.localDate} ${r.localTime}'),
+      confirmLabel: context.l.delete,
       destructive: true,
     );
     if (!ok || !mounted) return;
@@ -293,6 +293,7 @@ class _GlucoseTabState extends ConsumerState<_GlucoseTab> with AutomaticKeepAliv
   Widget build(BuildContext context) {
     super.build(context);
     final log = ref.watch(glucoseLogProvider(_query));
+    final l = context.l;
 
     return AsyncView<GlucoseLog>(
       value: log,
@@ -308,10 +309,9 @@ class _GlucoseTabState extends ConsumerState<_GlucoseTab> with AutomaticKeepAliv
               children: [
                 Expanded(
                   child: SegmentedButton<int>(
-                    segments: const [
-                      ButtonSegment(value: 7, label: Text('7 days')),
-                      ButtonSegment(value: 14, label: Text('14 days')),
-                      ButtonSegment(value: 30, label: Text('30 days')),
+                    segments: [
+                      for (final d in const [7, 14, 30])
+                        ButtonSegment(value: d, label: Text(l.daysN(context.n(d)))),
                     ],
                     selected: {_days},
                     showSelectedIcon: false,
@@ -321,14 +321,14 @@ class _GlucoseTabState extends ConsumerState<_GlucoseTab> with AutomaticKeepAliv
                     }),
                   ),
                 ),
-                IconButton(tooltip: 'Download CSV', onPressed: _export, icon: const Icon(Icons.download)),
+                IconButton(tooltip: l.downloadCsv, onPressed: _export, icon: const Icon(Icons.download)),
               ],
             ),
             const SizedBox(height: 12),
-            _StatsRow(stats: data.stats, label: 'last $_days days'),
+            _StatsRow(stats: data.stats, label: l.lastNDays(context.n(_days))),
             const SizedBox(height: 12),
             SectionCard(
-              title: 'Glucose (mg/dL)',
+              title: l.glucoseChartTitle,
               child: GlucoseChart(
                 points: data.chart,
                 low: data.targetLow,
@@ -338,10 +338,10 @@ class _GlucoseTabState extends ConsumerState<_GlucoseTab> with AutomaticKeepAliv
             ),
             const SizedBox(height: 12),
             SectionCard(
-              title: 'Readings',
+              title: l.readings,
               padding: const EdgeInsets.fromLTRB(16, 16, 8, 8),
               child: data.page.items.isEmpty
-                  ? const Text('No readings in this period.')
+                  ? Text(l.noReadingsPeriod)
                   : Column(
                       children: [
                         for (final r in data.page.items)
@@ -349,25 +349,25 @@ class _GlucoseTabState extends ConsumerState<_GlucoseTab> with AutomaticKeepAliv
                             contentPadding: EdgeInsets.zero,
                             title: Row(
                               children: [
-                                Text('${r.valueMgdl} mg/dL', style: const TextStyle(fontWeight: FontWeight.bold)),
+                                Text('${context.n(r.valueMgdl)} mg/dL', style: const TextStyle(fontWeight: FontWeight.bold)),
                                 const SizedBox(width: 8),
                                 StatusChip.info(r.level),
                               ],
                             ),
                             subtitle: Text([
-                              '${r.localDate} ${r.localTime}',
-                              Labels.glucoseContext(r.context),
+                              '${Labels.shortDate(context, r.localDate)} ${context.n(r.localTime)}',
+                              Labels.glucoseContext(l, r.context),
                               if (r.note != null && r.note!.isNotEmpty) r.note!,
-                              if (r.enteredBy != null) 'by ${r.enteredBy}',
+                              if (r.enteredBy != null) l.byName(r.enteredBy!),
                             ].join(' · ')),
                             trailing: PopupMenuButton<String>(
                               onSelected: (v) {
                                 if (v == 'edit') showGlucoseForm(context, memberId: widget.memberId, reading: r);
                                 if (v == 'delete') _delete(r);
                               },
-                              itemBuilder: (_) => const [
-                                PopupMenuItem(value: 'edit', child: Text('Edit')),
-                                PopupMenuItem(value: 'delete', child: Text('Delete')),
+                              itemBuilder: (_) => [
+                                PopupMenuItem(value: 'edit', child: Text(l.edit)),
+                                PopupMenuItem(value: 'delete', child: Text(l.delete)),
                               ],
                             ),
                           ),
@@ -377,12 +377,12 @@ class _GlucoseTabState extends ConsumerState<_GlucoseTab> with AutomaticKeepAliv
                             children: [
                               TextButton(
                                 onPressed: data.page.hasPrevious ? () => setState(() => _page--) : null,
-                                child: const Text('Previous'),
+                                child: Text(l.previous),
                               ),
-                              Text('Page ${data.page.currentPage} of ${data.page.lastPage}'),
+                              Text(l.pageOf(context.n(data.page.currentPage), context.n(data.page.lastPage))),
                               TextButton(
                                 onPressed: data.page.hasNext ? () => setState(() => _page++) : null,
-                                child: const Text('Next'),
+                                child: Text(l.nextPage),
                               ),
                             ],
                           ),
@@ -406,6 +406,7 @@ class _InsulinTab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final insulin = ref.watch(insulinProvider(memberId));
+    final l = context.l;
     return AsyncView<List<Medicine>>(
       value: insulin,
       onRetry: () => ref.invalidate(insulinProvider(memberId)),
@@ -419,10 +420,10 @@ class _InsulinTab extends ConsumerWidget {
             OutlinedButton.icon(
               onPressed: () => context.push('/medicine/new?member=$memberId&kind=insulin'),
               icon: const Icon(Icons.vaccines),
-              label: const Text('Add insulin'),
+              label: Text(l.addInsulin),
             ),
             const SizedBox(height: 12),
-            if (list.isEmpty) const EmptyState(icon: Icons.vaccines_outlined, title: 'No insulin yet'),
+            if (list.isEmpty) EmptyState(icon: Icons.vaccines_outlined, title: l.noInsulinYet),
             for (final m in list)
               Card(
                 margin: const EdgeInsets.only(bottom: 12),
@@ -441,16 +442,16 @@ class _InsulinTab extends ConsumerWidget {
                                   ),
                             ),
                           ),
-                          TextButton(onPressed: () => context.push('/medicine/${m.id}'), child: const Text('Edit')),
+                          TextButton(onPressed: () => context.push('/medicine/${m.id}'), child: Text(l.edit)),
                         ],
                       ),
                       Wrap(
                         spacing: 6,
                         runSpacing: 4,
                         children: [
-                          StatusChip(label: Labels.insulinType(m.insulinType), tone: Tone.blue),
+                          StatusChip(label: Labels.insulinType(l, m.insulinType), tone: Tone.blue),
                           SlotChip(number: m.slot, label: m.slotLabel),
-                          if (!m.active) const StatusChip(label: 'Switched off', tone: Tone.gray),
+                          if (!m.active) StatusChip(label: l.switchedOff, tone: Tone.gray),
                         ],
                       ),
                       const SizedBox(height: 8),
@@ -459,11 +460,11 @@ class _InsulinTab extends ConsumerWidget {
                           padding: const EdgeInsets.symmetric(vertical: 2),
                           child: Text(
                             [
-                              s.time,
-                              Labels.units(s.insulinUnits),
-                              s.daysLabel.isEmpty ? Labels.days(s.days) : s.daysLabel,
-                              if (s.meal != 'any') Labels.meal(s.meal),
-                              if (!s.enabled) 'off',
+                              context.n(s.time),
+                              Labels.units(context, s.insulinUnits),
+                              s.daysLabel.isEmpty ? Labels.days(context, s.days) : s.daysLabel,
+                              if (s.meal != 'any') Labels.meal(l, s.meal),
+                              if (!s.enabled) l.offWord,
                             ].where((e) => e.isNotEmpty).join(' · '),
                           ),
                         ),

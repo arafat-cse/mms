@@ -54,13 +54,14 @@ class _BoardScreenState extends ConsumerState<BoardScreen> with WidgetsBindingOb
   Widget build(BuildContext context) {
     final board = ref.watch(boardProvider);
     final family = ref.watch(authProvider).family;
+    final l = context.l;
 
     return Scaffold(
       appBar: AppBar(title: Text(family?.name ?? 'SmartMMS')),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push('/medicine/new'),
         icon: const Icon(Icons.add),
-        label: const Text('Add medicine'),
+        label: Text(l.addMedicine),
       ),
       body: AsyncView<Board>(
         value: board,
@@ -77,11 +78,11 @@ class _BoardScreenState extends ConsumerState<BoardScreen> with WidgetsBindingOb
               if (data.cards.isEmpty)
                 EmptyState(
                   icon: Icons.person_add_alt,
-                  title: 'Add the first member',
-                  message: 'Add the person who takes the medicines, then give them a box.',
+                  title: l.addFirstMember,
+                  message: l.addFirstMemberMessage,
                   action: FilledButton(
                     onPressed: () => context.push('/members/new'),
-                    child: const Text('Add member'),
+                    child: Text(l.addMember),
                   ),
                 )
               else
@@ -105,8 +106,8 @@ class _Alerts extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (alerts.isEmpty) {
-      return const NoticeBox(
-        text: 'No problems right now.',
+      return NoticeBox(
+        text: context.l.noProblems,
         tone: Tone.green,
         icon: Icons.check_circle_outline,
       );
@@ -138,6 +139,7 @@ class _MemberCard extends StatelessWidget {
     final box = member.box;
     final theme = Theme.of(context);
     final progress = card.total == 0 ? 0.0 : card.taken / card.total;
+    final l = context.l;
 
     return SectionCard(
       child: Column(
@@ -149,11 +151,15 @@ class _MemberCard extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  [member.name, if (member.relation != null) '(${member.relation})'].join(' '),
+                  [
+                    member.name,
+                    if (member.relation != null && member.relation!.isNotEmpty)
+                      '(${Labels.relation(l, member.relation)})',
+                  ].join(' '),
                   style: theme.textTheme.titleMedium,
                 ),
               ),
-              if (member.isDiabetic) const StatusChip(label: 'Diabetic', tone: Tone.blue),
+              if (member.isDiabetic) StatusChip(label: l.diabetic, tone: Tone.blue),
             ],
           ),
           const SizedBox(height: 8),
@@ -162,14 +168,14 @@ class _MemberCard extends StatelessWidget {
             runSpacing: 4,
             children: [
               if (box == null)
-                const StatusChip(label: 'No box yet', tone: Tone.gray)
+                StatusChip(label: l.noBoxYet, tone: Tone.gray)
               else ...[
-                StatusChip.info(box.statusInfo),
+                StatusChip.info(boxStatus(context, box)),
                 if (box.status == 'offline')
-                  StatusChip(label: 'Last seen ${Labels.ago(box.lastSeenAt)}', tone: Tone.gray),
-                if (box.tempAlarm) const StatusChip(label: 'Temperature alarm', tone: Tone.red),
+                  StatusChip(label: l.lastSeen(Labels.ago(context, box.lastSeenAt)), tone: Tone.gray),
+                if (box.tempAlarm) StatusChip(label: l.temperatureAlarm, tone: Tone.red),
                 if (box.status != 'never' && !box.timeValid)
-                  const StatusChip(label: 'Clock not set', tone: Tone.amber),
+                  StatusChip(label: l.clockNotSet, tone: Tone.amber),
               ],
             ],
           ),
@@ -177,12 +183,12 @@ class _MemberCard extends StatelessWidget {
           if (card.doses.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Text('No medicines today.', style: theme.textTheme.bodyMedium),
+              child: Text(l.noMedicinesToday, style: theme.textTheme.bodyMedium),
             )
           else ...[
             for (final dose in card.doses) DoseTile(dose: dose),
             const SizedBox(height: 8),
-            Text('${card.taken}/${card.total} taken', style: theme.textTheme.bodySmall),
+            Text(l.takenCount(context.n(card.taken), context.n(card.total)), style: theme.textTheme.bodySmall),
             const SizedBox(height: 4),
             ClipRRect(
               borderRadius: BorderRadius.circular(4),
@@ -199,7 +205,7 @@ class _MemberCard extends StatelessWidget {
             alignment: Alignment.centerRight,
             child: TextButton(
               onPressed: () => context.go('/medicines?member=${member.id}'),
-              child: const Text('Medicines'),
+              child: Text(l.navMedicines),
             ),
           ),
         ],

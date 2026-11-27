@@ -16,11 +16,12 @@ class DoseTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final dosage = Labels.doseText(dose.doseText, dose.insulinUnits);
+    final l = context.l;
+    final dosage = Labels.doseText(context, dose.doseText, dose.insulinUnits);
     final details = <String>[
       if (dosage.isNotEmpty) dosage,
-      if (dose.meal != 'any') Labels.meal(dose.meal),
-      if (dose.medicine.isInsulin && dose.insulinType != null) Labels.insulinType(dose.insulinType),
+      if (dose.meal != 'any') Labels.meal(l, dose.meal),
+      if (dose.medicine.isInsulin && dose.insulinType != null) Labels.insulinType(l, dose.insulinType),
     ];
 
     return Padding(
@@ -33,10 +34,10 @@ class DoseTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(dose.localTime, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+                Text(context.n(dose.localTime), style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
                 if (showDate)
                   Text(
-                    dose.localDate.length >= 10 ? dose.localDate.substring(5) : dose.localDate,
+                    Labels.shortDate(context, dose.localDate),
                     style: theme.textTheme.bodySmall,
                   ),
               ],
@@ -65,9 +66,9 @@ class DoseTile extends StatelessWidget {
                   runSpacing: 4,
                   children: [
                     SlotChip(number: dose.slot, label: dose.slotLabel),
-                    if (dose.medicine.isInsulin) const StatusChip(label: 'Insulin', tone: Tone.blue),
+                    if (dose.medicine.isInsulin) StatusChip(label: l.insulin, tone: Tone.blue),
                     if (dose.snoozeCount > 0)
-                      StatusChip(label: 'Snoozed ${dose.snoozeCount}×', tone: Tone.gray),
+                      StatusChip(label: l.snoozedTimes(context.n(dose.snoozeCount)), tone: Tone.gray),
                   ],
                 ),
               ],
@@ -81,7 +82,7 @@ class DoseTile extends StatelessWidget {
               if (dose.confirmedLocalTime != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
-                  child: Text('at ${dose.confirmedLocalTime}', style: theme.textTheme.bodySmall),
+                  child: Text(l.atTime(context.n(dose.confirmedLocalTime)), style: theme.textTheme.bodySmall),
                 ),
             ],
           ),

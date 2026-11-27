@@ -23,7 +23,7 @@ class ScheduleFormScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final medicine = ref.watch(medicineProvider(medicineId));
     return Scaffold(
-      appBar: AppBar(title: Text(scheduleId == null ? 'Add dose times' : 'Edit dose time')),
+      appBar: AppBar(title: Text(scheduleId == null ? context.l.addDoseTimes : context.l.editDoseTime)),
       body: AsyncView<Medicine>(
         value: medicine,
         onRetry: () => ref.invalidate(medicineProvider(medicineId)),
@@ -34,7 +34,7 @@ class ScheduleFormScreen extends ConsumerWidget {
               if (s.id == scheduleId) schedule = s;
             }
             if (schedule == null) {
-              return const EmptyState(icon: Icons.alarm_off, title: 'This dose time was removed.');
+              return EmptyState(icon: Icons.alarm_off, title: context.l.doseTimeRemoved);
             }
           }
           return _ScheduleForm(medicine: m, schedule: schedule);
@@ -60,12 +60,14 @@ class _ScheduleFormState extends ConsumerState<_ScheduleForm> {
   late String _meal = widget.schedule?.meal ?? 'any';
   late String? _start = widget.schedule?.startDate;
   late String? _end = widget.schedule?.endDate;
-  late final _doseText = TextEditingController(
-    text: widget.schedule?.doseText ?? (widget.medicine.isInsulin ? '' : '1 tablet'),
-  );
-  late final _units = TextEditingController(
-    text: widget.schedule?.insulinUnits == null ? '' : Labels.units(widget.schedule!.insulinUnits).split(' ').first,
-  );
+  late final _doseText = TextEditingController(text: widget.schedule?.doseText);
+  late final _units = TextEditingController(text: _unitsText(widget.schedule?.insulinUnits));
+  bool _doseDefaultSet = false;
+
+  static String _unitsText(double? u) {
+    if (u == null) return '';
+    return u == u.roundToDouble() ? u.toInt().toString() : u.toString();
+  }
   ApiException? _error;
   String? _localError;
   bool _busy = false;
@@ -80,13 +82,14 @@ class _ScheduleFormState extends ConsumerState<_ScheduleForm> {
   }
 
   Future<void> _save() async {
+    final l = context.l;
     String? problem;
-    if (_times.isEmpty) problem = 'Choose a time.';
-    if (_days.isEmpty) problem = 'Choose at least one day.';
+    if (_times.isEmpty) problem = l.chooseATime;
+    if (_days.isEmpty) problem = l.chooseOneDay;
     if (_insulin && double.tryParse(_units.text.replaceAll(',', '.')) == null) {
-      problem = 'Type the insulin units.';
+      problem = l.typeTheUnits;
     }
-    if (!_insulin && _doseText.text.trim().isEmpty) problem = 'Type the dose.';
+    if (!_insulin && _doseText.text.trim().isEmpty) problem = l.typeTheDose;
     setState(() => _localError = problem);
     if (problem != null) return;
 
@@ -111,7 +114,7 @@ class _ScheduleFormState extends ConsumerState<_ScheduleForm> {
       }
       if (!mounted) return;
       refreshFamilyData(ref);
-      context.showMessage('Dose times saved.');
+      context.showMessage(context.l.doseTimesSaved);
       context.pop();
     } on ApiException catch (e) {
       if (mounted) setState(() => _error = e);
@@ -123,6 +126,11 @@ class _ScheduleFormState extends ConsumerState<_ScheduleForm> {
   @override
   Widget build(BuildContext context) {
     final titleStyle = Theme.of(context).textTheme.titleSmall;
+    final l = context.l;
+    if (!_doseDefaultSet) {
+      _doseDefaultSet = true;
+      if (widget.schedule == null && !_insulin) _doseText.text = l.doseDefault;
+    }
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -132,7 +140,7 @@ class _ScheduleFormState extends ConsumerState<_ScheduleForm> {
           NoticeBox(text: _error!.message, tone: Tone.red, icon: Icons.error_outline),
           const SizedBox(height: 16),
         ],
-        Text(widget.schedule == null ? 'Times' : 'Time', style: titleStyle),
+        Text(widget.schedule == null ? l.times : l.time, style: titleStyle),
         const SizedBox(height: 8),
         TimesPicker(
           times: _times,
@@ -141,7 +149,7 @@ class _ScheduleFormState extends ConsumerState<_ScheduleForm> {
           onChanged: (t) => setState(() => _times = t),
         ),
         const SizedBox(height: 16),
-        Text('Days', style: titleStyle),
+        Text(l.days, style: titleStyle),
         DaysPicker(days: _days, errorText: _error?.field('days'), onChanged: (d) => setState(() => _days = d)),
         const SizedBox(height: 16),
         if (_insulin)
@@ -150,18 +158,18 @@ class _ScheduleFormState extends ConsumerState<_ScheduleForm> {
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
             decoration: InputDecoration(
-              labelText: 'Insulin units',
-              suffixText: 'units',
+              labelText: l.insulinUnits,
+              suffixText: l.unitsSuffix,
               errorText: _error?.field('insulin_units'),
             ),
           )
         else
           TextField(
             controller: _doseText,
-            decoration: InputDecoration(labelText: 'Dose', errorText: _error?.field('dose_text')),
+            decoration: InputDecoration(labelText: l.dose, errorText: _error?.field('dose_text')),
           ),
         const SizedBox(height: 16),
-        Text('Meal', style: titleStyle),
+        Text(l.meal, style: titleStyle),
         const SizedBox(height: 8),
         MealPicker(meal: _meal, onChanged: (m) => setState(() => _meal = m)),
         const SizedBox(height: 16),
@@ -169,7 +177,7 @@ class _ScheduleFormState extends ConsumerState<_ScheduleForm> {
           children: [
             Expanded(
               child: DateField(
-                label: 'Start (optional)',
+                label: l.startOptional,
                 value: _start,
                 errorText: _error?.field('start_date'),
                 onChanged: (v) => setState(() => _start = v),
@@ -178,7 +186,7 @@ class _ScheduleFormState extends ConsumerState<_ScheduleForm> {
             const SizedBox(width: 12),
             Expanded(
               child: DateField(
-                label: 'End (optional)',
+                label: l.endOptional,
                 value: _end,
                 errorText: _error?.field('end_date'),
                 onChanged: (v) => setState(() => _end = v),
@@ -195,7 +203,7 @@ class _ScheduleFormState extends ConsumerState<_ScheduleForm> {
           onPressed: _busy ? null : _save,
           child: _busy
               ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2))
-              : const Text('Save'),
+              : Text(l.save),
         ),
       ],
     );

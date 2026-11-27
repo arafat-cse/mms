@@ -125,12 +125,13 @@ How a box reaches a family (the company does the work, the family only plugs in)
 
 Compartments are times of day: each box names its compartments (default 3 boxes: Morning, Noon, Night; 4: Morning, Noon, Evening, Night). The family can rename them on *Boxes -> Settings*. A compartment holds any number of medicines. A medicine takes one compartment; a medicine taken at two times of day is added once per compartment.
 
-## 5. The scheduler (two small jobs)
+## 5. The scheduler (three small jobs)
 
 | Command | When | What it does |
 |---|---|---|
 | `doses:generate` | every hour | creates the pending dose rows for today and tomorrow in each box's local time |
 | `doses:sweep` | every minute | turns old pending or snoozed doses into *missed* (also for boxes that are offline) |
+| `smartmms:push-alerts` | every minute | pushes missed doses, storage temperature alarms and boxes offline for an hour to the family's phones (mobile app) |
 
 Development: `php artisan schedule:work` (keep it running). Production: one cron line, every minute:
 
@@ -178,7 +179,25 @@ curl http://localhost:8000/api/v1/board -H "Accept: application/json" -H "Author
 ```
 
 - A token stops working when the login or family is switched off (`401 account_disabled`), when the password is changed or reset anywhere (`401 password_changed`), or on logout. With a temporary password only `GET /me`, `PUT /me/password` and `POST /auth/logout` work (`403 must_change_password`).
-- Run `php artisan migrate` once after updating: it adds the Sanctum `personal_access_tokens` table.
+- Run `php artisan migrate` once after updating: it adds the Sanctum `personal_access_tokens` table and the `push_tokens` / `push_alerts_sent` tables.
+- **Bangla / English:** the app sends `Accept-Language: bn` or `en`. With `bn` every text for people in the API answer is Bangla (status words, alerts, error messages, summaries, CSV headers), with Bangla digits; codes, times and dates stay the same. Fixed sentences are in `lang/bn.json`, Laravel's own rule messages in `lang/bn/validation.php`, sentences with names inside in `app/Support/Bangla.php`. The website itself stays English.
+
+### Push alerts to the app (Firebase Cloud Messaging)
+
+Every logged-in phone of a family gets an alert, in the phone's language, when a dose is **missed**, a box reports a **storage temperature alarm**, or a box has been **offline for an hour** (each only once; old missed doses from more than 6 hours ago are never sent). The job is `smartmms:push-alerts` in the scheduler (section 5).
+
+1. https://console.firebase.google.com → **Add project**.
+2. **Add app → Android**, package name **`com.smartmms.app`** (the app's setup is in `app-mms/README.md`).
+3. Project settings → **Service accounts** → **Generate new private key**. Keep the JSON file on the server, outside `public/`, never in git.
+4. `.env`:
+   ```
+   PUSH_DRIVER=fcm
+   FCM_CREDENTIALS=/full/path/to/firebase-service-account.json
+   # FCM_PROJECT_ID=   (optional; read from the JSON file)
+   ```
+5. Make sure the scheduler runs (section 5).
+
+`PUSH_DRIVER=log` (the default) only writes the alerts to `storage/logs/laravel.log`, useful while developing; `PUSH_DRIVER=null` switches alerts off. Try it by hand: `php artisan smartmms:push-alerts`.
 
 ## 7. Tests
 

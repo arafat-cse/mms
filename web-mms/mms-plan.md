@@ -62,6 +62,13 @@ Time: store UTC, show in box timezone (default Asia/Dhaka = 360 min).
 | 13 | A company (super admin) token or login is refused (login gives the neutral "Wrong email or password.") | Admin stays on the website; no hint that an admin exists |
 | 13 | API requests extend the website form requests and only rename fields (`meal`→`meal_relation`, `notes`→`instructions`, `type`→`diabetic`, `slot_labels` list renumbered from 1); errors come back under the API names | Same rules and texts as the website, zero changes to website code |
 | 13 | v1 404s are always `{"message":"Not found."}` | The default text would show internal model class names |
+| 15 | Bangla is added on the way out (API response post-processing, `Support\Bangla`), not inside the website services | Website logic must not change; English answers stay byte-identical (all earlier API tests unchanged) |
+| 15 | Names, medicine names, e-mail, passwords and URLs inside Bangla sentences are kept as typed; only the sentence's own numbers get Bangla digits | "করিম ০৮:০০-এর Metformin 500 mg" — a medicine strength must never change |
+| 15 | Bangla default compartment names sent back by the app ("সকাল") are stored as the English default | Otherwise the website would show Bangla names the family never typed, and the box settings would drift |
+| 15 | The language middleware sits before `auth` and `throttle` in the priority list | "Unauthenticated." / "Too Many Attempts." must be Bangla too |
+| 16 | A phone token belongs to the app login that registered it (FK cascade) and alerts also check the password fingerprint | Logged-out, switched-off or password-changed phones never get a family's medical alerts |
+| 16 | Missed doses only if they became missed in the last 6 h; every alert is claimed in `push_alerts_sent` before sending (also for switched-off families) | No flood after a deploy or when a family is switched on again; a crash never sends twice |
+| 16 | FCM without an extra package (RS256 JWT with openssl, OAuth token cached 50 min); dead phone tokens (404 / UNREGISTERED) are deleted | Fewer dependencies on Laravel 11; no endless sending to removed apps |
 
 ## Gotchas found while building
 - **Blade:** never mix inline `@php($x = ...)` with an `@php ... @endphp` block in the same file, Blade swallows the text between them and the page crashes. Use blocks only.
@@ -114,6 +121,9 @@ Time: store UTC, show in box timezone (default Asia/Dhaka = 360 min).
 | 11 Tests | ✅ done |
 | 12 README + final check | ✅ done |
 | 13 Mobile API `/api/v1` (for the Flutter app) | ✅ done |
+| 14 Android app (Flutter, `../app-mms`) | ✅ done |
+| 15 Bangla / English API texts | ✅ done |
+| 16 Push alerts (FCM) | ✅ done |
 
 Delivery order (per spec): setup → .env → migrations → models+observers → middleware → controllers → routes → console+scheduler → views → seeders → tests → README.
 
@@ -641,3 +651,35 @@ For the Flutter app in `app-mms/` (sibling folder of the website). Contract: `ap
 - **Real check:** `migrate:fresh --seed` on a throwaway SQLite file, `php artisan serve`, curl: login as `owner@smartmms.test` / `password` → token; `board`, `medicines`, `boxes`, `history`, `diabetes`, `members`, `logins`, `meta/timezones` all 200 with seeded data; device sync still 200.
 - **Contract changes found while building** (written into `app-mms/API.md`): board alerts have `tone, type, message` (no `member_id`); 401 `password_changed`; switched-off login/family get the website's own text at login; history status filter is `confirmed|missed|snoozed|pending` and the summary also has `snoozed`/`pending`; diabetes overview has `today_text`, glucose list has `days`; relations are lowercase; `slot_labels` is a list; extra 403/422 cases listed per endpoint.
 - **Not done:** push notifications to the phone (no FCM yet), no API for the company admin area, no per-token expiry (tokens last until logout, password change or switch-off).
+
+## Phase 14 — Android app (`../app-mms`, Flutter)  ✅ COMPLETE
+Folder layout since 2026-11-27: `mms/web-mms` (this website) + `mms/app-mms` (the app). The app is for family logins only; the company admin stays on the website. Website logic was NOT changed for the app (product owner's rule): the app only uses `/api/v1` (Phase 13). Contract: `app-mms/API.md`. How to run / build: `app-mms/README.md`.
+- **Stack:** Flutter 3.47 / Dart 3.13, Riverpod 3 (`FutureProvider` per page, everything reloaded after a change), go_router (login / forced password change redirects, bottom bar Home · Medicines · Members · History · More), Dio, flutter_secure_storage (token), fl_chart, share_plus (CSV). Feature-first folders: `lib/core`, `lib/models`, `lib/features/<feature>/{<feature>_data.dart, *_screen.dart}`.
+- **Screens = website family area:** Home board (alerts, today's doses per member, progress, reloads every 60 s and when the app comes back), Members (add / edit / remove, give a free box, diabetic targets), Medicines (member pills, Test box, medicines with times, week at a glance), Add-medicine wizard (same 6 steps, compartment picture with what is inside, quick time buttons, days, insulin units + "no dose advice" note, summary sentence), Edit medicine + dose times (switch off / delete with the same warnings), Boxes (status, signal, temperature, settings incl. timezone list and compartment names, Test, give / take away, buttons + lights guides), History (date range, member, status, summary tiles, pages, CSV share), Diabetes care (overview, glucose log with chart + target band + CSV, add / edit / delete reading with the safety note, insulin schedule, disclaimer on every tab), Family logins (owner only, one-time password card with Copy), Profile + change password.
+- **Login:** website address can be changed on the login screen (default `http://10.0.2.2:8000` = PC from the Android emulator, or `--dart-define=API_BASE_URL=`). 401 (`account_disabled`, `password_changed`) logs out with the website's message; 403 `must_change_password` opens the forced change-password screen.
+- **Verified:** `flutter analyze` clean; 7 model/helper tests; **8 contract tests against the real API** with demo data (login, board, members, compartments, wizard create/edit/delete, validation errors, boxes, timezones, test command, history + CSV, diabetes + reading with safety note, logins create/switch off/reset, logout); debug APK builds; every main screen rendered at phone size (412 px) against the real API and checked by screenshot. NOT checked on a real phone or emulator (none on this PC).
+- **Windows build notes:** `android/gradle.properties` has `kotlin.incremental=false` (project on D:, pub cache on C: breaks Kotlin caches). `path_provider_android` / `shared_preferences_android` need CMake: Android SDK CMake 3.22.1 was installed into the SDK and set as `cmake.dir` in `android/local.properties` (the MinGW cmake on PATH crashes).
+- **Not done:** push notifications (needs FCM + a server job), release signing key / real app id / icon, Bangla language.
+
+## Phase 15 — Bangla / English in the mobile API  ✅ COMPLETE
+Contract: "Language" section of `app-mms/API.md`. Website pages unchanged and English.
+- `App\Http\Middleware\ApiLocale` (alias `api.locale`, on the whole `/api/v1` group, placed before `auth`/`throttle` in the priority list): `Accept-Language: bn…` → Bangla, anything else English. The app locale is set for the request and put back afterwards.
+- `App\Support\Bangla` translates only the human fields of the JSON answer (`message`, `label`, `today_text`, `summary`, `disclaimer`, `help`, `safety_note`, `signal`, `days_label`, `slot_label`, `slot_labels`, every `errors.*` text) and the CSV header row. Fixed sentences: `lang/bn.json` (key = the English text, all website form messages, statuses, temperature / glucose / signal words, compartment names, timezone places, CSV headers). Sentences with names/numbers (board alerts, wizard summary, compartment rules, "already has a box", login ready-to-send text, "(and 2 more errors)", today's date, timezone labels, day lists): patterns in `Bangla::patterns()`. Laravel's own rule messages: `lang/bn/validation.php` (+ Bangla field names). Relative times ("3 minutes ago") come from Carbon in Bangla.
+- `UpdateBoxSettingsApiRequest`: Bangla default compartment names are turned back into the English defaults.
+- 404 for unknown `/api/v1` URLs is Bangla too (`bootstrap/app.php`).
+- Tests: `BanglaApiTest` (11): board, English unchanged + other languages = English, locale does not leak to the website, validation (custom + Laravel default) messages, login/401/403/404, wizard summary with days, boxes + timezones + compartment names round trip, CSV header, diabetes/glucose/login texts, dynamic sentences.
+
+## Phase 16 — Push alerts to the app (Firebase Cloud Messaging)  ✅ COMPLETE
+Contract: "Push notifications" section of `app-mms/API.md`. Setup: README "Push alerts to the app".
+- Tables: `push_tokens` (user, the Sanctum token that registered it — cascade, `token` + unique `token_hash`, platform, locale, last used), `push_alerts_sent` (kind + subject unique, sent_at).
+- API: `POST /api/v1/push-tokens` (`token`, `platform`=android, `locale`=bn|en; same token again updates the row), `DELETE /api/v1/push-tokens` (`token`). Not allowed with a temporary password.
+- `App\Services\PushAlerts` + command `smartmms:push-alerts` (scheduled every minute, `withoutOverlapping`):
+  - **missed**: doses that became missed in the last 6 h (`updated_at`), one alert per member per run (single dose: medicine, local time, compartment; several: count + list), each dose once;
+  - **temperature**: `temp_alarm` true → once per alarm, again only after it cleared;
+  - **offline**: assigned box that had connected, silent ≥ 60 min → once, again only after it checked in after the alert.
+  - Recipients: switched-on owner/relative logins of a switched-on family, no temporary password, app token still matching the current password. Texts per phone language (`lang/en/push.php`, `lang/bn/push.php`, Bangla digits). Data: `type`, `member_id`, `device_id`, `dose_id` (single missed dose), `route` (`/home` or `/boxes`), Android channel `smartmms_alerts`, priority high.
+- Drivers (`PUSH_DRIVER`, `App\Providers\PushServiceProvider`): `fcm` (`App\Services\Push\FcmPushSender`, HTTP v1, service account `FCM_CREDENTIALS`, optional `FCM_PROJECT_ID`), `log` (default), `null`.
+- Tests: `PushTest` (14): register/update/delete, cascade on logout and app password change, temporary password 403, missed single/grouped/dedupe/old/switched-off family, only valid logins, temperature episode (en + bn), offline episode (en + bn), FCM driver with `Http::fake` (JWT exchange, cached OAuth token, payload, dead token removed, missing key file), driver from config. `tests/Fixtures/fcm-test-key.pem` is a throwaway key for the tests only.
+- Total after Phases 15–16: **509 tests** green, `pint --test` passes. Checked by hand on a fresh SQLite database: migrations, seed, `smartmms:push-alerts` (log driver), schedule list.
+- **Not done / to check:** a real Firebase project (needs the owner's Google account) and a real phone; iOS (only `android` accepted); per-user mute settings.
+

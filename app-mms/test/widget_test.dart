@@ -1,8 +1,11 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartmms/core/network/api_exception.dart';
 import 'package:smartmms/core/storage/session_storage.dart';
 import 'package:smartmms/core/theme/app_theme.dart';
 import 'package:smartmms/core/utils/labels.dart';
+import 'package:smartmms/l10n/app_localizations.dart';
 import 'package:smartmms/models/models.dart';
 
 /// Parsing of the shapes in API.md, with the same example values.
@@ -44,7 +47,7 @@ void main() {
       });
       expect(m.isDiabetic, isTrue);
       expect(m.glucoseLow, 70);
-      expect(m.box!.statusInfo.label, 'Online');
+      expect(m.box!.status, 'online');
       expect(Member.fromJson({'id': 1, 'name': 'Mother', 'box': null}).box, isNull);
     });
 
@@ -89,11 +92,44 @@ void main() {
       expect(e.hasAny(['name', 'times']), isTrue);
     });
 
-    test('labels', () {
-      expect(Labels.days([0, 1, 2, 3, 4, 5, 6]), 'Every day');
-      expect(Labels.days([3, 1]), 'Mon, Wed');
-      expect(Labels.units(8), '8 units');
-      expect(Labels.units(7.5), '7.5 units');
+    test('Bangla digits', () {
+      expect(toBanglaDigits('08:30'), '০৮:৩০');
+      expect(toBanglaDigits('Box 12'), 'Box ১২');
     });
+
+    for (final lang in ['en', 'bn']) {
+      testWidgets('labels in $lang', (tester) async {
+        late BuildContext ctx;
+        await tester.pumpWidget(MaterialApp(
+          locale: Locale(lang),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: Builder(builder: (c) {
+            ctx = c;
+            return const SizedBox();
+          }),
+        ));
+        if (lang == 'en') {
+          expect(Labels.days(ctx, [0, 1, 2, 3, 4, 5, 6]), 'Every day');
+          expect(Labels.days(ctx, [3, 1]), 'Mon, Wed');
+          expect(Labels.units(ctx, 8), '8 units');
+          expect(Labels.units(ctx, 7.5), '7.5 units');
+          expect(Labels.relation(ctx.l, 'mother'), 'Mother');
+        } else {
+          expect(Labels.days(ctx, [0, 1, 2, 3, 4, 5, 6]), 'প্রতিদিন');
+          expect(Labels.days(ctx, [3, 1]), 'সোম, বুধ');
+          expect(Labels.units(ctx, 8), '৮ ইউনিট');
+          expect(Labels.relation(ctx.l, 'mother'), 'মা');
+          expect(ctx.n('08:00'), '০৮:০০');
+        }
+        // Anything the family typed stays as typed.
+        expect(Labels.relation(ctx.l, 'Chacha'), 'Chacha');
+      });
+    }
   });
 }

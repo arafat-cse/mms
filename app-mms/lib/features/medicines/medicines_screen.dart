@@ -39,14 +39,14 @@ class _MedicinesScreenState extends ConsumerState<MedicinesScreen> {
     final page = ref.watch(medicinesPageProvider(_memberId));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Medicines')),
+      appBar: AppBar(title: Text(context.l.navMedicines)),
       floatingActionButton: page.whenOrNull(
         data: (p) => p.member == null
             ? null
             : FloatingActionButton.extended(
                 onPressed: () => context.push('/medicine/new?member=${p.member!.id}'),
                 icon: const Icon(Icons.add),
-                label: Text('Add for ${p.member!.name}'),
+                label: Text(context.l.addFor(p.member!.name)),
               ),
       ),
       body: Column(
@@ -99,15 +99,16 @@ class _MedicinesBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final member = data.member;
+    final l = context.l;
     if (member == null) {
       return ListView(children: [
         EmptyState(
           icon: Icons.person_add_alt,
-          title: 'Add a member first',
-          message: 'Medicines belong to a member of your family.',
+          title: l.addMemberFirst,
+          message: l.medicinesBelongMessage,
           action: FilledButton(
             onPressed: () => context.push('/members/new'),
-            child: const Text('Add member'),
+            child: Text(l.addMember),
           ),
         ),
       ]);
@@ -124,23 +125,23 @@ class _MedicinesBody extends ConsumerWidget {
         if (data.medicines.isEmpty)
           EmptyState(
             icon: Icons.medication_outlined,
-            title: 'No medicines for ${member.name} yet',
+            title: l.noMedicinesFor(member.name),
             action: FilledButton(
               onPressed: () => context.push('/medicine/new?member=${member.id}'),
-              child: const Text('Add medicine'),
+              child: Text(l.addMedicine),
             ),
           ),
         for (final m in active) ...[_MedicineCard(medicine: m), const SizedBox(height: 12)],
         if (off.isNotEmpty) ...[
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Text('Switched off', style: Theme.of(context).textTheme.titleSmall),
+            child: Text(l.switchedOff, style: Theme.of(context).textTheme.titleSmall),
           ),
           for (final m in off) ...[_MedicineCard(medicine: m), const SizedBox(height: 12)],
         ],
         if (data.week.isNotEmpty) ...[
           const SizedBox(height: 8),
-          SectionCard(title: 'The week at a glance', child: _WeekTable(rows: data.week)),
+          SectionCard(title: l.weekAtGlance, child: _WeekTable(rows: data.week)),
         ],
       ],
     );
@@ -158,7 +159,7 @@ class _BoxCard extends ConsumerWidget {
     });
     if (ok && context.mounted) {
       refreshFamilyData(ref);
-      context.showMessage('Test sent. The box beeps and lights each compartment at its next check-in.');
+      context.showMessage(context.l.testSent);
     }
   }
 
@@ -167,7 +168,7 @@ class _BoxCard extends ConsumerWidget {
     final box = member.box;
     if (box == null) {
       return NoticeBox(
-        text: '${member.name} has no box yet. Give a box on the Members page so it can remind them.',
+        text: context.l.noBoxForMember(member.name),
         tone: Tone.amber,
       );
     }
@@ -182,14 +183,14 @@ class _BoxCard extends ConsumerWidget {
               children: [
                 Text(box.title, style: Theme.of(context).textTheme.titleSmall),
                 const SizedBox(height: 4),
-                StatusChip.info(box.statusInfo),
+                StatusChip.info(boxStatus(context, box)),
               ],
             ),
           ),
           OutlinedButton.icon(
             onPressed: () => _test(context, ref, box),
             icon: const Icon(Icons.notifications_active_outlined),
-            label: const Text('Test box'),
+            label: Text(context.l.testBox),
           ),
         ],
       ),
@@ -205,6 +206,7 @@ class _MedicineCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l;
     return Card(
       child: InkWell(
         onTap: () => context.push('/medicine/${medicine.id}'),
@@ -234,10 +236,10 @@ class _MedicineCard extends StatelessWidget {
                   SlotChip(number: medicine.slot, label: medicine.slotLabel),
                   if (medicine.isInsulin)
                     StatusChip(
-                      label: 'Insulin ${Labels.insulinType(medicine.insulinType)}'.trim(),
+                      label: l.insulinWithType(Labels.insulinType(l, medicine.insulinType)).trim(),
                       tone: Tone.blue,
                     ),
-                  if (!medicine.active) const StatusChip(label: 'Switched off', tone: Tone.gray),
+                  if (!medicine.active) StatusChip(label: l.switchedOff, tone: Tone.gray),
                 ],
               ),
               if (medicine.schedules.isNotEmpty) const Divider(height: 20),
@@ -252,15 +254,15 @@ class _MedicineCard extends StatelessWidget {
                         color: s.enabled ? AppColors.secondary : AppColors.gray,
                       ),
                       const SizedBox(width: 8),
-                      Text(s.time, style: const TextStyle(fontWeight: FontWeight.bold)),
+                      Text(context.n(s.time), style: const TextStyle(fontWeight: FontWeight.bold)),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           [
-                            Labels.doseText(s.doseText, s.insulinUnits),
-                            s.daysLabel.isEmpty ? Labels.days(s.days) : s.daysLabel,
-                            if (s.meal != 'any') Labels.meal(s.meal),
-                            if (!s.enabled) 'off',
+                            Labels.doseText(context, s.doseText, s.insulinUnits),
+                            s.daysLabel.isEmpty ? Labels.days(context, s.days) : s.daysLabel,
+                            if (s.meal != 'any') Labels.meal(l, s.meal),
+                            if (!s.enabled) l.offWord,
                           ].where((e) => e.isNotEmpty).join(' · '),
                           style: theme.textTheme.bodySmall,
                         ),
@@ -293,13 +295,13 @@ class _WeekTable extends StatelessWidget {
         dataRowMinHeight: 40,
         dataRowMaxHeight: double.infinity,
         columns: [
-          const DataColumn(label: Text('Time')),
-          for (final d in Labels.dayShort) DataColumn(label: Text(d)),
+          DataColumn(label: Text(context.l.time)),
+          for (final d in Labels.dayShort(context.l)) DataColumn(label: Text(d)),
         ],
         rows: [
           for (final row in rows)
             DataRow(cells: [
-              DataCell(Text(row.time, style: const TextStyle(fontWeight: FontWeight.bold))),
+              DataCell(Text(context.n(row.time), style: const TextStyle(fontWeight: FontWeight.bold))),
               for (final day in row.days)
                 DataCell(
                   Padding(
@@ -309,7 +311,7 @@ class _WeekTable extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         for (final e in day)
-                          Text(e.slot == null ? e.name : '${e.slot}: ${e.name}', style: small),
+                          Text(e.slot == null ? e.name : '${context.n(e.slot)}: ${e.name}', style: small),
                       ],
                     ),
                   ),

@@ -11,7 +11,7 @@ Route::middleware(['throttle:60,1', 'device.token'])->group(function () {
 });
 
 // Mobile app API for family logins (Flutter app in ../app-mms). Contract: app-mms/API.md.
-Route::prefix('v1')->name('api.v1.')->group(function () {
+Route::prefix('v1')->name('api.v1.')->middleware('api.locale')->group(function () {
     Route::post('/auth/login', [V1\AuthController::class, 'login'])->middleware('throttle:10,1')->name('login');
 
     Route::middleware(['auth:sanctum', 'api.family', 'throttle:120,1'])->group(function () {
@@ -69,6 +69,10 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::post('/logins', [V1\LoginController::class, 'store'])->name('logins.store');
             Route::patch('/logins/{user}/toggle', [V1\LoginController::class, 'toggle'])->name('logins.toggle');
             Route::post('/logins/{user}/reset-password', [V1\LoginController::class, 'resetPassword'])->name('logins.reset');
+
+            // Push alerts: the phone's Firebase token and language.
+            Route::post('/push-tokens', [V1\PushTokenController::class, 'store'])->name('push-tokens.store');
+            Route::delete('/push-tokens', [V1\PushTokenController::class, 'destroy'])->name('push-tokens.destroy');
         });
     });
 });

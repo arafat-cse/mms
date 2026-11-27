@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/network/api_exception.dart';
 import '../../core/providers.dart';
+import '../../core/utils/labels.dart';
 import '../../core/widgets/common.dart';
 import '../auth/auth_controller.dart';
 
@@ -32,7 +33,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     });
     try {
       await ref.read(authProvider.notifier).updateName(_name.text);
-      if (mounted) context.showMessage('Your name was saved.');
+      if (mounted) context.showMessage(context.l.nameSaved);
     } on ApiException catch (e) {
       if (mounted) setState(() => _error = e);
     } finally {
@@ -44,16 +45,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   Widget build(BuildContext context) {
     final auth = ref.watch(authProvider);
     final server = ref.read(apiClientProvider).server;
+    final l = context.l;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Profile')),
+      appBar: AppBar(title: Text(l.profile)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           TextField(
             controller: _name,
             textCapitalization: TextCapitalization.words,
-            decoration: InputDecoration(labelText: 'Your name', errorText: _error?.field('name')),
+            decoration: InputDecoration(labelText: l.yourName, errorText: _error?.field('name')),
           ),
           if (_error != null && _error!.field('name') == null) ...[
             const SizedBox(height: 8),
@@ -64,16 +66,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             onPressed: _busy ? null : _save,
             child: _busy
                 ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Text('Save name'),
+                : Text(l.saveName),
           ),
           const SizedBox(height: 24),
           SectionCard(
             child: Column(
               children: [
-                InfoRow('Email', Text(auth.user?.email ?? '')),
-                InfoRow('Family', Text(auth.family?.name ?? '')),
-                InfoRow('Role', Text(auth.isOwner ? 'Owner' : 'Family login')),
-                InfoRow('Website', Text(server)),
+                InfoRow(l.email, Text(auth.user?.email ?? '')),
+                InfoRow(l.familyLabel, Text(auth.family?.name ?? '')),
+                InfoRow(l.role, Text(auth.isOwner ? l.owner : l.familyLogin)),
+                InfoRow(l.website, Text(server)),
               ],
             ),
           ),
@@ -81,11 +83,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           OutlinedButton.icon(
             onPressed: () => context.push('/change-password'),
             icon: const Icon(Icons.password),
-            label: const Text('Change password'),
+            label: Text(l.changePassword),
           ),
           const SizedBox(height: 8),
           Text(
-            'To change your email, ask the family owner or the company.',
+            l.changeEmailHelp,
             style: Theme.of(context).textTheme.bodySmall,
           ),
         ],

@@ -77,10 +77,10 @@ class _GlucoseFormState extends ConsumerState<_GlucoseForm> {
   Future<void> _save() async {
     final value = int.tryParse(_value.text);
     if (value == null) {
-      setState(() => _error = const ApiException(
-            message: 'Type the glucose value.',
+      setState(() => _error = ApiException(
+            message: context.l.typeGlucose,
             statusCode: 422,
-            errors: {'value_mgdl': ['Type the glucose value in mg/dL.']},
+            errors: {'value_mgdl': [context.l.typeGlucose]},
           ));
       return;
     }
@@ -103,19 +103,21 @@ class _GlucoseFormState extends ConsumerState<_GlucoseForm> {
       refreshFamilyData(ref);
       final navigator = Navigator.of(context);
       final messenger = ScaffoldMessenger.of(context);
+      final l = context.l;
+      final shown = context.n(result.reading.valueMgdl);
       navigator.pop();
       if (result.safetyNote != null) {
         await showDialog<void>(
           context: navigator.context,
           builder: (context) => AlertDialog(
             icon: const Icon(Icons.warning_amber_rounded, color: AppColors.red, size: 40),
-            title: Text('${result.reading.valueMgdl} mg/dL saved'),
+            title: Text(l.readingSaved(shown)),
             content: Text(result.safetyNote!),
-            actions: [FilledButton(onPressed: () => Navigator.pop(context), child: const Text('OK'))],
+            actions: [FilledButton(onPressed: () => Navigator.pop(context), child: Text(l.ok))],
           ),
         );
       } else {
-        messenger.showSnackBar(SnackBar(content: Text('${result.reading.valueMgdl} mg/dL saved.')));
+        messenger.showSnackBar(SnackBar(content: Text(l.readingSaved(shown))));
       }
     } on ApiException catch (e) {
       if (mounted) setState(() => _error = e);
@@ -126,6 +128,7 @@ class _GlucoseFormState extends ConsumerState<_GlucoseForm> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l;
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -133,7 +136,7 @@ class _GlucoseFormState extends ConsumerState<_GlucoseForm> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            widget.reading == null ? 'Add glucose reading' : 'Edit glucose reading',
+            widget.reading == null ? l.addReading : l.editReading,
             style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: 16),
@@ -148,7 +151,7 @@ class _GlucoseFormState extends ConsumerState<_GlucoseForm> {
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             decoration: InputDecoration(
-              labelText: 'Glucose',
+              labelText: l.glucose,
               suffixText: 'mg/dL',
               errorText: _error?.field('value_mgdl'),
             ),
@@ -156,9 +159,9 @@ class _GlucoseFormState extends ConsumerState<_GlucoseForm> {
           const SizedBox(height: 16),
           DropdownButtonFormField<String>(
             initialValue: _context,
-            decoration: InputDecoration(labelText: 'When measured', errorText: _error?.field('context')),
+            decoration: InputDecoration(labelText: l.whenMeasured, errorText: _error?.field('context')),
             items: [
-              for (final e in Labels.glucoseContexts.entries) DropdownMenuItem(value: e.key, child: Text(e.value)),
+              for (final e in Labels.glucoseContexts(l).entries) DropdownMenuItem(value: e.key, child: Text(e.value)),
             ],
             onChanged: (v) => setState(() => _context = v ?? _context),
           ),
@@ -167,24 +170,24 @@ class _GlucoseFormState extends ConsumerState<_GlucoseForm> {
             onTap: _pickWhen,
             child: InputDecorator(
               decoration: InputDecoration(
-                labelText: 'Date and time',
+                labelText: l.dateTime,
                 suffixIcon: const Icon(Icons.edit_calendar),
                 errorText: _error?.field('measured_at'),
               ),
-              child: Text(_whenText),
+              child: Text(context.n(_whenText)),
             ),
           ),
           const SizedBox(height: 16),
           TextField(
             controller: _note,
-            decoration: InputDecoration(labelText: 'Note (optional)', errorText: _error?.field('note')),
+            decoration: InputDecoration(labelText: l.noteOptional, errorText: _error?.field('note')),
           ),
           const SizedBox(height: 20),
           FilledButton(
             onPressed: _busy ? null : _save,
             child: _busy
                 ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Text('Save reading'),
+                : Text(l.saveReading),
           ),
         ],
       ),

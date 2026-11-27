@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/utils/labels.dart';
 import '../../core/widgets/common.dart';
 import '../../models/models.dart';
 import 'diabetes_data.dart';
@@ -14,7 +15,7 @@ class DiabetesListScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final list = ref.watch(diabeticMembersProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Diabetes care')),
+      appBar: AppBar(title: Text(context.l.diabetesCare)),
       body: AsyncView<List<DiabeticSummary>>(
         value: list,
         onRetry: () => ref.invalidate(diabeticMembersProvider),
@@ -26,10 +27,10 @@ class DiabetesListScreen extends ConsumerWidget {
             return const Center(child: CircularProgressIndicator());
           }
           if (items.isEmpty) {
-            return const EmptyState(
+            return EmptyState(
               icon: Icons.bloodtype_outlined,
-              title: 'No diabetic member',
-              message: 'Mark a member as "Diabetic member" on the Members page to use these pages.',
+              title: context.l.noDiabeticMember,
+              message: context.l.noDiabeticMessage,
             );
           }
           return ListView(
@@ -43,8 +44,12 @@ class DiabetesListScreen extends ConsumerWidget {
                     title: Text(item.member.name),
                     subtitle: Text(
                       item.latest == null
-                          ? 'No glucose reading yet'
-                          : 'Latest ${item.latest!.valueMgdl} mg/dL · ${item.latest!.localDate} ${item.latest!.localTime}',
+                          ? context.l.noReadingYet
+                          : context.l.latestValue(
+                              context.n(item.latest!.valueMgdl),
+                              Labels.shortDate(context, item.latest!.localDate),
+                              context.n(item.latest!.localTime),
+                            ),
                     ),
                     trailing: item.latest == null ? null : StatusChip.info(item.latest!.level),
                     onTap: () => context.push('/diabetes/${item.member.id}'),

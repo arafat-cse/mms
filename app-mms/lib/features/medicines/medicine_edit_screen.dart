@@ -21,7 +21,7 @@ class MedicineEditScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final medicine = ref.watch(medicineProvider(medicineId));
     return Scaffold(
-      appBar: AppBar(title: const Text('Edit medicine')),
+      appBar: AppBar(title: Text(context.l.editMedicine)),
       body: AsyncView<Medicine>(
         value: medicine,
         onRetry: () => ref.invalidate(medicineProvider(medicineId)),
@@ -74,7 +74,7 @@ class _EditBodyState extends ConsumerState<_EditBody> {
       });
       if (!mounted) return;
       refreshFamilyData(ref);
-      context.showMessage('Changes saved.');
+      context.showMessage(context.l.changesSaved);
     } on ApiException catch (e) {
       if (mounted) setState(() => _error = e);
     } finally {
@@ -84,36 +84,37 @@ class _EditBodyState extends ConsumerState<_EditBody> {
 
   Future<void> _toggleMedicine() async {
     final off = m.active;
+    final l = context.l;
     if (off) {
       final ok = await confirmAction(
         context,
-        title: 'Switch off ${m.name}?',
-        message: 'The box stops reminding. The history stays. You can switch it on again later.',
-        confirmLabel: 'Switch off',
+        title: l.switchOffTitle(m.name),
+        message: l.switchOffMessage,
+        confirmLabel: l.switchOff,
       );
       if (!ok || !mounted) return;
     }
     final done = await runWithProgress(context, () => ref.read(medicinesRepositoryProvider).toggle(m.id));
     if (done && mounted) {
       refreshFamilyData(ref);
-      context.showMessage(off ? '${m.name} was switched off.' : '${m.name} was switched on.');
+      context.showMessage(off ? l.switchedOffMsg(m.name) : l.switchedOnMsg(m.name));
     }
   }
 
   Future<void> _deleteMedicine() async {
+    final l = context.l;
     final ok = await confirmAction(
       context,
-      title: 'Delete ${m.name}?',
-      message: 'This deletes the medicine, its dose times AND its history. '
-          'To keep the history, use "Switch off" instead.',
-      confirmLabel: 'Delete',
+      title: l.deleteMedicineTitle(m.name),
+      message: l.deleteMedicineMessage,
+      confirmLabel: l.delete,
       destructive: true,
     );
     if (!ok || !mounted) return;
     final done = await runWithProgress(context, () => ref.read(medicinesRepositoryProvider).delete(m.id));
     if (done && mounted) {
       refreshFamilyData(ref);
-      context.showMessage('${m.name} was deleted.');
+      context.showMessage(l.deletedMsg(m.name));
       context.pop();
     }
   }
@@ -124,11 +125,12 @@ class _EditBodyState extends ConsumerState<_EditBody> {
   }
 
   Future<void> _deleteTime(Schedule s) async {
+    final l = context.l;
     final ok = await confirmAction(
       context,
-      title: 'Delete the ${s.time} dose time?',
-      message: 'Its history is deleted too. To keep it, switch the time off instead.',
-      confirmLabel: 'Delete',
+      title: l.deleteTimeTitle(context.n(s.time)),
+      message: l.deleteTimeMessage,
+      confirmLabel: l.delete,
       destructive: true,
     );
     if (!ok || !mounted) return;
@@ -140,12 +142,13 @@ class _EditBodyState extends ConsumerState<_EditBody> {
   Widget build(BuildContext context) {
     final compartments = ref.watch(compartmentsProvider(m.memberId));
     final theme = Theme.of(context);
+    final l = context.l;
 
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
         if (!m.active) ...[
-          const NoticeBox(text: 'This medicine is switched off. The box does not remind for it.', tone: Tone.amber),
+          NoticeBox(text: l.medicineOffNotice, tone: Tone.amber),
           const SizedBox(height: 16),
         ],
         if (_error != null && !_error!.isValidation) ...[
@@ -154,20 +157,20 @@ class _EditBodyState extends ConsumerState<_EditBody> {
         ],
         TextField(
           controller: _name,
-          decoration: InputDecoration(labelText: 'Medicine name', errorText: _error?.field('name')),
+          decoration: InputDecoration(labelText: l.medicineName, errorText: _error?.field('name')),
         ),
         const SizedBox(height: 16),
         TextField(
           controller: _strength,
-          decoration: InputDecoration(labelText: 'Strength (optional)', errorText: _error?.field('strength')),
+          decoration: InputDecoration(labelText: l.strengthOptional, errorText: _error?.field('strength')),
         ),
         if (m.isInsulin) ...[
           const SizedBox(height: 16),
           DropdownButtonFormField<String>(
             initialValue: _insulinType,
-            decoration: InputDecoration(labelText: 'Insulin type', errorText: _error?.field('insulin_type')),
+            decoration: InputDecoration(labelText: l.insulinTypeLabel, errorText: _error?.field('insulin_type')),
             items: [
-              for (final e in Labels.insulinTypes.entries) DropdownMenuItem(value: e.key, child: Text(e.value)),
+              for (final e in Labels.insulinTypes(l).entries) DropdownMenuItem(value: e.key, child: Text(e.value)),
             ],
             onChanged: (v) => setState(() => _insulinType = v),
           ),
@@ -175,18 +178,18 @@ class _EditBodyState extends ConsumerState<_EditBody> {
         const SizedBox(height: 16),
         compartments.when(
           loading: () => const LinearProgressIndicator(),
-          error: (e, _) => Text(errorText(e)),
+          error: (e, _) => Text(errorMessage(context, e)),
           data: (list) => DropdownButtonFormField<int?>(
             initialValue: _slot == null || list.any((c) => c.number == _slot) ? _slot : null,
             isExpanded: true,
-            decoration: InputDecoration(labelText: 'Compartment', errorText: _error?.field('slot')),
+            decoration: InputDecoration(labelText: l.compartment, errorText: _error?.field('slot')),
             items: [
-              const DropdownMenuItem<int?>(value: null, child: Text('No compartment')),
+              DropdownMenuItem<int?>(value: null, child: Text(l.noCompartment)),
               for (final c in list)
                 DropdownMenuItem<int?>(
                   value: c.number,
                   child: Text(
-                    '${c.number} · ${c.label}${c.contents.isEmpty ? '' : ' (${c.contents.join(', ')})'}',
+                    '${context.n(c.number)} · ${c.label}${c.contents.isEmpty ? '' : ' (${c.contents.join(', ')})'}',
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -198,26 +201,26 @@ class _EditBodyState extends ConsumerState<_EditBody> {
         TextField(
           controller: _notes,
           maxLines: 2,
-          decoration: InputDecoration(labelText: 'Notes (optional)', errorText: _error?.field('notes')),
+          decoration: InputDecoration(labelText: l.notesOptional, errorText: _error?.field('notes')),
         ),
         const SizedBox(height: 16),
         FilledButton(
           onPressed: _busy ? null : _save,
           child: _busy
               ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2))
-              : const Text('Save changes'),
+              : Text(l.saveChanges),
         ),
         const SizedBox(height: 24),
         SectionCard(
-          title: 'Dose times',
+          title: l.doseTimes,
           trailing: TextButton.icon(
             onPressed: () => context.push('/medicine/${m.id}/times/new'),
             icon: const Icon(Icons.add),
-            label: const Text('Add times'),
+            label: Text(l.addTimes),
           ),
           child: Column(
             children: [
-              if (m.schedules.isEmpty) const Text('No dose times yet.'),
+              if (m.schedules.isEmpty) Text(l.noDoseTimes),
               for (final s in m.schedules)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
@@ -226,17 +229,19 @@ class _EditBodyState extends ConsumerState<_EditBody> {
                     color: s.enabled ? AppColors.secondary : AppColors.gray,
                   ),
                   title: Text(
-                    s.time,
+                    context.n(s.time),
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       decoration: s.enabled ? null : TextDecoration.lineThrough,
                     ),
                   ),
                   subtitle: Text([
-                    Labels.doseText(s.doseText, s.insulinUnits),
-                    s.daysLabel.isEmpty ? Labels.days(s.days) : s.daysLabel,
-                    if (s.meal != 'any') Labels.meal(s.meal),
-                    if (s.startDate != null || s.endDate != null) '${s.startDate ?? '…'} → ${s.endDate ?? '…'}',
+                    Labels.doseText(context, s.doseText, s.insulinUnits),
+                    s.daysLabel.isEmpty ? Labels.days(context, s.days) : s.daysLabel,
+                    if (s.meal != 'any') Labels.meal(l, s.meal),
+                    if (s.startDate != null || s.endDate != null)
+                      '${s.startDate == null ? '…' : Labels.shortDate(context, s.startDate)} → '
+                          '${s.endDate == null ? '…' : Labels.shortDate(context, s.endDate)}',
                   ].where((e) => e.isNotEmpty).join(' · ')),
                   trailing: PopupMenuButton<String>(
                     onSelected: (v) {
@@ -245,9 +250,9 @@ class _EditBodyState extends ConsumerState<_EditBody> {
                       if (v == 'delete') _deleteTime(s);
                     },
                     itemBuilder: (_) => [
-                      const PopupMenuItem(value: 'edit', child: Text('Edit')),
-                      PopupMenuItem(value: 'toggle', child: Text(s.enabled ? 'Switch off' : 'Switch on')),
-                      const PopupMenuItem(value: 'delete', child: Text('Delete')),
+                      PopupMenuItem(value: 'edit', child: Text(l.edit)),
+                      PopupMenuItem(value: 'toggle', child: Text(s.enabled ? l.switchOff : l.switchOn)),
+                      PopupMenuItem(value: 'delete', child: Text(l.delete)),
                     ],
                   ),
                 ),
@@ -256,24 +261,24 @@ class _EditBodyState extends ConsumerState<_EditBody> {
         ),
         const SizedBox(height: 24),
         SectionCard(
-          title: 'Stop this medicine',
+          title: l.stopMedicine,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Switch off keeps the history. Delete removes the medicine and its history for good.',
+                l.stopMedicineHelp,
                 style: theme.textTheme.bodySmall,
               ),
               const SizedBox(height: 12),
               OutlinedButton(
                 onPressed: _toggleMedicine,
-                child: Text(m.active ? 'Switch off' : 'Switch on again'),
+                child: Text(m.active ? l.switchOff : l.switchOnAgain),
               ),
               const SizedBox(height: 8),
               OutlinedButton(
                 style: OutlinedButton.styleFrom(foregroundColor: AppColors.red),
                 onPressed: _deleteMedicine,
-                child: const Text('Delete'),
+                child: Text(l.delete),
               ),
             ],
           ),

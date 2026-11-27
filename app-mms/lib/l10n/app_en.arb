@@ -1,0 +1,788 @@
+{
+  "@@locale": "en",
+  "appName": "SmartMMS",
+  "tryAgain": "Try again",
+  "cancel": "Cancel",
+  "save": "Save",
+  "ok": "OK",
+  "delete": "Delete",
+  "edit": "Edit",
+  "remove": "Remove",
+  "done": "Done",
+  "next": "Next",
+  "back": "Back",
+  "errorGeneric": "Something went wrong. Please try again.",
+  "networkError": "Could not reach the website. Check the internet connection and the website address.",
+  "copied": "Copied.",
+  "statusOnline": "Online",
+  "statusOffline": "Offline",
+  "statusNever": "Never connected",
+  "noCompartment": "No compartment",
+  "compartmentChip": "Comp. {n}",
+  "@compartmentChip": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "insulin": "Insulin",
+  "snoozedTimes": "Snoozed {n}×",
+  "@snoozedTimes": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "atTime": "at {time}",
+  "@atTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "never": "never",
+  "justNow": "just now",
+  "minutesAgo": "{n} min ago",
+  "@minutesAgo": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "hoursAgo": "{n} h ago",
+  "@hoursAgo": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "daySun": "Sun",
+  "dayMon": "Mon",
+  "dayTue": "Tue",
+  "dayWed": "Wed",
+  "dayThu": "Thu",
+  "dayFri": "Fri",
+  "daySat": "Sat",
+  "everyDay": "Every day",
+  "noDays": "No days",
+  "mealAny": "Any time",
+  "mealBefore": "Before meal",
+  "mealAfter": "After meal",
+  "insulinRapid": "Rapid-acting",
+  "insulinShort": "Short-acting",
+  "insulinIntermediate": "Intermediate",
+  "insulinLong": "Long-acting",
+  "insulinMixed": "Mixed",
+  "diabetesType1": "Type 1",
+  "diabetesType2": "Type 2",
+  "diabetesGestational": "Gestational",
+  "diabetesOther": "Other",
+  "ctxFasting": "Fasting",
+  "ctxBeforeMeal": "Before meal",
+  "ctxAfterMeal": "After meal",
+  "ctxBedtime": "Bedtime",
+  "ctxRandom": "Any other time",
+  "relMother": "Mother",
+  "relFather": "Father",
+  "relSon": "Son",
+  "relDaughter": "Daughter",
+  "relGrandmother": "Grandmother",
+  "relGrandfather": "Grandfather",
+  "relBrother": "Brother",
+  "relSister": "Sister",
+  "relHusband": "Husband",
+  "relWife": "Wife",
+  "relOther": "Other",
+  "unitsValue": "{n} units",
+  "@unitsValue": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "owner": "Owner",
+  "familyLogin": "Family login",
+  "language": "Language",
+  "english": "English",
+  "bangla": "বাংলা",
+  "loginTitle": "Log in to your family account",
+  "email": "Email",
+  "password": "Password",
+  "typeEmail": "Type your email address.",
+  "typePassword": "Type your password.",
+  "logIn": "Log in",
+  "websiteAddress": "Website address",
+  "websiteHelper": "Given by the company, for example https://smartmms.com",
+  "typeWebsite": "Type the website address.",
+  "loginHelp": "No account yet? Ask the company for one. Forgot your password? The family owner can give you a new one under Family logins, or call support.",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "loginEnded": "Your login has ended. Please log in again.",
+  "changePassword": "Change password",
+  "logOut": "Log out",
+  "tempPasswordNotice": "You are using a temporary password. Choose your own password to continue.",
+  "temporaryPassword": "Temporary password",
+  "currentPassword": "Current password",
+  "newPassword": "New password",
+  "newPasswordHelper": "At least 8 characters.",
+  "typeCurrentPassword": "Type your current password.",
+  "min8": "Use at least 8 characters.",
+  "newPasswordAgain": "New password again",
+  "passwordsDiffer": "The two new passwords are not the same.",
+  "saveNewPassword": "Save new password",
+  "passwordChanged": "Your password was changed.",
+  "navHome": "Home",
+  "navMedicines": "Medicines",
+  "navMembers": "Members",
+  "navHistory": "History",
+  "navMore": "More",
+  "boxes": "Boxes",
+  "boxesSubtitle": "Online status, settings, test the box",
+  "diabetesCare": "Diabetes care",
+  "diabetesSubtitle": "Glucose log, insulin schedule",
+  "familyLogins": "Family logins",
+  "familyLoginsSubtitle": "Give relatives their own login",
+  "profile": "Profile",
+  "profileSubtitle": "Your name and password",
+  "notifications": "Notifications",
+  "notificationsOn": "On: missed doses, temperature, box offline",
+  "notificationsDenied": "Off. Allow notifications for SmartMMS in the phone settings.",
+  "notificationsNotSetUp": "Not set up in this app version.",
+  "notificationsTurnOn": "Turn on",
+  "notificationChannelName": "Alerts",
+  "notificationChannelDesc": "Missed doses, storage temperature and box offline",
+  "logOutQuestion": "Log out?",
+  "logOutMessage": "You will need your email and password to log in again.",
+  "addMedicine": "Add medicine",
+  "noProblems": "No problems right now.",
+  "addFirstMember": "Add the first member",
+  "addFirstMemberMessage": "Add the person who takes the medicines, then give them a box.",
+  "addMember": "Add member",
+  "diabetic": "Diabetic",
+  "noBoxYet": "No box yet",
+  "lastSeen": "Last seen {time}",
+  "@lastSeen": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "temperatureAlarm": "Temperature alarm",
+  "clockNotSet": "Clock not set",
+  "noMedicinesToday": "No medicines today.",
+  "takenCount": "{taken}/{total} taken",
+  "@takenCount": {
+    "placeholders": {
+      "taken": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "noMembersYet": "No members yet",
+  "noMembersMessage": "Add the people in your family who take medicines.",
+  "removeMemberTitle": "Remove {name}?",
+  "@removeMemberTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeMemberMessage": "This deletes {name}'s medicines, dose times and history. The box stays with your family and becomes free.",
+  "@removeMemberMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "memberRemoved": "{name} was removed.",
+  "@memberRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "yearsOld": "{n} years",
+  "@yearsOld": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "general": "General",
+  "diabeticType": "Diabetic {type}",
+  "@diabeticType": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "boxInfo": "{serial} · {n} compartments",
+  "@boxInfo": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "serial": {
+        "type": "String"
+      }
+    }
+  },
+  "editMember": "Edit member",
+  "name": "Name",
+  "typeName": "Type a name.",
+  "relationOptional": "Relation (optional)",
+  "relationHint": "Mother, Father, Grandmother…",
+  "ageOptional": "Age (optional)",
+  "colour": "Colour",
+  "notesOptional": "Notes (optional)",
+  "diabeticMember": "Diabetic member",
+  "diabeticMemberHelp": "Shows the Diabetes care pages: glucose log and insulin.",
+  "diabetesTypeLabel": "Diabetes type",
+  "chooseDiabetesType": "Choose the diabetes type.",
+  "targetLow": "Target low (mg/dL)",
+  "targetHigh": "Target high (mg/dL)",
+  "box": "Box",
+  "noFreeBox": "Your family has no free box right now.",
+  "noBox": "No box",
+  "saveChanges": "Save changes",
+  "memberAdded": "{name} was added.",
+  "@memberAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "changesSaved": "Changes saved.",
+  "addFor": "Add for {name}",
+  "@addFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "addMemberFirst": "Add a member first",
+  "medicinesBelongMessage": "Medicines belong to a member of your family.",
+  "noMedicinesFor": "No medicines for {name} yet",
+  "@noMedicinesFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "switchedOff": "Switched off",
+  "weekAtGlance": "The week at a glance",
+  "time": "Time",
+  "testBox": "Test box",
+  "testSent": "Test sent. The box beeps and lights each compartment at its next check-in.",
+  "noBoxForMember": "{name} has no box yet. Give a box on the Members page so it can remind them.",
+  "@noBoxForMember": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "insulinWithType": "Insulin {type}",
+  "@insulinWithType": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "offWord": "off",
+  "onWord": "on",
+  "stepWho": "Who",
+  "stepMedicine": "Medicine",
+  "stepCompartment": "Compartment",
+  "stepTimes": "Times",
+  "stepDaysDose": "Days and dose",
+  "stepCheck": "Check",
+  "stepTitle": "Step {n} of {total}: {title}",
+  "@stepTitle": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "chooseWho": "Choose who takes this medicine.",
+  "typeMedicineName": "Type the medicine name.",
+  "chooseInsulinType": "Choose the insulin type.",
+  "chooseCompartment": "Choose a compartment (or \"No compartment\").",
+  "addOneTime": "Add at least one time.",
+  "chooseOneDay": "Choose at least one day.",
+  "typeUnits": "Type the insulin units (0.5 to 300).",
+  "typeDose": "Type the dose, for example \"1 tablet\".",
+  "endBeforeStart": "The end date cannot be before the start date.",
+  "medicineSaved": "Medicine saved",
+  "medicineName": "Medicine name",
+  "strengthOptional": "Strength (optional)",
+  "tabletOrOther": "Tablet or other",
+  "insulinTypeLabel": "Insulin type",
+  "whichCompartment": "Which compartment lights up?",
+  "emptyCompartment": "Empty",
+  "reminderOnly": "Reminder only, no light",
+  "memberHasNoBox": "{name} has no box yet",
+  "@memberHasNoBox": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "compartmentN": "Compartment {n}",
+  "@compartmentN": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "whenBeep": "When should the box beep? One dose time per chip.",
+  "days": "Days",
+  "insulinUnits": "Insulin units",
+  "unitsSuffix": "units",
+  "noDoseAdvice": "Type the units from the doctor's prescription. SmartMMS does not give dose advice.",
+  "dose": "Dose",
+  "doseDefault": "1 tablet",
+  "meal": "Meal",
+  "startOptional": "Start (optional)",
+  "endOptional": "End (optional)",
+  "notSet": "Not set",
+  "who": "Who",
+  "kind": "Kind",
+  "compartment": "Compartment",
+  "times": "Times",
+  "dates": "Dates",
+  "nowWord": "now",
+  "noEnd": "no end",
+  "andWord": "and",
+  "summaryNoBox": "{name} has no box yet. Once a box is given it will beep at {times}.",
+  "@summaryNoBox": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "times": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryNoSlot": "{name}'s box will beep at {times}.",
+  "@summaryNoSlot": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "times": {
+        "type": "String"
+      }
+    }
+  },
+  "summarySlot": "{name}'s box will beep at {times} and light compartment {slot}.",
+  "@summarySlot": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "slot": {
+        "type": "String"
+      },
+      "times": {
+        "type": "String"
+      }
+    }
+  },
+  "morning": "Morning",
+  "noon": "Noon",
+  "evening": "Evening",
+  "night": "Night",
+  "chooseTime": "Choose time",
+  "otherTime": "Other time",
+  "noTimeYet": "No time chosen yet.",
+  "editMedicine": "Edit medicine",
+  "medicineOffNotice": "This medicine is switched off. The box does not remind for it.",
+  "switchOffTitle": "Switch off {name}?",
+  "@switchOffTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "switchOffMessage": "The box stops reminding. The history stays. You can switch it on again later.",
+  "switchOff": "Switch off",
+  "switchOn": "Switch on",
+  "switchedOffMsg": "{name} was switched off.",
+  "@switchedOffMsg": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "switchedOnMsg": "{name} was switched on.",
+  "@switchedOnMsg": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteMedicineTitle": "Delete {name}?",
+  "@deleteMedicineTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteMedicineMessage": "This deletes the medicine, its dose times AND its history. To keep the history, use \"Switch off\" instead.",
+  "deletedMsg": "{name} was deleted.",
+  "@deletedMsg": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteTimeTitle": "Delete the {time} dose time?",
+  "@deleteTimeTitle": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteTimeMessage": "Its history is deleted too. To keep it, switch the time off instead.",
+  "doseTimes": "Dose times",
+  "addTimes": "Add times",
+  "noDoseTimes": "No dose times yet.",
+  "stopMedicine": "Stop this medicine",
+  "stopMedicineHelp": "Switch off keeps the history. Delete removes the medicine and its history for good.",
+  "switchOnAgain": "Switch on again",
+  "addDoseTimes": "Add dose times",
+  "editDoseTime": "Edit dose time",
+  "doseTimeRemoved": "This dose time was removed.",
+  "chooseATime": "Choose a time.",
+  "typeTheUnits": "Type the insulin units.",
+  "typeTheDose": "Type the dose.",
+  "doseTimesSaved": "Dose times saved.",
+  "noBoxMessage": "The company gives your family its boxes. Call support if you are waiting for one.",
+  "giveBoxTo": "Give this box to",
+  "givenTo": "The box was given to {name}.",
+  "@givenTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "takeAwayTitle": "Take the box away from {name}?",
+  "@takeAwayTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "takeAwayMessage": "The box stops reminding {name}. It stays with your family and can be given to someone else.",
+  "@takeAwayMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "takeAway": "Take away",
+  "boxFree": "The box is free now.",
+  "notGiven": "Not given to anyone yet",
+  "compartments": "Compartments",
+  "lastSeenLabel": "Last seen",
+  "wifiSignal": "Wi-Fi signal",
+  "firmware": "Firmware",
+  "clock": "Clock",
+  "clockCorrect": "Correct",
+  "temperature": "Temperature",
+  "safeRange": "safe {min}–{max} °C",
+  "@safeRange": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "settings": "Settings",
+  "settingsSummary": "Snooze {snooze} min · missed after {missed} min · buzzer {buzzer} · check-in every {sync} s",
+  "@settingsSummary": {
+    "placeholders": {
+      "buzzer": {
+        "type": "String"
+      },
+      "missed": {
+        "type": "String"
+      },
+      "snooze": {
+        "type": "String"
+      },
+      "sync": {
+        "type": "String"
+      }
+    }
+  },
+  "testWaiting": "Test is waiting for the box. It runs at the box's next check-in.",
+  "giveTo": "Give to…",
+  "takeAwayFrom": "Take away from {name}",
+  "@takeAwayFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "guideWifi": "Wi-Fi",
+  "guideWifiText": "We set up the Wi-Fi for you. Plug the box in at home and wait until it shows Online here (about a minute). If it stays offline, check that the home Wi-Fi works, then call support.",
+  "guideButtons": "The two buttons",
+  "guideConfirm": "• Confirm: the medicine was taken. The light goes off and the green light shows.",
+  "guideSnooze": "• Snooze: remind again a little later.",
+  "guideReset": "• Hold both buttons for 15 seconds: factory reset (only when support asks).",
+  "guideLights": "What the lights mean",
+  "guideLight1": "• Yellow light at a compartment: take the medicine from THIS compartment now.",
+  "guideLight2": "• Yellow fast blink: insulin time.",
+  "guideLight3": "• Yellow slow blink: snoozed.",
+  "guideLight4": "• Green: taken, thank you.",
+  "guideLight5": "• Red: a dose was missed.",
+  "guideLight6": "• Red double blink: the storage temperature is outside the safe range.",
+  "guideLight7": "• Blue light blinking on the board: the box is offline (reminders still work).",
+  "boxSettings": "Box settings",
+  "timezone": "Timezone",
+  "currentOffset": "Current (UTC offset {n} min)",
+  "@currentOffset": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "snooze": "Snooze",
+  "minutes": "minutes",
+  "seconds": "seconds",
+  "snoozeHelp": "1 to 30 minutes.",
+  "missedAfter": "Missed after",
+  "missedHelp": "5 to 240 minutes, longer than the snooze.",
+  "checkIn": "Check-in every",
+  "checkInHelp": "15 to 600 seconds.",
+  "buzzer": "Buzzer",
+  "buzzerHelp": "Beep when it is time. Off = lights only.",
+  "watchTemp": "Watch the storage temperature",
+  "watchTempHelp": "Insulin is usually kept between 2 and 8 °C. Follow the medicine leaflet.",
+  "lowestSafe": "Lowest safe",
+  "highestSafe": "Highest safe",
+  "compartmentNames": "Compartment names",
+  "compartmentNamesHelp": "Only for people. The box lights the compartment by its number.",
+  "saveSettings": "Save settings",
+  "settingsSaved": "Settings saved. The box reads them at its next check-in.",
+  "downloadCsv": "Download CSV",
+  "lastSevenDays": "Last 7 days",
+  "everyone": "Everyone",
+  "everyStatus": "Every status",
+  "statusTaken": "Taken",
+  "statusMissed": "Missed",
+  "statusSnoozed": "Snoozed",
+  "statusWaiting": "Waiting",
+  "waitingSnoozed": "Waiting / snoozed",
+  "takenOnTime": "Taken on time",
+  "noDosesPeriod": "No doses in this period",
+  "previous": "Previous",
+  "nextPage": "Next",
+  "pageOf": "Page {n} of {total}",
+  "@pageOf": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "disclaimer": "SmartMMS is a reminder and logging tool. It does not calculate or recommend insulin doses and is not a medical device. Follow your doctor's prescription.",
+  "noDiabeticMember": "No diabetic member",
+  "noDiabeticMessage": "Mark a member as \"Diabetic member\" on the Members page to use these pages.",
+  "noReadingYet": "No glucose reading yet",
+  "latestValue": "Latest {value} mg/dL · {date} {time}",
+  "@latestValue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "overview": "Overview",
+  "glucoseLog": "Glucose log",
+  "glucoseFab": "Glucose",
+  "latestGlucose": "Latest glucose",
+  "noReadingAddFirst": "No reading yet. Tap \"+ Glucose\" to add the first one.",
+  "target": "Target {low}–{high} mg/dL",
+  "@target": {
+    "placeholders": {
+      "high": {
+        "type": "String"
+      },
+      "low": {
+        "type": "String"
+      }
+    }
+  },
+  "todayInsulin": "Today: insulin",
+  "noInsulinToday": "No insulin today.",
+  "todayOther": "Today: tablets and other",
+  "noOtherToday": "No other medicines today.",
+  "insulinStorage": "Insulin storage",
+  "nowLabel": "Now",
+  "safeRangeLabel": "Safe range",
+  "average": "Average",
+  "lastNDays": "last {n} days",
+  "@lastNDays": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "inRange": "In range",
+  "readings": "Readings",
+  "low": "Low",
+  "high": "High",
+  "lowestHighest": "Lowest–highest",
+  "inRangeExplain": "\"In range\" = share of readings between the member's targets.",
+  "deleteReadingTitle": "Delete this reading?",
+  "daysN": "{n} days",
+  "@daysN": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "glucoseChartTitle": "Glucose (mg/dL)",
+  "noReadingsPeriod": "No readings in this period.",
+  "byName": "by {name}",
+  "@byName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "addInsulin": "Add insulin",
+  "noInsulinYet": "No insulin yet",
+  "diabetesCareOf": "Diabetes care · {name}",
+  "@diabetesCareOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "addReading": "Add glucose reading",
+  "editReading": "Edit glucose reading",
+  "typeGlucose": "Type the glucose value in mg/dL.",
+  "glucose": "Glucose",
+  "whenMeasured": "When measured",
+  "dateTime": "Date and time",
+  "noteOptional": "Note (optional)",
+  "saveReading": "Save reading",
+  "readingSaved": "{value} mg/dL saved.",
+  "@readingSaved": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "loginsNotice": "Give each relative their own login. They can see and change medicines, but only you can manage logins, remove members and take boxes away.",
+  "addLogin": "Add a login",
+  "loginCreated": "Login created",
+  "newTempPassword": "New temporary password",
+  "shownOnce": "This password is shown only once. Send it now.",
+  "copyMessage": "Copy message",
+  "loginOn": "On",
+  "switchOffLoginTitle": "Switch off {name}'s login?",
+  "@switchOffLoginTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "switchOffLoginMessage": "{name} is logged out at once, on the website and in the app.",
+  "@switchOffLoginMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "resetTitle": "New temporary password for {name}?",
+  "@resetTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "resetMessage": "{name} is logged out and must choose a new password at the next login.",
+  "@resetMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "makeNewPassword": "Make new password",
+  "tempPasswordOptional": "Temporary password (optional)",
+  "tempPasswordHelper": "Leave empty and one is made for you.",
+  "createLogin": "Create login",
+  "yourName": "Your name",
+  "saveName": "Save name",
+  "nameSaved": "Your name was saved.",
+  "familyLabel": "Family",
+  "role": "Role",
+  "website": "Website",
+  "changeEmailHelp": "To change your email, ask the family owner or the company."
+}

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/network/api_exception.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/labels.dart';
 import '../../core/widgets/common.dart';
 import '../../models/models.dart';
 import 'logins_data.dart';
@@ -15,12 +16,13 @@ class LoginsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final logins = ref.watch(loginsProvider);
+    final l = context.l;
     return Scaffold(
-      appBar: AppBar(title: const Text('Family logins')),
+      appBar: AppBar(title: Text(l.familyLogins)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _addLogin(context, ref),
         icon: const Icon(Icons.person_add_alt),
-        label: const Text('Add a login'),
+        label: Text(l.addLogin),
       ),
       body: AsyncView<List<FamilyLogin>>(
         value: logins,
@@ -30,10 +32,7 @@ class LoginsScreen extends ConsumerWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
             children: [
-              const NoticeBox(
-                text: 'Give each relative their own login. They can see and change medicines, but only you '
-                    'can manage logins, remove members and take boxes away.',
-              ),
+              NoticeBox(text: l.loginsNotice),
               const SizedBox(height: 12),
               for (final l in list) _LoginTile(login: l),
             ],
@@ -66,20 +65,17 @@ Future<void> showPasswordCard(BuildContext context, TempPasswordResult r, {requi
     context: context,
     barrierDismissible: false,
     builder: (context) => AlertDialog(
-      title: Text(created ? 'Login created' : 'New temporary password'),
+      title: Text(created ? context.l.loginCreated : context.l.newTempPassword),
       content: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            const NoticeBox(
-              text: 'This password is shown only once. Send it now.',
-              tone: Tone.amber,
-            ),
+            NoticeBox(text: context.l.shownOnce, tone: Tone.amber),
             const SizedBox(height: 12),
-            InfoRow('Email', SelectableText(r.login.email)),
+            InfoRow(context.l.email, SelectableText(r.login.email)),
             InfoRow(
-              'Password',
+              context.l.password,
               SelectableText(
                 r.temporaryPassword,
                 style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18, letterSpacing: 1),
@@ -103,12 +99,12 @@ Future<void> showPasswordCard(BuildContext context, TempPasswordResult r, {requi
         TextButton.icon(
           onPressed: () {
             Clipboard.setData(ClipboardData(text: r.message.isNotEmpty ? r.message : r.temporaryPassword));
-            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Copied.')));
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l.copied)));
           },
           icon: const Icon(Icons.copy),
-          label: const Text('Copy message'),
+          label: Text(context.l.copyMessage),
         ),
-        FilledButton(onPressed: () => Navigator.pop(context), child: const Text('Done')),
+        FilledButton(onPressed: () => Navigator.pop(context), child: Text(context.l.done)),
       ],
     ),
   );
@@ -123,9 +119,9 @@ class _LoginTile extends ConsumerWidget {
     if (login.active) {
       final ok = await confirmAction(
         context,
-        title: 'Switch off ${login.name}\'s login?',
-        message: '${login.name} is logged out at once, on the website and in the app.',
-        confirmLabel: 'Switch off',
+        title: context.l.switchOffLoginTitle(login.name),
+        message: context.l.switchOffLoginMessage(login.name),
+        confirmLabel: context.l.switchOff,
         destructive: true,
       );
       if (!ok || !context.mounted) return;
@@ -137,9 +133,9 @@ class _LoginTile extends ConsumerWidget {
   Future<void> _reset(BuildContext context, WidgetRef ref) async {
     final ok = await confirmAction(
       context,
-      title: 'New temporary password for ${login.name}?',
-      message: '${login.name} is logged out and must choose a new password at the next login.',
-      confirmLabel: 'Make new password',
+      title: context.l.resetTitle(login.name),
+      message: context.l.resetMessage(login.name),
+      confirmLabel: context.l.makeNewPassword,
     );
     if (!ok || !context.mounted) return;
     TempPasswordResult? result;
@@ -154,6 +150,7 @@ class _LoginTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: ListTile(
@@ -168,11 +165,11 @@ class _LoginTile extends ConsumerWidget {
               spacing: 6,
               runSpacing: 4,
               children: [
-                StatusChip(label: login.isOwner ? 'Owner' : 'Family login', tone: Tone.blue),
+                StatusChip(label: login.isOwner ? l.owner : l.familyLogin, tone: Tone.blue),
                 login.active
-                    ? const StatusChip(label: 'On', tone: Tone.green)
-                    : const StatusChip(label: 'Switched off', tone: Tone.red),
-                if (login.mustChangePassword) const StatusChip(label: 'Temporary password', tone: Tone.amber),
+                    ? StatusChip(label: l.loginOn, tone: Tone.green)
+                    : StatusChip(label: l.switchedOff, tone: Tone.red),
+                if (login.mustChangePassword) StatusChip(label: l.temporaryPassword, tone: Tone.amber),
               ],
             ),
           ],
@@ -186,8 +183,8 @@ class _LoginTile extends ConsumerWidget {
                   if (v == 'reset') _reset(context, ref);
                 },
                 itemBuilder: (_) => [
-                  PopupMenuItem(value: 'toggle', child: Text(login.active ? 'Switch off' : 'Switch on')),
-                  const PopupMenuItem(value: 'reset', child: Text('New temporary password')),
+                  PopupMenuItem(value: 'toggle', child: Text(login.active ? l.switchOff : l.switchOn)),
+                  PopupMenuItem(value: 'reset', child: Text(l.newTempPassword)),
                 ],
               ),
       ),
@@ -238,13 +235,14 @@ class _AddLoginFormState extends ConsumerState<_AddLoginForm> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l;
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('Add a login', style: Theme.of(context).textTheme.titleLarge),
+          Text(l.addLogin, style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 16),
           if (_error != null && !_error!.isValidation) ...[
             NoticeBox(text: _error!.message, tone: Tone.red, icon: Icons.error_outline),
@@ -253,20 +251,20 @@ class _AddLoginFormState extends ConsumerState<_AddLoginForm> {
           TextField(
             controller: _name,
             textCapitalization: TextCapitalization.words,
-            decoration: InputDecoration(labelText: 'Name', errorText: _error?.field('name')),
+            decoration: InputDecoration(labelText: l.name, errorText: _error?.field('name')),
           ),
           const SizedBox(height: 16),
           TextField(
             controller: _email,
             keyboardType: TextInputType.emailAddress,
-            decoration: InputDecoration(labelText: 'Email', errorText: _error?.field('email')),
+            decoration: InputDecoration(labelText: l.email, errorText: _error?.field('email')),
           ),
           const SizedBox(height: 16),
           TextField(
             controller: _password,
             decoration: InputDecoration(
-              labelText: 'Temporary password (optional)',
-              helperText: 'Leave empty and one is made for you.',
+              labelText: l.tempPasswordOptional,
+              helperText: l.tempPasswordHelper,
               errorText: _error?.field('password'),
             ),
           ),
@@ -275,7 +273,7 @@ class _AddLoginFormState extends ConsumerState<_AddLoginForm> {
             onPressed: _busy ? null : _save,
             child: _busy
                 ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Text('Create login'),
+                : Text(l.createLogin),
           ),
         ],
       ),

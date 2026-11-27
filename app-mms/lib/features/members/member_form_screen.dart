@@ -23,7 +23,7 @@ class MemberFormScreen extends ConsumerWidget {
     final member = memberId == null ? null : ref.watch(memberProvider(memberId!));
 
     return Scaffold(
-      appBar: AppBar(title: Text(memberId == null ? 'Add member' : 'Edit member')),
+      appBar: AppBar(title: Text(memberId == null ? context.l.addMember : context.l.editMember)),
       body: AsyncView<MemberFormOptions>(
         value: options,
         onRetry: () => ref.invalidate(memberFormOptionsProvider(memberId)),
@@ -40,8 +40,6 @@ class MemberFormScreen extends ConsumerWidget {
   }
 }
 
-String _capitalize(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
-
 class _MemberForm extends ConsumerStatefulWidget {
   const _MemberForm({required this.options, this.member});
 
@@ -56,6 +54,7 @@ class _MemberFormState extends ConsumerState<_MemberForm> {
   final _form = GlobalKey<FormState>();
   late final _name = TextEditingController(text: widget.member?.name);
   late final _relation = TextEditingController(text: widget.member?.relation);
+  bool _relationTranslated = false;
   late final _age = TextEditingController(text: widget.member?.age?.toString());
   late final _notes = TextEditingController(text: widget.member?.notes);
   late final _low = TextEditingController(text: (widget.member?.glucoseLow ?? 70).toString());
@@ -98,7 +97,7 @@ class _MemberFormState extends ConsumerState<_MemberForm> {
       final saved = await ref.read(membersRepositoryProvider).save(widget.member?.id, body);
       if (!mounted) return;
       refreshFamilyData(ref);
-      context.showMessage(widget.member == null ? '${saved.name} was added.' : 'Changes saved.');
+      context.showMessage(widget.member == null ? context.l.memberAdded(saved.name) : context.l.changesSaved);
       context.pop();
     } on ApiException catch (e) {
       if (mounted) setState(() => _error = e);
@@ -110,9 +109,15 @@ class _MemberFormState extends ConsumerState<_MemberForm> {
   @override
   Widget build(BuildContext context) {
     final opts = widget.options;
+    final l = context.l;
+    // A stored relation code ("mother") is shown in the app language once.
+    if (!_relationTranslated) {
+      _relationTranslated = true;
+      _relation.text = Labels.relation(l, _relation.text);
+    }
     final boxes = opts.freeBoxes;
     final known = {for (final b in boxes) b.id};
-    final types = opts.diabetesTypes.isEmpty ? Labels.diabetesTypes.keys.toList() : opts.diabetesTypes;
+    final types = opts.diabetesTypes.isEmpty ? Labels.diabetesTypes(l).keys.toList() : opts.diabetesTypes;
 
     return Form(
       key: _form,
@@ -126,16 +131,16 @@ class _MemberFormState extends ConsumerState<_MemberForm> {
           TextFormField(
             controller: _name,
             textCapitalization: TextCapitalization.words,
-            decoration: InputDecoration(labelText: 'Name', errorText: _error?.field('name')),
-            validator: (v) => (v == null || v.trim().isEmpty) ? 'Type a name.' : null,
+            decoration: InputDecoration(labelText: l.name, errorText: _error?.field('name')),
+            validator: (v) => (v == null || v.trim().isEmpty) ? l.typeName : null,
           ),
           const SizedBox(height: 16),
           TextFormField(
             controller: _relation,
             textCapitalization: TextCapitalization.words,
             decoration: InputDecoration(
-              labelText: 'Relation (optional)',
-              hintText: 'Mother, Father, Grandmother…',
+              labelText: l.relationOptional,
+              hintText: l.relationHint,
               errorText: _error?.field('relation'),
             ),
           ),
@@ -145,7 +150,7 @@ class _MemberFormState extends ConsumerState<_MemberForm> {
               spacing: 6,
               runSpacing: 6,
               children: [
-                for (final r in opts.relations.map(_capitalize))
+                for (final r in opts.relations.map((code) => Labels.relation(l, code)))
                   ActionChip(label: Text(r), onPressed: () => setState(() => _relation.text = r)),
               ],
             ),
@@ -155,10 +160,10 @@ class _MemberFormState extends ConsumerState<_MemberForm> {
             controller: _age,
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            decoration: InputDecoration(labelText: 'Age (optional)', errorText: _error?.field('age')),
+            decoration: InputDecoration(labelText: l.ageOptional, errorText: _error?.field('age')),
           ),
           const SizedBox(height: 16),
-          Text('Colour', style: Theme.of(context).textTheme.labelLarge),
+          Text(l.colour, style: Theme.of(context).textTheme.labelLarge),
           const SizedBox(height: 8),
           Wrap(
             spacing: 10,
@@ -193,13 +198,13 @@ class _MemberFormState extends ConsumerState<_MemberForm> {
           TextFormField(
             controller: _notes,
             maxLines: 3,
-            decoration: InputDecoration(labelText: 'Notes (optional)', errorText: _error?.field('notes')),
+            decoration: InputDecoration(labelText: l.notesOptional, errorText: _error?.field('notes')),
           ),
           const SizedBox(height: 8),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Diabetic member'),
-            subtitle: const Text('Shows the Diabetes care pages: glucose log and insulin.'),
+            title: Text(l.diabeticMember),
+            subtitle: Text(l.diabeticMemberHelp),
             value: _diabetic,
             onChanged: (v) => setState(() => _diabetic = v),
           ),
@@ -207,12 +212,12 @@ class _MemberFormState extends ConsumerState<_MemberForm> {
             const SizedBox(height: 8),
             DropdownButtonFormField<String>(
               initialValue: types.contains(_diabetesType) ? _diabetesType : null,
-              decoration: InputDecoration(labelText: 'Diabetes type', errorText: _error?.field('diabetes_type')),
+              decoration: InputDecoration(labelText: l.diabetesTypeLabel, errorText: _error?.field('diabetes_type')),
               items: [
-                for (final t in types) DropdownMenuItem(value: t, child: Text(Labels.diabetesType(t))),
+                for (final t in types) DropdownMenuItem(value: t, child: Text(Labels.diabetesType(l, t))),
               ],
               onChanged: (v) => setState(() => _diabetesType = v),
-              validator: (v) => v == null ? 'Choose the diabetes type.' : null,
+              validator: (v) => v == null ? l.chooseDiabetesType : null,
             ),
             const SizedBox(height: 16),
             Row(
@@ -223,7 +228,7 @@ class _MemberFormState extends ConsumerState<_MemberForm> {
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     decoration: InputDecoration(
-                      labelText: 'Target low (mg/dL)',
+                      labelText: l.targetLow,
                       errorText: _error?.field('glucose_low'),
                     ),
                   ),
@@ -235,7 +240,7 @@ class _MemberFormState extends ConsumerState<_MemberForm> {
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     decoration: InputDecoration(
-                      labelText: 'Target high (mg/dL)',
+                      labelText: l.targetHigh,
                       errorText: _error?.field('glucose_high'),
                     ),
                   ),
@@ -248,16 +253,16 @@ class _MemberFormState extends ConsumerState<_MemberForm> {
             initialValue: _deviceId == null || known.contains(_deviceId) ? _deviceId : null,
             isExpanded: true,
             decoration: InputDecoration(
-              labelText: 'Box',
-              helperText: boxes.isEmpty ? 'Your family has no free box right now.' : null,
+              labelText: l.box,
+              helperText: boxes.isEmpty ? l.noFreeBox : null,
               errorText: _error?.field('device_id'),
             ),
             items: [
-              const DropdownMenuItem<int?>(value: null, child: Text('No box')),
+              DropdownMenuItem<int?>(value: null, child: Text(l.noBox)),
               for (final b in boxes)
                 DropdownMenuItem<int?>(
                   value: b.id,
-                  child: Text('${b.title} · ${b.slotCount} compartments'),
+                  child: Text(l.boxInfo(b.title, context.n(b.slotCount))),
                 ),
             ],
             onChanged: (v) => setState(() => _deviceId = v),
@@ -267,7 +272,7 @@ class _MemberFormState extends ConsumerState<_MemberForm> {
             onPressed: _busy ? null : _save,
             child: _busy
                 ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2))
-                : Text(widget.member == null ? 'Add member' : 'Save changes'),
+                : Text(widget.member == null ? l.addMember : l.saveChanges),
           ),
         ],
       ),

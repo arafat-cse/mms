@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/labels.dart';
 import '../../models/models.dart';
 
 /// Glucose line chart with the member's target band shaded and dots coloured by result.
@@ -25,7 +26,7 @@ class GlucoseChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (points.isEmpty) {
-      return const SizedBox(height: 120, child: Center(child: Text('No readings in this period.')));
+      return SizedBox(height: 120, child: Center(child: Text(context.l.noReadingsPeriod)));
     }
     final sorted = [...points]..sort((a, b) => a.time.compareTo(b.time));
     final now = DateTime.now();
@@ -36,6 +37,7 @@ class GlucoseChart extends StatelessWidget {
     final minY = ([...values, low ?? 400].reduce((a, b) => a < b ? a : b) - 30.0).clamp(0, 600).toDouble();
     final step = days <= 7 ? 24.0 : (days <= 14 ? 48.0 : 120.0);
     final outline = Theme.of(context).colorScheme.outline;
+    final locale = context.localeName;
 
     return SizedBox(
       height: 240,
@@ -64,7 +66,7 @@ class GlucoseChart extends StatelessWidget {
               sideTitles: SideTitles(
                 showTitles: true,
                 reservedSize: 40,
-                getTitlesWidget: (v, meta) => Text('${v.round()}', style: TextStyle(fontSize: 10, color: outline)),
+                getTitlesWidget: (v, meta) => Text(context.n(v.round()), style: TextStyle(fontSize: 10, color: outline)),
               ),
             ),
             bottomTitles: AxisTitles(
@@ -76,7 +78,7 @@ class GlucoseChart extends StatelessWidget {
                   final t = DateTime.fromMillisecondsSinceEpoch((v * Duration.millisecondsPerHour).round());
                   return Padding(
                     padding: const EdgeInsets.only(top: 6),
-                    child: Text(DateFormat('d/M').format(t), style: TextStyle(fontSize: 10, color: outline)),
+                    child: Text(DateFormat('d/M', locale).format(t), style: TextStyle(fontSize: 10, color: outline)),
                   );
                 },
               ),
@@ -87,8 +89,8 @@ class GlucoseChart extends StatelessWidget {
               getTooltipItems: (spots) => [
                 for (final s in spots)
                   LineTooltipItem(
-                    '${sorted[s.spotIndex].value} mg/dL\n'
-                    '${DateFormat('d MMM HH:mm').format(sorted[s.spotIndex].time)}',
+                    '${context.n(sorted[s.spotIndex].value)} mg/dL\n'
+                    '${DateFormat('d MMM HH:mm', locale).format(sorted[s.spotIndex].time)}',
                     const TextStyle(color: Colors.white, fontSize: 12),
                   ),
               ],

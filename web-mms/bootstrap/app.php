@@ -1,14 +1,17 @@
 <?php
 
+use App\Http\Middleware\ApiLocale;
 use App\Http\Middleware\DeviceTokenAuth;
 use App\Http\Middleware\EnsureApiFamilyUser;
 use App\Http\Middleware\EnsureApiPasswordChanged;
 use App\Http\Middleware\EnsureActiveUser;
 use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\ForcePasswordChange;
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use App\Support\Bangla;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -27,7 +30,11 @@ return Application::configure(basePath: dirname(__DIR__))
             'device.token' => DeviceTokenAuth::class,
             'api.family' => EnsureApiFamilyUser::class,
             'api.password.changed' => EnsureApiPasswordChanged::class,
+            'api.locale' => ApiLocale::class,
         ]);
+
+        // Mobile API language must wrap the login check and the throttle too ("Unauthenticated." in Bangla).
+        $middleware->prependToPriorityList(AuthenticatesRequests::class, ApiLocale::class);
 
         // Guests go to the login page of the area they tried to open.
         $middleware->redirectGuestsTo(fn (Request $request) => $request->is('admin', 'admin/*')
@@ -46,7 +53,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Mobile API: a missing record is a short "Not found." (never the model class name).
         $exceptions->render(function (NotFoundHttpException $e, Request $request) {
             if ($request->is('api/v1/*')) {
-                return response()->json(['message' => 'Not found.'], 404);
+                $bangla = ApiLocale::fromHeader($request->header('Accept-Language')) === 'bn';
+
+                return response()->json(['message' => $bangla ? Bangla::text('Not found.') : 'Not found.'], 404);
             }
 
             return null;

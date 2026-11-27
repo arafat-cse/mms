@@ -44,4 +44,27 @@ return [
 
     'website_address' => rtrim((string) (env('WEBSITE_ADDRESS') ?: env('APP_URL', 'http://localhost')), '/'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Push alerts to the mobile app (Firebase Cloud Messaging)
+    |--------------------------------------------------------------------------
+    |
+    | driver: "fcm" sends for real, "log" writes the alerts to the log (development),
+    | "null" drops them. FCM needs the Firebase service account JSON key file.
+    | The scheduler runs `smartmms:push-alerts` every minute.
+    |
+    */
+
+    'push' => [
+        'driver' => env('PUSH_DRIVER', 'log'),
+        'fcm' => [
+            'credentials' => env('FCM_CREDENTIALS'),
+            'project_id' => env('FCM_PROJECT_ID'),
+        ],
+        // A dose that became "missed" longer ago than this is never pushed (no flood after a deploy).
+        'missed_window_hours' => 6,
+        // A box that has not checked in for this long is reported as offline (once per episode).
+        'offline_after_minutes' => 60,
+    ],
+
 ];

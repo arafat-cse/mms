@@ -9,3 +9,6 @@ Schedule::command('doses:generate')->hourly()->withoutOverlapping();
 
 // Boxes that are offline cannot report "missed", so the server does it.
 Schedule::command('doses:sweep')->everyMinute()->withoutOverlapping();
+
+// Push alerts to the mobile app: missed doses, temperature alarms, boxes offline for an hour.
+Schedule::command('smartmms:push-alerts')->everyMinute()->withoutOverlapping();

@@ -20,7 +20,7 @@ class TimesPicker extends StatelessWidget {
   final bool single;
   final String? errorText;
 
-  static const quick = {'Morning': '08:00', 'Noon': '13:00', 'Evening': '20:00', 'Night': '22:00'};
+
 
   void _add(String time) {
     if (single) {
@@ -47,6 +47,8 @@ class TimesPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l;
+    final quick = {l.morning: '08:00', l.noon: '13:00', l.evening: '20:00', l.night: '22:00'};
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -57,18 +59,18 @@ class TimesPicker extends StatelessWidget {
             for (final e in quick.entries)
               OutlinedButton(
                 onPressed: () => _add(e.value),
-                child: Text('${e.key} ${e.value}'),
+                child: Text('${e.key} ${context.n(e.value)}'),
               ),
             FilledButton.tonalIcon(
               onPressed: () => _pick(context),
               icon: const Icon(Icons.schedule),
-              label: Text(single ? 'Choose time' : 'Other time'),
+              label: Text(single ? l.chooseTime : l.otherTime),
             ),
           ],
         ),
         const SizedBox(height: 12),
         if (times.isEmpty)
-          Text('No time chosen yet.', style: Theme.of(context).textTheme.bodySmall)
+          Text(l.noTimeYet, style: Theme.of(context).textTheme.bodySmall)
         else
           Wrap(
             spacing: 8,
@@ -77,7 +79,7 @@ class TimesPicker extends StatelessWidget {
               for (final t in times)
                 InputChip(
                   avatar: const Icon(Icons.alarm, size: 18),
-                  label: Text(t, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                  label: Text(context.n(t), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                   onDeleted: single ? null : () => onChanged([...times]..remove(t)),
                 ),
             ],
@@ -108,7 +110,7 @@ class DaysPicker extends StatelessWidget {
       children: [
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Every day'),
+          title: Text(context.l.everyDay),
           value: everyDay,
           onChanged: (v) => onChanged(v ? {0, 1, 2, 3, 4, 5, 6} : <int>{}),
         ),
@@ -118,7 +120,7 @@ class DaysPicker extends StatelessWidget {
           children: [
             for (var d = 0; d < 7; d++)
               FilterChip(
-                label: Text(Labels.dayShort[d]),
+                label: Text(Labels.dayShort(context.l)[d]),
                 selected: days.contains(d),
                 onSelected: (on) {
                   final next = {...days};
@@ -148,7 +150,7 @@ class MealPicker extends StatelessWidget {
   Widget build(BuildContext context) {
     return SegmentedButton<String>(
       segments: [
-        for (final e in Labels.meals.entries) ButtonSegment(value: e.key, label: Text(e.value)),
+        for (final e in Labels.meals(context.l).entries) ButtonSegment(value: e.key, label: Text(e.value)),
       ],
       selected: {meal},
       onSelectionChanged: (s) => onChanged(s.first),
@@ -193,7 +195,7 @@ class DateField extends StatelessWidget {
               ? const Icon(Icons.calendar_today, size: 20)
               : IconButton(icon: const Icon(Icons.clear), onPressed: () => onChanged(null)),
         ),
-        child: Text(value == null ? 'Not set' : Labels.niceDate(value!)),
+        child: Text(value == null ? context.l.notSet : Labels.niceDate(context, value!)),
       ),
     );
   }

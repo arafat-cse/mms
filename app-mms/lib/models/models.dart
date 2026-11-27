@@ -115,12 +115,6 @@ class BoxBrief {
 
   String get title => (name == null || name!.isEmpty) ? serial : '$name ($serial)';
 
-  StatusInfo get statusInfo => switch (status) {
-        'online' => const StatusInfo(key: 'online', label: 'Online', tone: Tone.green),
-        'offline' => const StatusInfo(key: 'offline', label: 'Offline', tone: Tone.amber),
-        _ => const StatusInfo(key: 'never', label: 'Never connected', tone: Tone.gray),
-      };
-
   factory BoxBrief.fromJson(Json j) => BoxBrief(
         id: asIntOr(j['id']),
         serial: asStringOr(j['serial']),

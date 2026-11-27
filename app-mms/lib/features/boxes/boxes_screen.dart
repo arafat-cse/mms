@@ -16,7 +16,7 @@ class BoxesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final boxes = ref.watch(boxesProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Boxes')),
+      appBar: AppBar(title: Text(context.l.boxes)),
       body: AsyncView<List<Box>>(
         value: boxes,
         onRetry: () => ref.invalidate(boxesProvider),
@@ -26,10 +26,10 @@ class BoxesScreen extends ConsumerWidget {
             padding: const EdgeInsets.all(16),
             children: [
               if (list.isEmpty)
-                const EmptyState(
+                EmptyState(
                   icon: Icons.inventory_2_outlined,
-                  title: 'No box yet',
-                  message: 'The company gives your family its boxes. Call support if you are waiting for one.',
+                  title: context.l.noBoxYet,
+                  message: context.l.noBoxMessage,
                 ),
               for (final box in list) ...[_BoxCard(box: box), const SizedBox(height: 12)],
               const SizedBox(height: 8),
@@ -62,7 +62,7 @@ class _BoxCard extends ConsumerWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const ListTile(title: Text('Give this box to')),
+            ListTile(title: Text(context.l.giveBoxTo)),
             for (final m in box.giveTo)
               ListTile(
                 leading: MemberDot(color: m.color, size: 16),
@@ -78,21 +78,22 @@ class _BoxCard extends ConsumerWidget {
       context,
       ref,
       () => ref.read(boxesRepositoryProvider).assign(box.id, member.id),
-      'The box was given to ${member.name}.',
+      context.l.givenTo(member.name),
     );
   }
 
   Future<void> _takeAway(BuildContext context, WidgetRef ref) async {
     final name = box.member?.name ?? '';
+    final l = context.l;
     final ok = await confirmAction(
       context,
-      title: 'Take the box away from $name?',
-      message: 'The box stops reminding $name. It stays with your family and can be given to someone else.',
-      confirmLabel: 'Take away',
+      title: l.takeAwayTitle(name),
+      message: l.takeAwayMessage(name),
+      confirmLabel: l.takeAway,
       destructive: true,
     );
     if (!ok || !context.mounted) return;
-    await _run(context, ref, () => ref.read(boxesRepositoryProvider).unassign(box.id), 'The box is free now.');
+    await _run(context, ref, () => ref.read(boxesRepositoryProvider).unassign(box.id), l.boxFree);
   }
 
   @override
@@ -100,6 +101,7 @@ class _BoxCard extends ConsumerWidget {
     final b = box.brief;
     final s = box.settings;
     final theme = Theme.of(context);
+    final l = context.l;
 
     return SectionCard(
       child: Column(
@@ -110,12 +112,12 @@ class _BoxCard extends ConsumerWidget {
               const Icon(Icons.inventory_2_outlined),
               const SizedBox(width: 8),
               Expanded(child: Text(b.title, style: theme.textTheme.titleMedium)),
-              StatusChip.info(b.statusInfo),
+              StatusChip.info(boxStatus(context, b)),
             ],
           ),
           const SizedBox(height: 8),
           if (box.member == null)
-            const StatusChip(label: 'Not given to anyone yet', tone: Tone.amber)
+            StatusChip(label: l.notGiven, tone: Tone.amber)
           else
             Row(
               children: [
@@ -125,42 +127,46 @@ class _BoxCard extends ConsumerWidget {
               ],
             ),
           const Divider(height: 24),
-          InfoRow('Compartments', Text('${b.slotCount}: ${box.slotLabels.join(', ')}')),
-          InfoRow('Last seen', Text(Labels.ago(b.lastSeenAt))),
+          InfoRow(l.compartments, Text('${context.n(b.slotCount)}: ${box.slotLabels.join(', ')}')),
+          InfoRow(l.lastSeenLabel, Text(Labels.ago(context, b.lastSeenAt))),
           if (box.signal != null)
-            InfoRow('Wi-Fi signal', Text('${box.signal}${box.rssi == null ? '' : ' (${box.rssi} dBm)'}')),
-          if (box.firmware != null) InfoRow('Firmware', Text(box.firmware!)),
+            InfoRow(l.wifiSignal, Text('${box.signal}${box.rssi == null ? '' : ' (${context.n(box.rssi)} dBm)'}')),
+          if (box.firmware != null) InfoRow(l.firmware, Text(box.firmware!)),
           if (b.status != 'never')
             InfoRow(
-              'Clock',
+              l.clock,
               b.timeValid
-                  ? const Text('Correct')
-                  : const StatusChip(label: 'Not set', tone: Tone.amber),
+                  ? Text(l.clockCorrect)
+                  : StatusChip(label: l.notSet, tone: Tone.amber),
             ),
           InfoRow(
-            'Temperature',
+            l.temperature,
             Wrap(
               spacing: 6,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                if (box.lastTempC != null) Text('${box.lastTempC!.toStringAsFixed(1)} °C'),
+                if (box.lastTempC != null) Text('${context.n(box.lastTempC!.toStringAsFixed(1))} °C'),
                 StatusChip.info(box.temperature),
                 if (s.tempMonitor && s.tempMin != null && s.tempMax != null)
-                  Text('safe ${s.tempMin}–${s.tempMax} °C', style: theme.textTheme.bodySmall),
+                  Text(l.safeRange(context.n(s.tempMin), context.n(s.tempMax)), style: theme.textTheme.bodySmall),
               ],
             ),
           ),
           InfoRow(
-            'Settings',
+            l.settings,
             Text(
-              'Snooze ${s.snoozeMinutes} min · missed after ${s.missedAfterMinutes} min · '
-              'buzzer ${s.buzzerEnabled ? 'on' : 'off'} · check-in every ${s.syncIntervalSec} s',
+              l.settingsSummary(
+                context.n(s.snoozeMinutes),
+                context.n(s.missedAfterMinutes),
+                s.buzzerEnabled ? l.onWord : l.offWord,
+                context.n(s.syncIntervalSec),
+              ),
             ),
           ),
           if (box.testPending) ...[
             const SizedBox(height: 8),
-            const NoticeBox(
-              text: 'Test is waiting for the box. It runs at the box\'s next check-in.',
+            NoticeBox(
+              text: l.testWaiting,
               tone: Tone.amber,
               icon: Icons.hourglass_top,
             ),
@@ -173,30 +179,30 @@ class _BoxCard extends ConsumerWidget {
               OutlinedButton.icon(
                 onPressed: () => context.push('/boxes/${box.id}/settings'),
                 icon: const Icon(Icons.settings_outlined),
-                label: const Text('Settings'),
+                label: Text(l.settings),
               ),
               OutlinedButton.icon(
                 onPressed: () => _run(
                   context,
                   ref,
                   () => ref.read(boxesRepositoryProvider).test(box.id),
-                  'Test sent. The box beeps and lights each compartment at its next check-in.',
+                  l.testSent,
                 ),
                 icon: const Icon(Icons.notifications_active_outlined),
-                label: const Text('Test box'),
+                label: Text(l.testBox),
               ),
               if (box.member == null && box.giveTo.isNotEmpty)
                 FilledButton.tonalIcon(
                   onPressed: () => _giveTo(context, ref),
                   icon: const Icon(Icons.person_add_alt),
-                  label: const Text('Give to…'),
+                  label: Text(l.giveTo),
                 ),
               if (box.member != null && box.canUnassign)
                 OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(foregroundColor: AppColors.red),
                   onPressed: () => _takeAway(context, ref),
                   icon: const Icon(Icons.person_remove_outlined),
-                  label: Text('Take away from ${box.member!.name}'),
+                  label: Text(l.takeAwayFrom(box.member!.name)),
                 ),
             ],
           ),
@@ -212,44 +218,39 @@ class _Guides extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Card(
+    final l = context.l;
+    return Card(
       child: Column(
         children: [
           ExpansionTile(
-            leading: Icon(Icons.wifi),
-            title: Text('Wi-Fi'),
-            childrenPadding: EdgeInsets.fromLTRB(16, 0, 16, 16),
-            children: [
-              Text(
-                'We set up the Wi-Fi for you. Plug the box in at home and wait until it shows Online here '
-                '(about a minute). If it stays offline, check that the home Wi-Fi works, then call support.',
-              ),
-            ],
+            leading: const Icon(Icons.wifi),
+            title: Text(l.guideWifi),
+            childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            children: [Text(l.guideWifiText)],
           ),
           ExpansionTile(
-            leading: Icon(Icons.touch_app_outlined),
-            title: Text('The two buttons'),
-            childrenPadding: EdgeInsets.fromLTRB(16, 0, 16, 16),
+            leading: const Icon(Icons.touch_app_outlined),
+            title: Text(l.guideButtons),
+            childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             expandedCrossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('• Confirm: the medicine was taken. The light goes off and the green light shows.'),
-              Text('• Snooze: remind again a little later.'),
-              Text('• Hold both buttons for 15 seconds: factory reset (only when support asks).'),
-            ],
+            children: [Text(l.guideConfirm), Text(l.guideSnooze), Text(l.guideReset)],
           ),
           ExpansionTile(
-            leading: Icon(Icons.lightbulb_outline),
-            title: Text('What the lights mean'),
-            childrenPadding: EdgeInsets.fromLTRB(16, 0, 16, 16),
+            leading: const Icon(Icons.lightbulb_outline),
+            title: Text(l.guideLights),
+            childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             expandedCrossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('• Yellow light at a compartment: take the medicine from THIS compartment now.'),
-              Text('• Yellow fast blink: insulin time.'),
-              Text('• Yellow slow blink: snoozed.'),
-              Text('• Green: taken, thank you.'),
-              Text('• Red: a dose was missed.'),
-              Text('• Red double blink: the storage temperature is outside the safe range.'),
-              Text('• Blue light blinking on the board: the box is offline (reminders still work).'),
+              for (final t in [
+                l.guideLight1,
+                l.guideLight2,
+                l.guideLight3,
+                l.guideLight4,
+                l.guideLight5,
+                l.guideLight6,
+                l.guideLight7,
+              ])
+                Text(t),
             ],
           ),
         ],

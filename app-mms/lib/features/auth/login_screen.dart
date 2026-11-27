@@ -4,8 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/labels.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/password_field.dart';
+import '../shell/language_switch.dart';
 import 'auth_controller.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -66,8 +68,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final reason = ref.watch(authProvider).message;
+    final auth = ref.watch(authProvider);
+    final reason = auth.message ?? (auth.ended ? context.l.loginEnded : null);
     final theme = Theme.of(context);
+    final l = context.l;
 
     return Scaffold(
       body: SafeArea(
@@ -92,11 +96,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                     ),
                     Text(
-                      'Log in to your family account',
+                      l.loginTitle,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodyLarge,
                     ),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 12),
+                    const Center(child: LanguageSwitch()),
+                    const SizedBox(height: 12),
                     if (reason != null && _error == null) ...[
                       NoticeBox(text: reason, tone: Tone.amber),
                       const SizedBox(height: 16),
@@ -111,50 +117,49 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       autofillHints: const [AutofillHints.email],
                       textInputAction: TextInputAction.next,
                       decoration: InputDecoration(
-                        labelText: 'Email',
+                        labelText: l.email,
                         prefixIcon: const Icon(Icons.email_outlined),
                         errorText: _error?.field('email'),
                       ),
-                      validator: (v) => (v == null || !v.contains('@')) ? 'Type your email address.' : null,
+                      validator: (v) => (v == null || !v.contains('@')) ? l.typeEmail : null,
                     ),
                     const SizedBox(height: 16),
                     PasswordField(
                       controller: _password,
-                      label: 'Password',
+                      label: l.password,
                       errorText: _error?.field('password'),
                       autofillHints: const [AutofillHints.password],
                       onSubmitted: (_) => _submit(),
-                      validator: (v) => (v == null || v.isEmpty) ? 'Type your password.' : null,
+                      validator: (v) => (v == null || v.isEmpty) ? l.typePassword : null,
                     ),
                     const SizedBox(height: 24),
                     FilledButton(
                       onPressed: _busy ? null : _submit,
                       child: _busy
                           ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2))
-                          : const Text('Log in'),
+                          : Text(l.logIn),
                     ),
                     const SizedBox(height: 16),
                     TextButton.icon(
                       onPressed: () => setState(() => _showServer = !_showServer),
                       icon: Icon(_showServer ? Icons.expand_less : Icons.expand_more),
-                      label: const Text('Website address'),
+                      label: Text(l.websiteAddress),
                     ),
                     if (_showServer) ...[
                       TextFormField(
                         controller: _server,
                         keyboardType: TextInputType.url,
-                        decoration: const InputDecoration(
-                          labelText: 'Website address',
-                          helperText: 'Given by the company, for example https://smartmms.com',
-                          prefixIcon: Icon(Icons.public),
+                        decoration: InputDecoration(
+                          labelText: l.websiteAddress,
+                          helperText: l.websiteHelper,
+                          prefixIcon: const Icon(Icons.public),
                         ),
-                        validator: (v) => (v == null || v.trim().isEmpty) ? 'Type the website address.' : null,
+                        validator: (v) => (v == null || v.trim().isEmpty) ? l.typeWebsite : null,
                       ),
                     ],
                     const SizedBox(height: 24),
                     Text(
-                      'No account yet? Ask the company for one. Forgot your password? The family owner '
-                      'can give you a new one under Family logins, or call support.',
+                      l.loginHelp,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodySmall,
                     ),

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/refresh.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/labels.dart';
 import '../../core/widgets/common.dart';
 import '../../models/models.dart';
 import 'boxes_data.dart';
@@ -20,7 +21,7 @@ class BoxSettingsScreen extends ConsumerWidget {
     final box = ref.watch(boxProvider(boxId));
     final zones = ref.watch(timezonesProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Box settings')),
+      appBar: AppBar(title: Text(context.l.boxSettings)),
       body: AsyncView<Box>(
         value: box,
         onRetry: () => ref.invalidate(boxProvider(boxId)),
@@ -88,7 +89,7 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
       });
       if (!mounted) return;
       refreshFamilyData(ref);
-      context.showMessage('Settings saved. The box reads them at its next check-in.');
+      context.showMessage(context.l.settingsSaved);
       context.pop();
     } on ApiException catch (e) {
       if (mounted) setState(() => _error = e);
@@ -114,10 +115,11 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l;
     final zones = [...widget.zones];
     if (!zones.any((z) => z.offsetMin == _tz)) {
       // An offset set by the company that is not in the list is kept.
-      zones.insert(0, TimezoneOption(_tz, 'Current (UTC offset $_tz min)'));
+      zones.insert(0, TimezoneOption(_tz, l.currentOffset(context.n(_tz))));
     }
     final title = Theme.of(context).textTheme.titleSmall;
 
@@ -133,7 +135,7 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
         DropdownButtonFormField<int>(
           initialValue: _tz,
           isExpanded: true,
-          decoration: InputDecoration(labelText: 'Timezone', errorText: _error?.field('tz_offset_min')),
+          decoration: InputDecoration(labelText: l.timezone, errorText: _error?.field('tz_offset_min')),
           items: [
             for (final z in zones)
               DropdownMenuItem(value: z.offsetMin, child: Text(z.label, overflow: TextOverflow.ellipsis)),
@@ -141,45 +143,45 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
           onChanged: (v) => setState(() => _tz = v ?? _tz),
         ),
         const SizedBox(height: 16),
-        _number(_snooze, 'Snooze', 'snooze_minutes', suffix: 'minutes', helper: '1 to 30 minutes.'),
+        _number(_snooze, l.snooze, 'snooze_minutes', suffix: l.minutes, helper: l.snoozeHelp),
         const SizedBox(height: 16),
         _number(
           _missed,
-          'Missed after',
+          l.missedAfter,
           'missed_after_minutes',
-          suffix: 'minutes',
-          helper: '5 to 240 minutes, longer than the snooze.',
+          suffix: l.minutes,
+          helper: l.missedHelp,
         ),
         const SizedBox(height: 16),
-        _number(_sync, 'Check-in every', 'sync_interval_sec', suffix: 'seconds', helper: '15 to 600 seconds.'),
+        _number(_sync, l.checkIn, 'sync_interval_sec', suffix: l.seconds, helper: l.checkInHelp),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Buzzer'),
-          subtitle: const Text('Beep when it is time. Off = lights only.'),
+          title: Text(l.buzzer),
+          subtitle: Text(l.buzzerHelp),
           value: _buzzer,
           onChanged: (v) => setState(() => _buzzer = v),
         ),
         const Divider(),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Watch the storage temperature'),
-          subtitle: const Text('Insulin is usually kept between 2 and 8 °C. Follow the medicine leaflet.'),
+          title: Text(l.watchTemp),
+          subtitle: Text(l.watchTempHelp),
           value: _tempMonitor,
           onChanged: (v) => setState(() => _tempMonitor = v),
         ),
         if (_tempMonitor)
           Row(
             children: [
-              Expanded(child: _number(_tempMin, 'Lowest safe', 'temp_min', suffix: '°C', decimal: true)),
+              Expanded(child: _number(_tempMin, l.lowestSafe, 'temp_min', suffix: '°C', decimal: true)),
               const SizedBox(width: 12),
-              Expanded(child: _number(_tempMax, 'Highest safe', 'temp_max', suffix: '°C', decimal: true)),
+              Expanded(child: _number(_tempMax, l.highestSafe, 'temp_max', suffix: '°C', decimal: true)),
             ],
           ),
         const Divider(height: 32),
-        Text('Compartment names', style: title),
+        Text(l.compartmentNames, style: title),
         const SizedBox(height: 4),
         Text(
-          'Only for people. The box lights the compartment by its number.',
+          l.compartmentNamesHelp,
           style: Theme.of(context).textTheme.bodySmall,
         ),
         const SizedBox(height: 12),
@@ -187,13 +189,13 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
           TextField(
             controller: _labels[i],
             decoration: InputDecoration(
-              labelText: 'Compartment ${i + 1}',
+              labelText: l.compartmentN(context.n(i + 1)),
               prefixIcon: Padding(
                 padding: const EdgeInsets.all(10),
                 child: CircleAvatar(
                   radius: 12,
                   backgroundColor: AppColors.slot,
-                  child: Text('${i + 1}', style: const TextStyle(color: Colors.black, fontSize: 12)),
+                  child: Text(context.n(i + 1), style: const TextStyle(color: Colors.black, fontSize: 12)),
                 ),
               ),
               errorText: _error?.field('slot_labels.$i'),
@@ -206,7 +208,7 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
           onPressed: _busy ? null : _save,
           child: _busy
               ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2))
-              : const Text('Save settings'),
+              : Text(l.saveSettings),
         ),
       ],
     );

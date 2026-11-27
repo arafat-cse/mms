@@ -16,6 +16,7 @@ The company admin area stays on the website.
 | More → Diabetes care: overview, glucose log + chart + CSV, insulin schedule | `/diabetes` |
 | More → Family logins (owner only) | `/logins` |
 | More → Profile, change password (forced while a temporary password is used) | `/profile` |
+| More → Language (বাংলা / English), Notifications status | — (app only) |
 
 ## Folder layout
 
@@ -62,13 +63,65 @@ HTTP: Dio. Token: flutter_secure_storage. Chart: fl_chart.
 Plain `http://` works only in **debug** builds (`android/app/src/debug/AndroidManifest.xml`).
 Release builds need the website on **https**.
 
+## Languages (বাংলা / English)
+
+The app is fully in **Bangla and English**. It starts in Bangla when the phone is set to Bangla,
+otherwise in English; the choice is on the login screen and under More → Language and is remembered.
+Every request sends `Accept-Language: bn|en`, so texts that come from the website (status labels,
+alerts, error messages, summaries) arrive in the same language. Numbers and times are shown with
+Bangla digits in Bangla.
+
+Texts live in `lib/l10n/app_en.arb` and `lib/l10n/app_bn.arb` (same keys). After changing them run
+`flutter gen-l10n` (also runs by itself on `flutter run` / `flutter build`).
+
+## Push notifications (missed dose, temperature, box offline)
+
+The website sends alerts through Firebase Cloud Messaging; every logged-in phone of the family gets
+them, in the language chosen in the app. Without Firebase values the app works normally, only
+without alerts (More → Notifications says "Not set up").
+
+One-time setup:
+1. https://console.firebase.google.com → **Add project** (Google Analytics not needed).
+2. **Add app → Android**, package name **`com.smartmms.app`** → Register. (The
+   `google-services.json` download is not needed.)
+3. Project settings → General → your Android app: copy **App ID**, **Web API key**, **Project ID**;
+   Cloud Messaging tab: **Sender ID**. Put them in `firebase.json` (copy `firebase.example.json`).
+4. Project settings → Service accounts → **Generate new private key**: this JSON goes to the
+   **website** server (see `../web-mms/README.md`, `PUSH_DRIVER=fcm`, `FCM_CREDENTIALS=`), never into the app.
+5. Build / run with the values:
+   ```
+   flutter run --dart-define-from-file=firebase.json
+   flutter build apk --release --dart-define-from-file=firebase.json
+   ```
+The phone asks "Allow notifications?" after login (Android 13+). Tapping an alert opens Home
+(missed dose, box offline) or Boxes (temperature).
+
 ## Release build
 
-```
-flutter build apk --release --dart-define=API_BASE_URL=https://your-smartmms-website.com
-```
-Before publishing: set a real `applicationId` and signing key in `android/app/build.gradle.kts`
-(it uses the debug key now), and an app icon.
+1. Make the upload key once (keep the file and passwords safe, a lost key means a new app listing):
+   ```
+   keytool -genkey -v -keystore %USERPROFILE%\smartmms-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias smartmms
+   ```
+2. Create `android/key.properties` (ignored by git):
+   ```
+   storePassword=...
+   keyPassword=...
+   keyAlias=smartmms
+   storeFile=C:/Users/<you>/smartmms-upload.jks
+   ```
+3. Build:
+   ```
+   flutter build apk --release --dart-define-from-file=firebase.json        # one APK
+   flutter build appbundle --release --dart-define-from-file=firebase.json  # Play Store
+   ```
+Without `key.properties` a release build is signed with the debug key (fine for testing only).
+App id: `com.smartmms.app`. Icon: `assets/icon/` (regenerate with `dart run flutter_launcher_icons`).
+
+### Windows build notes
+- `android/gradle.properties` has `kotlin.incremental=false` (project on D:, Flutter cache on C:).
+- Some plugins need the **Android SDK CMake** (SDK Manager → SDK Tools → CMake). If Gradle picks
+  another `cmake` from PATH and fails, set `cmake.dir=...\Android\sdk\cmake\3.22.1` in
+  `android/local.properties`.
 
 ## Tests
 
@@ -88,5 +141,4 @@ flutter test test/api_contract_test.dart --dart-define=API_TEST_SERVER=http://12
 
 ## Not in this version
 
-Push notifications (a missed dose is shown on Home when the app is opened), the company admin area,
-languages other than English.
+The company admin area (stays on the website).

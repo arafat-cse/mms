@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/network/api_exception.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/labels.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/password_field.dart';
 import 'auth_controller.dart';
@@ -45,7 +46,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
             confirmation: _confirm.text,
           );
       if (!mounted) return;
-      context.showMessage('Your password was changed.');
+      context.showMessage(context.l.passwordChanged);
       if (context.canPop()) {
         context.pop();
       } else {
@@ -61,16 +62,17 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
   @override
   Widget build(BuildContext context) {
     final forced = ref.watch(authProvider).mustChangePassword;
+    final l = context.l;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Change password'),
+        title: Text(l.changePassword),
         automaticallyImplyLeading: !forced,
         actions: [
           if (forced)
             TextButton(
               onPressed: () => ref.read(authProvider.notifier).logout(),
-              child: const Text('Log out', style: TextStyle(color: Colors.white)),
+              child: Text(l.logOut, style: const TextStyle(color: Colors.white)),
             ),
         ],
       ),
@@ -83,8 +85,8 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (forced) ...[
-                  const NoticeBox(
-                    text: 'You are using a temporary password. Choose your own password to continue.',
+                  NoticeBox(
+                    text: l.tempPasswordNotice,
                     tone: Tone.amber,
                   ),
                   const SizedBox(height: 16),
@@ -95,23 +97,23 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                 ],
                 PasswordField(
                   controller: _current,
-                  label: forced ? 'Temporary password' : 'Current password',
+                  label: forced ? l.temporaryPassword : l.currentPassword,
                   errorText: _error?.field('current_password'),
-                  validator: (v) => (v == null || v.isEmpty) ? 'Type your current password.' : null,
+                  validator: (v) => (v == null || v.isEmpty) ? l.typeCurrentPassword : null,
                 ),
                 const SizedBox(height: 16),
                 PasswordField(
                   controller: _password,
-                  label: 'New password',
-                  helperText: 'At least 8 characters.',
+                  label: l.newPassword,
+                  helperText: l.newPasswordHelper,
                   errorText: _error?.field('password'),
-                  validator: (v) => (v == null || v.length < 8) ? 'Use at least 8 characters.' : null,
+                  validator: (v) => (v == null || v.length < 8) ? l.min8 : null,
                 ),
                 const SizedBox(height: 16),
                 PasswordField(
                   controller: _confirm,
-                  label: 'New password again',
-                  validator: (v) => v != _password.text ? 'The two new passwords are not the same.' : null,
+                  label: l.newPasswordAgain,
+                  validator: (v) => v != _password.text ? l.passwordsDiffer : null,
                   onSubmitted: (_) => _submit(),
                 ),
                 const SizedBox(height: 24),
@@ -119,7 +121,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                   onPressed: _busy ? null : _submit,
                   child: _busy
                       ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Text('Save new password'),
+                      : Text(l.saveNewPassword),
                 ),
               ],
             ),

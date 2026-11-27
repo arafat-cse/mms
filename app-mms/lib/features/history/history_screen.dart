@@ -20,13 +20,16 @@ class HistoryScreen extends ConsumerStatefulWidget {
 class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   HistoryFilter _filter = const HistoryFilter();
 
-  static const _statuses = {
-    null: 'Every status',
-    'confirmed': 'Taken',
-    'missed': 'Missed',
-    'snoozed': 'Snoozed',
-    'pending': 'Waiting',
-  };
+  Map<String?, String> _statuses(BuildContext context) {
+    final l = context.l;
+    return {
+      null: l.everyStatus,
+      'confirmed': l.statusTaken,
+      'missed': l.statusMissed,
+      'snoozed': l.statusSnoozed,
+      'pending': l.statusWaiting,
+    };
+  }
 
   Future<void> _pickDates(HistoryResult? current) async {
     final now = DateTime.now();
@@ -58,13 +61,15 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     final members = ref.watch(membersProvider);
     final result = ref.watch(historyProvider(_filter));
     final current = result.value;
+    final l = context.l;
+    final statuses = _statuses(context);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('History'),
+        title: Text(l.navHistory),
         actions: [
           IconButton(
-            tooltip: 'Download CSV',
+            tooltip: l.downloadCsv,
             icon: const Icon(Icons.download),
             onPressed: _export,
           ),
@@ -81,8 +86,10 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                   avatar: const Icon(Icons.date_range, size: 18),
                   label: Text(
                     current?.from != null
-                        ? '${current!.from} → ${current.to}'
-                        : (_filter.from == null ? 'Last 7 days' : '${_filter.from} → ${_filter.to}'),
+                        ? '${Labels.shortDate(context, current!.from)} – ${Labels.shortDate(context, current.to)}'
+                        : (_filter.from == null
+                            ? l.lastSevenDays
+                            : '${Labels.shortDate(context, _filter.from)} – ${Labels.shortDate(context, _filter.to)}'),
                   ),
                   onPressed: () => _pickDates(current),
                 ),
@@ -90,7 +97,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                 PopupMenuButton<int?>(
                   onSelected: (v) => setState(() => _filter = _filter.copyWith(memberId: () => v)),
                   itemBuilder: (_) => [
-                    const PopupMenuItem<int?>(value: null, child: Text('Everyone')),
+                    PopupMenuItem<int?>(value: null, child: Text(l.everyone)),
                     for (final m in members.value ?? const <Member>[])
                       PopupMenuItem<int?>(value: m.id, child: Text(m.name)),
                   ],
@@ -98,8 +105,8 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                     avatar: const Icon(Icons.person_outline, size: 18),
                     label: Text(
                       _filter.memberId == null
-                          ? 'Everyone'
-                          : (members.value?.where((m) => m.id == _filter.memberId).firstOrNull?.name ?? 'Member'),
+                          ? l.everyone
+                          : (members.value?.where((m) => m.id == _filter.memberId).firstOrNull?.name ?? ''),
                     ),
                   ),
                 ),
@@ -107,12 +114,12 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                 PopupMenuButton<String?>(
                   onSelected: (v) => setState(() => _filter = _filter.copyWith(status: () => v)),
                   itemBuilder: (_) => [
-                    for (final e in _statuses.entries)
+                    for (final e in statuses.entries)
                       PopupMenuItem<String?>(value: e.key, child: Text(e.value)),
                   ],
                   child: Chip(
                     avatar: const Icon(Icons.filter_list, size: 18),
-                    label: Text(_statuses[_filter.status] ?? 'Every status'),
+                    label: Text(statuses[_filter.status] ?? l.everyStatus),
                   ),
                 ),
               ],
@@ -154,17 +161,18 @@ class _HistoryList extends StatelessWidget {
     final s = data.summary;
     final doses = data.page.items;
     final theme = Theme.of(context);
+    final l = context.l;
 
     final children = <Widget>[
       Row(
         children: [
-          Expanded(child: StatTile(value: '${s.taken}', label: 'Taken', tone: Tone.green)),
-          Expanded(child: StatTile(value: '${s.missed}', label: 'Missed', tone: Tone.red)),
-          Expanded(child: StatTile(value: '${s.open}', label: 'Waiting / snoozed', tone: Tone.amber)),
+          Expanded(child: StatTile(value: context.n(s.taken), label: l.statusTaken, tone: Tone.green)),
+          Expanded(child: StatTile(value: context.n(s.missed), label: l.statusMissed, tone: Tone.red)),
+          Expanded(child: StatTile(value: context.n(s.open), label: l.waitingSnoozed, tone: Tone.amber)),
           Expanded(
             child: StatTile(
-              value: s.onTimePercent == null ? '—' : '${Labels.number(s.onTimePercent)}%',
-              label: 'Taken on time (${s.total} doses)',
+              value: s.onTimePercent == null ? '—' : '${Labels.number(context, s.onTimePercent)}%',
+              label: l.takenOnTime,
             ),
           ),
         ],
@@ -173,7 +181,7 @@ class _HistoryList extends StatelessWidget {
     ];
 
     if (doses.isEmpty) {
-      children.add(const EmptyState(icon: Icons.history, title: 'No doses in this period'));
+      children.add(EmptyState(icon: Icons.history, title: l.noDosesPeriod));
     } else {
       String? lastDate;
       final card = <Widget>[];
@@ -182,7 +190,7 @@ class _HistoryList extends StatelessWidget {
           lastDate = d.localDate;
           card.add(Padding(
             padding: const EdgeInsets.only(top: 12, bottom: 4),
-            child: Text(Labels.niceDate(d.localDate), style: theme.textTheme.titleSmall),
+            child: Text(Labels.niceDate(context, d.localDate), style: theme.textTheme.titleSmall),
           ));
         }
         card.add(DoseTile(dose: d, showMember: true));
@@ -199,12 +207,12 @@ class _HistoryList extends StatelessWidget {
             children: [
               OutlinedButton(
                 onPressed: data.page.hasPrevious ? () => onPage(data.page.currentPage - 1) : null,
-                child: const Text('Previous'),
+                child: Text(l.previous),
               ),
-              Text('Page ${data.page.currentPage} of ${data.page.lastPage}'),
+              Text(l.pageOf(context.n(data.page.currentPage), context.n(data.page.lastPage))),
               OutlinedButton(
                 onPressed: data.page.hasNext ? () => onPage(data.page.currentPage + 1) : null,
-                child: const Text('Next'),
+                child: Text(l.nextPage),
               ),
             ],
           ),

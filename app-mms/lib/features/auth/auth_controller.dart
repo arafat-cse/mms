@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/network/api_exception.dart';
 import '../../core/providers.dart';
+import '../../core/push/push_service.dart';
 import '../../core/storage/session_storage.dart';
 import '../../models/models.dart';
 
@@ -13,12 +14,13 @@ class AuthState {
     this.user,
     this.family,
     this.message,
+    this.ended = false,
   });
 
   const AuthState.loading() : this(status: AuthStatus.loading);
 
-  const AuthState.signedOut([String? message])
-      : this(status: AuthStatus.signedOut, message: message);
+  const AuthState.signedOut([String? message, bool ended = false])
+      : this(status: AuthStatus.signedOut, message: message, ended: ended);
 
   final AuthStatus status;
   final User? user;
@@ -26,6 +28,9 @@ class AuthState {
 
   /// Why the person was logged out (shown on the login screen once).
   final String? message;
+
+  /// The login ended by itself (token removed); the login screen says so when [message] is null.
+  final bool ended;
 
   bool get isSignedIn => status == AuthStatus.signedIn;
   bool get mustChangePassword => user?.mustChangePassword ?? false;
@@ -64,7 +69,7 @@ class AuthController extends Notifier<AuthState> {
       await _loadMe();
     } on ApiException catch (e) {
       if (e.isUnauthorized) {
-        await _clear(e.code != null ? e.message : null);
+        await _clear(e.code != null ? e.message : null, true);
       } else {
         // Website not reachable at start: keep the token (next start tries again), show why.
         state = AuthState.signedOut(e.message);
@@ -115,6 +120,7 @@ class AuthController extends Notifier<AuthState> {
   }
 
   Future<void> logout() async {
+    await ref.read(pushServiceProvider).unregister();
     try {
       await ref.read(apiClientProvider).post('/auth/logout');
     } on ApiException {
@@ -126,8 +132,8 @@ class AuthController extends Notifier<AuthState> {
   /// A 401 from any request: the token was deleted or the account switched off.
   void sessionEnded(ApiException error) {
     if (state.status == AuthStatus.signedOut) return;
-    // account_disabled / password_changed carry a message written for people.
-    _clear(error.code != null ? error.message : 'Your login has ended. Please log in again.');
+    // account_disabled / password_changed carry a message written for people (in the app language).
+    _clear(error.code != null ? error.message : null, true);
   }
 
   void mustChangePassword() {
@@ -166,9 +172,9 @@ class AuthController extends Notifier<AuthState> {
     state = state.copyWith(user: User.fromJson(asJson(json['user'])));
   }
 
-  Future<void> _clear([String? message]) async {
+  Future<void> _clear([String? message, bool ended = false]) async {
     await _storage.clearToken();
     ref.read(apiClientProvider).token = null;
-    state = AuthState.signedOut(message);
+    state = AuthState.signedOut(message, ended);
   }
 }

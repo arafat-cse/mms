@@ -178,3 +178,39 @@ BoxBrief + {
 | POST | `/logins` | `name, email, password?` → 201 `{ login, temporary_password, message }` |
 | PATCH | `/logins/{id}/toggle` | `Login` (switching off deletes their tokens) |
 | POST | `/logins/{id}/reset-password` | `{ login, temporary_password, message }` (deletes their tokens) |
+
+---
+
+## Language (Bangla / English)  — added in Phase 15
+
+- The app sends `Accept-Language: bn` or `Accept-Language: en` on every request (default `en` when missing or anything else).
+- With `bn`, **every human-readable text** in API responses is Bangla: `message` (also errors 401/403/404/422/429 and every `errors.*` text), `Status.label`, temperature / glucose level labels, `signal`, `days_label`, `slot_label` **default** names (a name the family typed stays as typed), board `today_text` + alert `message`, `summary` of the wizard, diabetes `disclaimer`, storage `help`, `safety_note`, `today_text`, login `message` (ready-to-send text), timezone `label`s, form-option labels are NOT changed (they are codes). Numbers inside these Bangla texts use Bangla digits (০১২৩৪৫৬৭৮৯).
+- **Data fields never change:** codes (`key`, `tone`, `status`, `kind`, `meal`, `context`, `type`, `relation`…), ids, `time`, `local_time`, `local_date`, ISO timestamps, numbers stay ASCII / English codes in both languages.
+- CSV exports: column headers follow the language; data rows unchanged.
+
+## Push notifications — added in Phase 16
+
+The app registers its Firebase Cloud Messaging (FCM) token after login. Every active login of the family gets the alerts.
+
+| Method | Path | Body | Response |
+|---|---|---|---|
+| POST | `/push-tokens` | `token` (FCM registration token, ≤ 4096 chars), `platform` (`android`), `locale` (`bn` \| `en`) | 204. Same token again = update (locale, owner, last used). A token is tied to the API login token that registered it: logout / password change / switch-off removes it too |
+| DELETE | `/push-tokens` | `token` | 204 (also when unknown) |
+
+Allowed while `must_change_password` is true? **No** (403 like other endpoints) — the app registers after the password is changed.
+
+### What is pushed (server job `smartmms:push-alerts`, every minute)
+
+| `data.type` | When | Once per |
+|---|---|---|
+| `missed` | A dose became `missed` (box or server sweep) within the last 6 hours | dose (several missed doses of one member in the same run = one notification) |
+| `temperature` | A box reports `temp_alarm = true` | alarm episode (again only after the alarm cleared) |
+| `offline` | A box assigned to a member has not checked in for 60 minutes (and had connected before) | offline episode (again only after it came back online) |
+
+Message (FCM HTTP v1): `notification: { title, body }` in the token's `locale`, Android `priority: high`, channel id `smartmms_alerts`, and
+`data: { type, member_id, device_id?, dose_id?, route }` where `route` is the app page to open: `/home` (missed, offline) or `/boxes` (temperature). All `data` values are strings. `member_id` is `""` for a temperature alarm of a box that is not given to a member; `device_id` is also sent for a missed dose when the member has a box.
+
+Examples (en / bn):
+- missed: "Missed dose" / "ওষুধ খাওয়া হয়নি" — "Karim did not take Metformin 500 mg at 08:00 (compartment 1)." / "করিম ০৮:০০-এর Metformin 500 mg খাননি (খোপ ১)।"
+- temperature: "Storage temperature alarm" / "তাপমাত্রা সতর্কতা" — "Karim's box: 12.5 °C, safe range 2–8 °C."
+- offline: "Box is offline" / "বক্স অফলাইন" — "Karim's box has not connected for 1 hour. Reminders may not reach it."

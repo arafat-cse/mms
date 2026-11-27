@@ -25,7 +25,12 @@ class MedicineWizardScreen extends ConsumerStatefulWidget {
 }
 
 class _MedicineWizardScreenState extends ConsumerState<MedicineWizardScreen> {
-  static const _titles = ['Who', 'Medicine', 'Compartment', 'Times', 'Days and dose', 'Check'];
+  static const _stepCount = 6;
+
+  List<String> _titles(BuildContext context) {
+    final l = context.l;
+    return [l.stepWho, l.stepMedicine, l.stepCompartment, l.stepTimes, l.stepDaysDose, l.stepCheck];
+  }
 
   /// Which request fields belong to which step (to jump to the step of a server error).
   static const _stepFields = [
@@ -41,7 +46,8 @@ class _MedicineWizardScreenState extends ConsumerState<MedicineWizardScreen> {
   final _name = TextEditingController();
   final _strength = TextEditingController();
   final _notes = TextEditingController();
-  final _doseText = TextEditingController(text: '1 tablet');
+  final _doseText = TextEditingController();
+  bool _doseDefaultSet = false;
   final _units = TextEditingController();
   late String _kind = widget.insulin ? 'insulin' : 'oral';
   String? _insulinType;
@@ -73,27 +79,28 @@ class _MedicineWizardScreenState extends ConsumerState<MedicineWizardScreen> {
 
   /// Plain check before Next, like the website. Returns a message or null.
   String? _check(int step, Member? member) {
+    final l = context.l;
     switch (step) {
       case 0:
-        return member == null ? 'Choose who takes this medicine.' : null;
+        return member == null ? l.chooseWho : null;
       case 1:
-        if (_name.text.trim().isEmpty) return 'Type the medicine name.';
-        if (_kind == 'insulin' && _insulinType == null) return 'Choose the insulin type.';
+        if (_name.text.trim().isEmpty) return l.typeMedicineName;
+        if (_kind == 'insulin' && _insulinType == null) return l.chooseInsulinType;
         return null;
       case 2:
-        return _slotChosen ? null : 'Choose a compartment (or "No compartment").';
+        return _slotChosen ? null : l.chooseCompartment;
       case 3:
-        return _times.isEmpty ? 'Add at least one time.' : null;
+        return _times.isEmpty ? l.addOneTime : null;
       case 4:
-        if (_days.isEmpty) return 'Choose at least one day.';
+        if (_days.isEmpty) return l.chooseOneDay;
         if (_kind == 'insulin') {
           final u = double.tryParse(_units.text.replaceAll(',', '.'));
-          if (u == null || u < 0.5 || u > 300) return 'Type the insulin units (0.5 to 300).';
+          if (u == null || u < 0.5 || u > 300) return l.typeUnits;
         } else if (_doseText.text.trim().isEmpty) {
-          return 'Type the dose, for example "1 tablet".';
+          return l.typeDose;
         }
         if (_start != null && _end != null && _end!.compareTo(_start!) < 0) {
-          return 'The end date cannot be before the start date.';
+          return l.endBeforeStart;
         }
         return null;
     }
@@ -103,7 +110,7 @@ class _MedicineWizardScreenState extends ConsumerState<MedicineWizardScreen> {
   void _next(Member? member) {
     final problem = _check(_step, member);
     setState(() => _localError = problem);
-    if (problem == null && _step < _titles.length - 1) setState(() => _step++);
+    if (problem == null && _step < _stepCount - 1) setState(() => _step++);
   }
 
   void _back() {
@@ -147,9 +154,9 @@ class _MedicineWizardScreenState extends ConsumerState<MedicineWizardScreen> {
         context: context,
         builder: (context) => AlertDialog(
           icon: const Icon(Icons.check_circle, color: AppColors.green, size: 40),
-          title: const Text('Medicine saved'),
+          title: Text(context.l.medicineSaved),
           content: Text(result.summary),
-          actions: [FilledButton(onPressed: () => Navigator.pop(context), child: const Text('OK'))],
+          actions: [FilledButton(onPressed: () => Navigator.pop(context), child: Text(context.l.ok))],
         ),
       );
       if (mounted) context.pop();
@@ -173,9 +180,15 @@ class _MedicineWizardScreenState extends ConsumerState<MedicineWizardScreen> {
   @override
   Widget build(BuildContext context) {
     final members = ref.watch(membersProvider);
+    final l = context.l;
+    final titles = _titles(context);
+    if (!_doseDefaultSet) {
+      _doseDefaultSet = true;
+      _doseText.text = l.doseDefault;
+    }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Add medicine')),
+      appBar: AppBar(title: Text(l.addMedicine)),
       body: AsyncView<List<Member>>(
         value: members,
         onRetry: () => ref.invalidate(membersProvider),
@@ -183,13 +196,13 @@ class _MedicineWizardScreenState extends ConsumerState<MedicineWizardScreen> {
           final member = _member(list);
           return Column(
             children: [
-              _StepDots(step: _step, titles: _titles),
+              _StepDots(step: _step, count: _stepCount),
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
                     Text(
-                      'Step ${_step + 1} of ${_titles.length}: ${_titles[_step]}',
+                      l.stepTitle(context.n(_step + 1), context.n(_stepCount), titles[_step]),
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
                     const SizedBox(height: 16),
@@ -214,12 +227,12 @@ class _MedicineWizardScreenState extends ConsumerState<MedicineWizardScreen> {
                       Expanded(
                         child: OutlinedButton(
                           onPressed: _busy ? null : _back,
-                          child: Text(_step == 0 ? 'Cancel' : 'Back'),
+                          child: Text(_step == 0 ? l.cancel : l.back),
                         ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: _step == _titles.length - 1
+                        child: _step == _stepCount - 1
                             ? FilledButton(
                                 onPressed: _busy ? null : _save,
                                 child: _busy
@@ -227,9 +240,9 @@ class _MedicineWizardScreenState extends ConsumerState<MedicineWizardScreen> {
                                         dimension: 22,
                                         child: CircularProgressIndicator(strokeWidth: 2),
                                       )
-                                    : const Text('Save'),
+                                    : Text(l.save),
                               )
-                            : FilledButton(onPressed: () => _next(member), child: const Text('Next')),
+                            : FilledButton(onPressed: () => _next(member), child: Text(l.next)),
                       ),
                     ],
                   ),
@@ -243,16 +256,17 @@ class _MedicineWizardScreenState extends ConsumerState<MedicineWizardScreen> {
   }
 
   List<Widget> _buildStep(List<Member> members, Member? member) {
+    final l = context.l;
     switch (_step) {
       case 0:
         if (members.isEmpty) {
           return [
             EmptyState(
               icon: Icons.person_add_alt,
-              title: 'Add a member first',
+              title: l.addMemberFirst,
               action: FilledButton(
                 onPressed: () => context.push('/members/new'),
-                child: const Text('Add member'),
+                child: Text(l.addMember),
               ),
             ),
           ];
@@ -272,7 +286,7 @@ class _MedicineWizardScreenState extends ConsumerState<MedicineWizardScreen> {
                 leading: MemberDot(color: m.color, size: 20),
                 title: Text(m.name),
                 subtitle: Text(
-                  m.box == null ? 'No box yet' : '${m.box!.serial} · ${m.box!.slotCount} compartments',
+                  m.box == null ? l.noBoxYet : l.boxInfo(m.box!.serial, context.n(m.box!.slotCount)),
                 ),
                 trailing: m.id == _memberId ? const Icon(Icons.check_circle, color: AppColors.secondary) : null,
                 onTap: () => setState(() {
@@ -294,7 +308,7 @@ class _MedicineWizardScreenState extends ConsumerState<MedicineWizardScreen> {
             controller: _name,
             textCapitalization: TextCapitalization.words,
             decoration: InputDecoration(
-              labelText: 'Medicine name',
+              labelText: l.medicineName,
               hintText: 'Metformin',
               errorText: _error?.field('name'),
             ),
@@ -303,7 +317,7 @@ class _MedicineWizardScreenState extends ConsumerState<MedicineWizardScreen> {
           TextField(
             controller: _strength,
             decoration: InputDecoration(
-              labelText: 'Strength (optional)',
+              labelText: l.strengthOptional,
               hintText: '500 mg',
               errorText: _error?.field('strength'),
             ),
@@ -314,7 +328,7 @@ class _MedicineWizardScreenState extends ConsumerState<MedicineWizardScreen> {
               Expanded(
                 child: _KindCard(
                   icon: Icons.medication,
-                  title: 'Tablet or other',
+                  title: l.tabletOrOther,
                   selected: _kind == 'oral',
                   onTap: () => setState(() => _kind = 'oral'),
                 ),
@@ -323,7 +337,7 @@ class _MedicineWizardScreenState extends ConsumerState<MedicineWizardScreen> {
               Expanded(
                 child: _KindCard(
                   icon: Icons.vaccines,
-                  title: 'Insulin',
+                  title: l.insulin,
                   selected: _kind == 'insulin',
                   onTap: () => setState(() => _kind = 'insulin'),
                 ),
@@ -334,9 +348,9 @@ class _MedicineWizardScreenState extends ConsumerState<MedicineWizardScreen> {
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
               initialValue: _insulinType,
-              decoration: InputDecoration(labelText: 'Insulin type', errorText: _error?.field('insulin_type')),
+              decoration: InputDecoration(labelText: l.insulinTypeLabel, errorText: _error?.field('insulin_type')),
               items: [
-                for (final e in Labels.insulinTypes.entries)
+                for (final e in Labels.insulinTypes(l).entries)
                   DropdownMenuItem(value: e.key, child: Text(e.value)),
               ],
               onChanged: (v) => setState(() => _insulinType = v),
@@ -346,7 +360,7 @@ class _MedicineWizardScreenState extends ConsumerState<MedicineWizardScreen> {
           TextField(
             controller: _notes,
             maxLines: 2,
-            decoration: InputDecoration(labelText: 'Notes (optional)', errorText: _error?.field('notes')),
+            decoration: InputDecoration(labelText: l.notesOptional, errorText: _error?.field('notes')),
           ),
         ];
       case 2:
@@ -364,7 +378,7 @@ class _MedicineWizardScreenState extends ConsumerState<MedicineWizardScreen> {
       case 3:
         return [
           Text(
-            'When should the box beep? One dose time per chip.',
+            l.whenBeep,
             style: Theme.of(context).textTheme.bodyMedium,
           ),
           const SizedBox(height: 12),
@@ -379,7 +393,7 @@ class _MedicineWizardScreenState extends ConsumerState<MedicineWizardScreen> {
         ];
       case 4:
         return [
-          Text('Days', style: Theme.of(context).textTheme.titleSmall),
+          Text(l.days, style: Theme.of(context).textTheme.titleSmall),
           DaysPicker(
             days: _days,
             errorText: _error?.field('days'),
@@ -392,27 +406,27 @@ class _MedicineWizardScreenState extends ConsumerState<MedicineWizardScreen> {
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
               decoration: InputDecoration(
-                labelText: 'Insulin units',
-                suffixText: 'units',
+                labelText: l.insulinUnits,
+                suffixText: l.unitsSuffix,
                 errorText: _error?.field('insulin_units'),
               ),
             ),
             const SizedBox(height: 8),
-            const NoticeBox(
-              text: 'Type the units from the doctor\'s prescription. SmartMMS does not give dose advice.',
+            NoticeBox(
+              text: l.noDoseAdvice,
               tone: Tone.amber,
             ),
           ] else
             TextField(
               controller: _doseText,
               decoration: InputDecoration(
-                labelText: 'Dose',
-                hintText: '1 tablet',
+                labelText: l.dose,
+                hintText: l.doseDefault,
                 errorText: _error?.field('dose_text'),
               ),
             ),
           const SizedBox(height: 16),
-          Text('Meal', style: Theme.of(context).textTheme.titleSmall),
+          Text(l.meal, style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: 8),
           MealPicker(meal: _meal, onChanged: (m) => setState(() => _meal = m)),
           const SizedBox(height: 16),
@@ -420,7 +434,7 @@ class _MedicineWizardScreenState extends ConsumerState<MedicineWizardScreen> {
             children: [
               Expanded(
                 child: DateField(
-                  label: 'Start (optional)',
+                  label: l.startOptional,
                   value: _start,
                   errorText: _error?.field('start_date'),
                   onChanged: (v) => setState(() => _start = v),
@@ -429,7 +443,7 @@ class _MedicineWizardScreenState extends ConsumerState<MedicineWizardScreen> {
               const SizedBox(width: 12),
               Expanded(
                 child: DateField(
-                  label: 'End (optional)',
+                  label: l.endOptional,
                   value: _end,
                   errorText: _error?.field('end_date'),
                   onChanged: (v) => setState(() => _end = v),
@@ -444,15 +458,16 @@ class _MedicineWizardScreenState extends ConsumerState<MedicineWizardScreen> {
   }
 
   List<Widget> _summary(Member? member) {
+    final l = context.l;
     final name = member?.name ?? '';
-    final times = _times.join(' and ');
+    final times = _times.map(context.n).join(' ${l.andWord} ');
     final sentence = member?.box == null
-        ? '$name has no box yet. Once a box is given it will beep at $times.'
+        ? l.summaryNoBox(name, times)
         : _slot == null
-            ? '$name\'s box will beep at $times.'
-            : '$name\'s box will beep at $times and light compartment $_slot.';
+            ? l.summaryNoSlot(name, times)
+            : l.summarySlot(name, times, context.n(_slot));
     final dose = _kind == 'insulin'
-        ? Labels.units(double.tryParse(_units.text.replaceAll(',', '.')))
+        ? Labels.units(context, double.tryParse(_units.text.replaceAll(',', '.')))
         : _doseText.text.trim();
 
     return [
@@ -461,16 +476,22 @@ class _MedicineWizardScreenState extends ConsumerState<MedicineWizardScreen> {
       SectionCard(
         child: Column(
           children: [
-            InfoRow('Who', Text(name)),
-            InfoRow('Medicine', Text([_name.text.trim(), _strength.text.trim()].where((e) => e.isNotEmpty).join(' '))),
-            InfoRow('Kind', Text(_kind == 'insulin' ? 'Insulin ${Labels.insulinType(_insulinType)}' : 'Tablet or other')),
-            InfoRow('Compartment', Text(_slot == null ? 'No compartment' : '$_slot')),
-            InfoRow('Times', Text(times)),
-            InfoRow('Days', Text(Labels.days(_days.toList()))),
-            InfoRow('Dose', Text(dose)),
-            InfoRow('Meal', Text(Labels.meal(_meal))),
+            InfoRow(l.who, Text(name)),
+            InfoRow(l.stepMedicine, Text([_name.text.trim(), _strength.text.trim()].where((e) => e.isNotEmpty).join(' '))),
+            InfoRow(l.kind, Text(_kind == 'insulin' ? l.insulinWithType(Labels.insulinType(l, _insulinType)) : l.tabletOrOther)),
+            InfoRow(l.compartment, Text(_slot == null ? l.noCompartment : context.n(_slot))),
+            InfoRow(l.times, Text(times)),
+            InfoRow(l.days, Text(Labels.days(context, _days.toList()))),
+            InfoRow(l.dose, Text(dose)),
+            InfoRow(l.meal, Text(Labels.meal(l, _meal))),
             if (_start != null || _end != null)
-              InfoRow('Dates', Text('${_start ?? 'now'} → ${_end ?? 'no end'}')),
+              InfoRow(
+                l.dates,
+                Text(
+                  '${_start == null ? l.nowWord : Labels.shortDate(context, _start)} → '
+                  '${_end == null ? l.noEnd : Labels.shortDate(context, _end)}',
+                ),
+              ),
           ],
         ),
       ),
@@ -479,10 +500,10 @@ class _MedicineWizardScreenState extends ConsumerState<MedicineWizardScreen> {
 }
 
 class _StepDots extends StatelessWidget {
-  const _StepDots({required this.step, required this.titles});
+  const _StepDots({required this.step, required this.count});
 
   final int step;
-  final List<String> titles;
+  final int count;
 
   @override
   Widget build(BuildContext context) {
@@ -490,7 +511,7 @@ class _StepDots extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
       child: Row(
         children: [
-          for (var i = 0; i < titles.length; i++)
+          for (var i = 0; i < count; i++)
             Expanded(
               child: Container(
                 height: 6,
@@ -559,9 +580,10 @@ class _CompartmentStep extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final m = member;
     if (m == null) return const SizedBox.shrink();
+    final l = context.l;
     final noneTile = _SlotTile(
-      title: 'No compartment',
-      subtitle: m.box == null ? '${m.name} has no box yet' : 'Reminder only, no light',
+      title: l.noCompartment,
+      subtitle: m.box == null ? l.memberHasNoBox(m.name) : l.reminderOnly,
       selected: chosen && slot == null,
       onTap: () => onChanged(null),
     );
@@ -574,7 +596,7 @@ class _CompartmentStep extends ConsumerWidget {
       builder: (list) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Which compartment lights up?', style: Theme.of(context).textTheme.bodyMedium),
+          Text(l.whichCompartment, style: Theme.of(context).textTheme.bodyMedium),
           const SizedBox(height: 12),
           GridView.count(
             crossAxisCount: 2,
@@ -587,8 +609,8 @@ class _CompartmentStep extends ConsumerWidget {
               for (final c in list)
                 _SlotTile(
                   number: c.number,
-                  title: c.label.isEmpty ? 'Compartment ${c.number}' : c.label,
-                  subtitle: c.contents.isEmpty ? 'Empty' : c.contents.join(', '),
+                  title: c.label.isEmpty ? l.compartmentN(context.n(c.number)) : c.label,
+                  subtitle: c.contents.isEmpty ? l.emptyCompartment : c.contents.join(', '),
                   selected: chosen && slot == c.number,
                   onTap: () => onChanged(c.number),
                 ),
@@ -643,7 +665,7 @@ class _SlotTile extends StatelessWidget {
                     CircleAvatar(
                       radius: 14,
                       backgroundColor: AppColors.slot,
-                      child: Text('$number', style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+                      child: Text(context.n(number), style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
                     ),
                     const SizedBox(width: 8),
                   ],

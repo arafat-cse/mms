@@ -31,6 +31,9 @@ class ApiClient {
   String _server = AppConfig.defaultServer;
   String? _token;
 
+  /// `en` or `bn`: the website answers in this language (Accept-Language).
+  String language = 'en';
+
   String get server => _server;
   bool get hasToken => _token != null;
 
@@ -44,7 +47,10 @@ class ApiClient {
   String _url(String path) => '$_server${AppConfig.apiPrefix}$path';
 
   Options get _options => Options(
-        headers: {if (_token != null) 'Authorization': 'Bearer $_token'},
+        headers: {
+          'Accept-Language': language,
+          if (_token != null) 'Authorization': 'Bearer $_token',
+        },
       );
 
   static Map<String, dynamic>? _clean(Map<String, dynamic>? query) {
@@ -67,8 +73,8 @@ class ApiClient {
   Future<dynamic> patch(String path, [Object? body]) =>
       _send(() => _dio.patch(_url(path), data: body, options: _options));
 
-  Future<dynamic> delete(String path) =>
-      _send(() => _dio.delete(_url(path), options: _options));
+  Future<dynamic> delete(String path, [Object? body]) =>
+      _send(() => _dio.delete(_url(path), data: body, options: _options));
 
   /// Downloads a file (CSV export) as bytes.
   Future<Uint8List> download(String path, {Map<String, dynamic>? query}) async {
@@ -87,7 +93,7 @@ class ApiClient {
       final response = await request();
       return response.data;
     } on DioException catch (e) {
-      final error = _map(e);
+      final error = _map(e, language);
       if (error.isUnauthorized && _token != null) {
         onUnauthorized?.call(error);
       } else if (error.isForbidden && error.code == 'must_change_password') {
@@ -97,10 +103,32 @@ class ApiClient {
     }
   }
 
-  static ApiException _map(DioException e) {
+  /// Fallback texts when the website gives none (no connection, empty body). The website's own
+  /// messages already come in the right language.
+  static const _fallback = {
+    'en': {
+      'network': ApiException.networkMessage,
+      '401': 'Please log in again.',
+      '403': 'You are not allowed to do this.',
+      '404': 'This was not found. It may have been removed.',
+      '429': 'Too many attempts. Please wait a minute and try again.',
+      'other': 'The website had a problem (error {status}). Please try again.',
+    },
+    'bn': {
+      'network': 'ওয়েবসাইটে পৌঁছানো যায়নি। ইন্টারনেট সংযোগ আর ওয়েবসাইটের ঠিকানা দেখুন।',
+      '401': 'আবার লগইন করুন।',
+      '403': 'আপনার এটি করার অনুমতি নেই।',
+      '404': 'এটি পাওয়া যায়নি। হয়তো সরানো হয়েছে।',
+      '429': 'অনেকবার চেষ্টা হয়েছে। এক মিনিট পরে আবার চেষ্টা করুন।',
+      'other': 'ওয়েবসাইটে সমস্যা হয়েছে (এরর {status})। আবার চেষ্টা করুন।',
+    },
+  };
+
+  static ApiException _map(DioException e, String language) {
+    final texts = _fallback[language] ?? _fallback['en']!;
     final response = e.response;
     if (response == null) {
-      return const ApiException(message: ApiException.networkMessage);
+      return ApiException(message: texts['network']!);
     }
     final status = response.statusCode;
     var data = response.data;
@@ -120,13 +148,7 @@ class ApiClient {
       message = errors.values.first.first;
     }
     if (message.isEmpty) {
-      message = switch (status) {
-        401 => 'Please log in again.',
-        403 => 'You are not allowed to do this.',
-        404 => 'This was not found. It may have been removed.',
-        429 => 'Too many attempts. Please wait a minute and try again.',
-        _ => 'The website had a problem (error $status). Please try again.',
-      };
+      message = texts['$status'] ?? texts['other']!.replaceAll('{status}', '$status');
     }
     return ApiException(
       message: message,

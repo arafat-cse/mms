@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../utils/labels.dart';
+
 /// Password input with a show/hide eye.
 class PasswordField extends StatefulWidget {
   const PasswordField({
@@ -43,7 +45,7 @@ class _PasswordFieldState extends State<PasswordField> {
         helperMaxLines: 2,
         prefixIcon: const Icon(Icons.lock_outline),
         suffixIcon: IconButton(
-          tooltip: _hidden ? 'Show password' : 'Hide password',
+          tooltip: _hidden ? context.l.showPassword : context.l.hidePassword,
           icon: Icon(_hidden ? Icons.visibility : Icons.visibility_off),
           onPressed: () => setState(() => _hidden = !_hidden),
         ),

@@ -17,13 +17,14 @@ class MembersScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final members = ref.watch(membersProvider);
     final isOwner = ref.watch(authProvider).isOwner;
+    final l = context.l;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Members')),
+      appBar: AppBar(title: Text(l.navMembers)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push('/members/new'),
         icon: const Icon(Icons.person_add_alt),
-        label: const Text('Add member'),
+        label: Text(l.addMember),
       ),
       body: AsyncView<List<Member>>(
         value: members,
@@ -31,11 +32,11 @@ class MembersScreen extends ConsumerWidget {
         builder: (list) => RefreshIndicator(
           onRefresh: () => ref.refresh(membersProvider.future),
           child: list.isEmpty
-              ? ListView(children: const [
+              ? ListView(children: [
                   EmptyState(
                     icon: Icons.people_outline,
-                    title: 'No members yet',
-                    message: 'Add the people in your family who take medicines.',
+                    title: l.noMembersYet,
+                    message: l.noMembersMessage,
                   ),
                 ])
               : ListView.separated(
@@ -57,19 +58,19 @@ class _MemberTile extends ConsumerWidget {
   final bool canDelete;
 
   Future<void> _delete(BuildContext context, WidgetRef ref) async {
+    final l = context.l;
     final ok = await confirmAction(
       context,
-      title: 'Remove ${member.name}?',
-      message: 'This deletes ${member.name}\'s medicines, dose times and history. '
-          'The box stays with your family and becomes free.',
-      confirmLabel: 'Remove',
+      title: l.removeMemberTitle(member.name),
+      message: l.removeMemberMessage(member.name),
+      confirmLabel: l.remove,
       destructive: true,
     );
     if (!ok || !context.mounted) return;
     final done = await runWithProgress(context, () => ref.read(membersRepositoryProvider).delete(member.id));
     if (done && context.mounted) {
       refreshFamilyData(ref);
-      context.showMessage('${member.name} was removed.');
+      context.showMessage(l.memberRemoved(member.name));
     }
   }
 
@@ -77,9 +78,10 @@ class _MemberTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final box = member.box;
     final theme = Theme.of(context);
+    final l = context.l;
     final subtitle = [
-      if (member.relation != null && member.relation!.isNotEmpty) member.relation!,
-      if (member.age != null) '${member.age} years',
+      if (member.relation != null && member.relation!.isNotEmpty) Labels.relation(l, member.relation),
+      if (member.age != null) l.yearsOld(context.n(member.age)),
     ].join(' · ');
 
     return Card(
@@ -108,15 +110,15 @@ class _MemberTile extends ConsumerWidget {
                       children: [
                         member.isDiabetic
                             ? StatusChip(
-                                label: 'Diabetic ${Labels.diabetesType(member.diabetesType)}'.trim(),
+                                label: l.diabeticType(Labels.diabetesType(l, member.diabetesType)).trim(),
                                 tone: Tone.blue,
                               )
-                            : const StatusChip(label: 'General', tone: Tone.gray),
+                            : StatusChip(label: l.general, tone: Tone.gray),
                         if (box == null)
-                          const StatusChip(label: 'No box yet', tone: Tone.gray)
+                          StatusChip(label: l.noBoxYet, tone: Tone.gray)
                         else ...[
-                          StatusChip(label: '${box.serial} · ${box.slotCount} compartments', tone: Tone.gray),
-                          StatusChip.info(box.statusInfo),
+                          StatusChip(label: l.boxInfo(box.serial, context.n(box.slotCount)), tone: Tone.gray),
+                          StatusChip.info(boxStatus(context, box)),
                         ],
                       ],
                     ),
@@ -130,9 +132,9 @@ class _MemberTile extends ConsumerWidget {
                   if (v == 'delete') _delete(context, ref);
                 },
                 itemBuilder: (_) => [
-                  const PopupMenuItem(value: 'edit', child: Text('Edit')),
-                  const PopupMenuItem(value: 'medicines', child: Text('Medicines')),
-                  if (canDelete) const PopupMenuItem(value: 'delete', child: Text('Remove')),
+                  PopupMenuItem(value: 'edit', child: Text(l.edit)),
+                  PopupMenuItem(value: 'medicines', child: Text(l.navMedicines)),
+                  if (canDelete) PopupMenuItem(value: 'delete', child: Text(l.remove)),
                 ],
               ),
             ],

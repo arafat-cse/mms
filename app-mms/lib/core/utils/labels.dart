@@ -1,86 +1,134 @@
+import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
-/// Plain-language labels, same words as the website.
+import '../../l10n/app_localizations.dart';
+
+const _banglaDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+
+/// "08:00" → "০৮:০০". Only digits change.
+String toBanglaDigits(String s) =>
+    s.replaceAllMapped(RegExp('[0-9]'), (m) => _banglaDigits[int.parse(m[0]!)]);
+
+extension L10nContext on BuildContext {
+  AppLocalizations get l => AppLocalizations.of(this);
+
+  String get localeName => Localizations.localeOf(this).languageCode;
+
+  bool get isBangla => localeName == 'bn';
+
+  /// Shows numbers / times in the current language's digits.
+  String n(Object? value) => isBangla ? toBanglaDigits('${value ?? ''}') : '${value ?? ''}';
+}
+
+/// Plain-language labels in the current language (codes come from the website).
 class Labels {
   Labels._();
 
-  static const dayShort = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  static List<String> dayShort(AppLocalizations l) =>
+      [l.daySun, l.dayMon, l.dayTue, l.dayWed, l.dayThu, l.dayFri, l.daySat];
 
-  static String meal(String meal) => switch (meal) {
-        'before_meal' => 'Before meal',
-        'after_meal' => 'After meal',
-        _ => 'Any time',
+  static Map<String, String> meals(AppLocalizations l) =>
+      {'any': l.mealAny, 'before_meal': l.mealBefore, 'after_meal': l.mealAfter};
+
+  static String meal(AppLocalizations l, String meal) => meals(l)[meal] ?? meal;
+
+  static Map<String, String> insulinTypes(AppLocalizations l) => {
+        'rapid': l.insulinRapid,
+        'short': l.insulinShort,
+        'intermediate': l.insulinIntermediate,
+        'long': l.insulinLong,
+        'mixed': l.insulinMixed,
       };
 
-  static const meals = {'any': 'Any time', 'before_meal': 'Before meal', 'after_meal': 'After meal'};
+  static String insulinType(AppLocalizations l, String? t) => t == null ? '' : (insulinTypes(l)[t] ?? t);
 
-  static const insulinTypes = {
-    'rapid': 'Rapid-acting',
-    'short': 'Short-acting',
-    'intermediate': 'Intermediate',
-    'long': 'Long-acting',
-    'mixed': 'Mixed',
-  };
+  static Map<String, String> diabetesTypes(AppLocalizations l) => {
+        'type1': l.diabetesType1,
+        'type2': l.diabetesType2,
+        'gestational': l.diabetesGestational,
+        'other': l.diabetesOther,
+      };
 
-  static String insulinType(String? t) => t == null ? '' : (insulinTypes[t] ?? t);
+  static String diabetesType(AppLocalizations l, String? t) => t == null ? '' : (diabetesTypes(l)[t] ?? t);
 
-  static const diabetesTypes = {
-    'type1': 'Type 1',
-    'type2': 'Type 2',
-    'gestational': 'Gestational',
-    'other': 'Other',
-  };
+  static Map<String, String> glucoseContexts(AppLocalizations l) => {
+        'fasting': l.ctxFasting,
+        'before_meal': l.ctxBeforeMeal,
+        'after_meal': l.ctxAfterMeal,
+        'bedtime': l.ctxBedtime,
+        'random': l.ctxRandom,
+      };
 
-  static String diabetesType(String? t) => t == null ? '' : (diabetesTypes[t] ?? t);
+  static String glucoseContext(AppLocalizations l, String c) => glucoseContexts(l)[c] ?? c;
 
-  static const glucoseContexts = {
-    'fasting': 'Fasting',
-    'before_meal': 'Before meal',
-    'after_meal': 'After meal',
-    'bedtime': 'Bedtime',
-    'random': 'Any other time',
-  };
+  /// Relation codes the website suggests (stored in English, lower case).
+  static Map<String, String> relations(AppLocalizations l) => {
+        'mother': l.relMother,
+        'father': l.relFather,
+        'son': l.relSon,
+        'daughter': l.relDaughter,
+        'grandmother': l.relGrandmother,
+        'grandfather': l.relGrandfather,
+        'brother': l.relBrother,
+        'sister': l.relSister,
+        'husband': l.relHusband,
+        'wife': l.relWife,
+        'other': l.relOther,
+      };
 
-  static String glucoseContext(String c) => glucoseContexts[c] ?? c;
-
-  static String days(List<int> days) {
-    if (days.length == 7) return 'Every day';
-    if (days.isEmpty) return 'No days';
-    final sorted = [...days]..sort();
-    return sorted.map((d) => dayShort[d]).join(', ');
+  /// A known code is translated; anything the family typed is shown as typed.
+  static String relation(AppLocalizations l, String? r) {
+    if (r == null || r.isEmpty) return '';
+    return relations(l)[r.toLowerCase()] ?? r;
   }
 
-  static String units(double? u) {
+  static String days(BuildContext context, List<int> days) {
+    final l = context.l;
+    if (days.length == 7) return l.everyDay;
+    if (days.isEmpty) return l.noDays;
+    final names = dayShort(l);
+    final sorted = [...days]..sort();
+    return sorted.map((d) => names[d]).join(', ');
+  }
+
+  static String units(BuildContext context, double? u) {
     if (u == null) return '';
     final text = u == u.roundToDouble() ? u.toInt().toString() : u.toString();
-    return '$text units';
+    return context.l.unitsValue(context.n(text));
   }
 
-  static String doseText(String? doseText, double? units) =>
-      units != null ? Labels.units(units) : (doseText ?? '');
+  static String doseText(BuildContext context, String? doseText, double? units) =>
+      units != null ? Labels.units(context, units) : (doseText ?? '');
 
   /// "5 min ago", "3 h ago", "12 Nov 14:05".
-  static String ago(DateTime? time) {
-    if (time == null) return 'never';
+  static String ago(BuildContext context, DateTime? time) {
+    final l = context.l;
+    if (time == null) return l.never;
     final diff = DateTime.now().difference(time);
-    if (diff.inSeconds < 60) return 'just now';
-    if (diff.inMinutes < 60) return '${diff.inMinutes} min ago';
-    if (diff.inHours < 24) return '${diff.inHours} h ago';
-    return DateFormat('d MMM HH:mm').format(time);
+    if (diff.inSeconds < 60) return l.justNow;
+    if (diff.inMinutes < 60) return l.minutesAgo(context.n(diff.inMinutes));
+    if (diff.inHours < 24) return l.hoursAgo(context.n(diff.inHours));
+    return DateFormat('d MMM HH:mm', context.localeName).format(time);
   }
 
   static String ymd(DateTime d) => DateFormat('yyyy-MM-dd').format(d);
 
-  static String niceDate(String ymd) {
+  static String niceDate(BuildContext context, String ymd) {
     final d = DateTime.tryParse(ymd);
-    return d == null ? ymd : DateFormat('EEE, d MMM yyyy').format(d);
+    return d == null ? ymd : DateFormat('EEE, d MMM yyyy', context.localeName).format(d);
+  }
+
+  /// "2026-11-21" → "21 Nov".
+  static String shortDate(BuildContext context, String? ymd) {
+    final d = DateTime.tryParse(ymd ?? '');
+    return d == null ? (ymd ?? '') : DateFormat('d MMM', context.localeName).format(d);
   }
 
   static String hm(int hour, int minute) =>
       '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
 
-  static String number(num? v, {int decimals = 0}) {
+  static String number(BuildContext context, num? v, {int decimals = 0}) {
     if (v == null) return '—';
-    return decimals == 0 ? v.round().toString() : v.toStringAsFixed(decimals);
+    return context.n(decimals == 0 ? v.round().toString() : v.toStringAsFixed(decimals));
   }
 }

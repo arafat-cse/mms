@@ -4,6 +4,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/models.dart';
 import '../network/api_exception.dart';
 import '../theme/app_theme.dart';
+import '../utils/labels.dart';
+
+/// The website's message, or a general one in the app language.
+String errorMessage(BuildContext context, Object error) =>
+    error is ApiException ? error.message : context.l.errorGeneric;
+
+/// Online / Offline / Never connected for a box, in the app language.
+StatusInfo boxStatus(BuildContext context, BoxBrief box) => switch (box.status) {
+      'online' => StatusInfo(key: 'online', label: context.l.statusOnline, tone: Tone.green),
+      'offline' => StatusInfo(key: 'offline', label: context.l.statusOffline, tone: Tone.amber),
+      _ => StatusInfo(key: 'never', label: context.l.statusNever, tone: Tone.gray),
+    };
 
 /// Loading spinner / error with retry / content, for any provider value.
 class AsyncView<T> extends StatelessWidget {
@@ -23,7 +35,7 @@ class AsyncView<T> extends StatelessWidget {
     // Keep showing old data while reloading (pull to refresh, auto refresh).
     if (value.hasValue) return builder(value.requireValue);
     if (value.hasError) {
-      return ErrorView(message: errorText(value.error!), onRetry: onRetry);
+      return ErrorView(message: errorMessage(context, value.error!), onRetry: onRetry);
     }
     return const Center(child: CircularProgressIndicator());
   }
@@ -50,7 +62,7 @@ class ErrorView extends StatelessWidget {
             FilledButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
-              label: const Text('Try again'),
+              label: Text(context.l.tryAgain),
             ),
           ],
         ),
@@ -140,7 +152,7 @@ class SlotChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (number == null) {
-      return const StatusChip(label: 'No compartment', tone: Tone.gray);
+      return StatusChip(label: context.l.noCompartment, tone: Tone.gray);
     }
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -149,7 +161,9 @@ class SlotChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
-        label == null || label!.isEmpty ? 'Box $number' : '$number · $label',
+        label == null || label!.isEmpty
+            ? context.l.compartmentChip(context.n(number))
+            : '${context.n(number)} · $label',
         style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w700, fontSize: 12),
       ),
     );
@@ -307,7 +321,7 @@ extension ContextMessages on BuildContext {
       );
   }
 
-  void showError(Object error) => showMessage(errorText(error), error: true);
+  void showError(Object error) => showMessage(errorMessage(this, error), error: true);
 }
 
 Future<bool> confirmAction(
@@ -323,7 +337,7 @@ Future<bool> confirmAction(
       title: Text(title),
       content: Text(message),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.l.cancel)),
         FilledButton(
           style: destructive ? FilledButton.styleFrom(backgroundColor: AppColors.red) : null,
           onPressed: () => Navigator.pop(context, true),
