@@ -732,31 +732,39 @@ Contract: "Push notifications" section of `app-mms/API.md`. Setup: README "Push 
 - **To switch on:** `ANTHROPIC_API_KEY=...` in `web-mms/.env` (and keep `PRESCRIPTION_SCAN_DRIVER=claude`). Privacy: prescriptions are health data and go to Anthropic to be read; the owner should check Anthropic's data terms and keep the notice in the app.
 
 
-## Phase 18 — Roles and who sees what  🔄 IN PROGRESS
+## Phase 18 — Roles and who sees what  ✅ DONE (server) · App 🔄
 **Decided by the product owner (2026-12-01), corrected the same day:** the company (super admin and admin) NEVER sees personal / medical data of a family: no medicines, doses, glucose, health details. It sees what was entered when the family was created (family, owner, contact, address, boxes) and the existing counts only. The old privacy rule and the Why / Support / FAQ texts stay as they are. This phase is allowed to change website logic for the roles below.
 
 | Login | Sees | Can do |
 |---|---|---|
-| **Super admin** (company) | every family's data | everything: create, edit, delete — company area and, through “Open family”, inside any family |
-| **Admin** (company staff, new role `admin`) | every family's data | view everything; create families and boxes and handle account requests; **no edit, no delete** (read-only inside a family) |
-| **Family owner** | the whole own family | everything inside the own family (as now) |
-| **Family login** (`family_user`, whole family, as now) | the whole own family | as now (no logins, no removing members / taking boxes) |
-| **Member login** (new: `family_user` with `member_id`) | **only that member** | everything for that member: medicines, dose times, own box settings / test, glucose, history; no other members, no logins, no adding/removing members |
+| **Super admin** (company) | company area only: families (name, owner, contact, address), boxes, counts — never medicines, doses, glucose, member details | everything in the company area: create, edit, delete, switch off, reset, Wi-Fi, assign, tokens; company logins page |
+| **Admin** (company staff, new role `admin`) | the same company pages as the super admin (counts only) | look; create families and boxes; approve / reject account requests. **No edit, no delete, no switch off / reset / Wi-Fi / assign / token / test** (403, buttons hidden) |
+| **Family owner** | the whole own family | everything inside the own family (as before) |
+| **Family login** (`family_user`, whole family, as before) | the whole own family | as before (no logins, no removing members / taking boxes) |
+| **Member login** (new: `family_user` with `member_id`) | **only that member** | everything for that member: medicines, dose times, own box settings / test, glucose, history, edit own member; no other members (403), no logins, no adding / removing members, no giving / taking boxes |
 | Any family | never another family | — |
 
 Rules / design:
-- Super admin creates the family and its owner (as now); the owner adds members and creates logins — for the whole family or for one member (new choice on the Family logins page and in the app).
-- `users.role` gets `admin`; `users.member_id` (nullable, FK members, null on delete; a member login whose member is removed is switched off).
-- Company users open a family from the admin family page (“Open family”): the family area runs for that family with a banner “Viewing X as company — Exit”. Admin: read-only there (every change refused). The company never becomes a family member in the database (the acting family lives only in the session).
-- Super admin manages company logins (add admin, switch off, new password) on a new page; `smartmms:create-admin --role=admin` too.
-- Public privacy texts (Why, Support, FAQ, Bangla) are changed to say that authorized company staff can see the data to help, instead of “staff never see medicines”.
-- Same rules in the API (`/api/v1`) for the app; `/me` returns the member of a member login.
+- Super admin (or admin) creates the family and its owner (as before); the owner adds members and creates logins — for the whole family or for one member (choice on the Family logins page and `member_id` in `POST /api/v1/logins`).
+- `users.role` gets `admin`; `users.member_id` (nullable, indexed, **no foreign key on purpose**): when the member is deleted its logins are switched off and keep the old member id, so switching such a login on again can never turn it into a whole-family login (it then sees nothing).
+- Company logins never use the family pages or the app API (family pages 403, API 403 / login refused). There is **no "Open family" mode**.
+- Super admin manages company logins on `/admin/logins` (add admin with a temporary password shown once, switch off / on, new temporary password; super admin rows are read-only) and with `php artisan smartmms:create-admin {email} --role=admin`. `/login/system/admin` accepts super admin and admin; the family `/login` and the app still refuse company logins.
+- Same rules in the API (`/api/v1`); `/me` and `/auth/login` return `user.member_id` + `user.member`; `family.has_diabetic_member` is about the own member for a member login. Push alerts to a member login are only about its own member / box.
 
 Checklist:
-- [ ] Migration (role `admin`, `member_id`), User helpers (isAdmin, isCompany, memberId, visible members scope)
-- [ ] Member scoping in every family page and API endpoint (board, members, medicines, times, boxes, history + CSV, diabetes, glucose, compartments, form options, scan)
-- [ ] Family logins: create for a member (web + API), show it in the list
-- [ ] Admin area: admin read-only (only create / approve / reject allowed), buttons hidden; company logins page; “Open family” acting mode with banner
-- [ ] Public privacy texts (en + bn)
-- [ ] Tests (member isolation web + API, admin read-only, super admin acting, other family still refused), pint, full suite
+- [x] Migration (role `admin`, `member_id`), User helpers (isAdmin, isCompany, memberId, isMemberLogin, canSeeMember), `Member::visibleTo` / `Device::visibleTo` scopes
+- [x] Member scoping in every family page and API endpoint (board, members, medicines, times, boxes, history + CSV, diabetes, glucose, compartments, form options, scan, push alerts)
+- [x] Family logins: create for a member (web + API), show it in the list
+- [x] Admin area: admin read-only (only create / approve / reject allowed), buttons hidden; company logins page (super admin)
+- [x] Company still refused on all family data (web + API), privacy texts unchanged
+- [x] Tests (member isolation web + API, admin read-only, company refused, other family refused, member-login pushes), pint, full suite
 - [ ] App: login choice whole family / member, member login hides add/remove member and logins
+
+**What was actually built (server):**
+- Migration `2026_12_01_100000_add_admin_role_and_member_logins` (role enum + `admin`, `users.member_id`).
+- `User`: `ROLE_ADMIN`, `isAdmin()`, `isCompany()`, `memberId()`, `isMemberLogin()`, `hasOwnerRights()`, `canSeeMember()`, `hasDiabeticMember()`, `currentFamilyId()/currentFamily()` (own family; null for company). `Member::visibleTo($user)`, `Device::visibleTo($user)`; `MemberObserver` switches member logins off when the member is deleted.
+- Policies: `ChecksFamily::before` refuses every company login; Member / Medicine / Schedule / Glucose / Device policies check the own member for a member login; create member, assign box, logins: not for a member login; delete member, unassign box, logins: owner only. Form requests (member, medicine, history filter) refuse another member with 403 before validation.
+- Company area: `EnsureCompanyArea` middleware (`company` alias) — super admin everything; admin only GET pages plus `families.create/store`, `devices.create/store/sheet`, `requests.approve(.form)/reject`; edit pages and company logins 403. Admin views hide edit / delete / switch / reset / Wi-Fi / assign / token / test.
+- `Admin\CompanyLoginController` + `admin/logins` views + "Company logins" menu (super admin only); `smartmms:create-admin --role=admin`.
+- Family logins page: "Who can this login see?" (whole family / only one member), chips "Only <member>", "Whole family", "Member removed". API `POST /logins` accepts `member_id`; login rows and `/me` have `member_id` + `member {id, name, color}`.
+- Tests: `tests/Feature/RolesTest.php`, `tests/Feature/Api/V1/RolesApiTest.php`, push test for member logins.

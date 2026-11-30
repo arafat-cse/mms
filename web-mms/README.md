@@ -75,6 +75,18 @@ The father's box token is always `DEMO_DEVICE_TOKEN_CHANGE_ME_0123456789ab`. The
 
 > Demo logins and the demo token are public. `DemoSeeder` **refuses to run when `APP_ENV=production`**. To start the demo again from zero: `php artisan migrate:fresh --seed`.
 
+### Roles (who sees what)
+
+| Login | Sees | Can do |
+|---|---|---|
+| Super admin (company) | company area: families, owners, contact, boxes, **counts only** | everything in the company area, plus the *Company logins* page (`/admin/logins`) |
+| Admin (company staff, role `admin`) | the same company pages, counts only | look; create families and boxes; approve / reject account requests. No edit, delete, switch off, reset, Wi-Fi, assign, token or test |
+| Family owner | the whole own family | everything in the family, makes the family logins |
+| Family login (whole family) | the whole own family | everything except logins, removing members and taking boxes away |
+| Member login (a family login for one member) | **only that member** | that member's medicines, times, box settings / test, glucose, history and profile |
+
+The company never sees medicines, doses, glucose or member details, and a family never sees another family. Make an admin with `php artisan smartmms:create-admin staff@example.com --role=admin` or on `/admin/logins`. When a member is deleted, its member logins are switched off.
+
 ## 3. Alternative: put the files into a fresh Laravel 11
 
 ```bash
