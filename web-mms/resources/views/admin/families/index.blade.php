@@ -57,6 +57,7 @@
                         <td class="px-4 py-3">
                             <div class="flex flex-wrap justify-end gap-2">
                                 <x-btn :href="route('admin.families.show', $family)" variant="ghost" size="sm">View</x-btn>
+                                @if (auth()->user()->isSuperAdmin())
                                 <x-btn :href="route('admin.families.edit', $family)" variant="secondary" size="sm">Edit</x-btn>
                                 <form method="POST" action="{{ route('admin.families.destroy', $family) }}"
                                       onsubmit="var n = prompt('This deletes the family, its logins, members, medicines and history for good. Boxes go back to stock.\n\nType the family name to continue:\n{{ addslashes($family->name) }}'); if (n === null) { return false; } this.confirm_name.value = n; return true;">
@@ -65,6 +66,7 @@
                                     <input type="hidden" name="confirm_name" value="">
                                     <x-btn type="submit" variant="danger" size="sm">Delete</x-btn>
                                 </form>
+                                @endif
                             </div>
                         </td>
                     </tr>

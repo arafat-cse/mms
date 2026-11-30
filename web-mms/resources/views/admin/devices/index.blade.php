@@ -89,6 +89,7 @@
                         </td>
                         <td class="px-3 py-3 align-top sm:px-4 sm:align-middle">
                             <div class="flex flex-col items-end gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
+                                @if (auth()->user()->isSuperAdmin())
                                 <x-btn :href="route('admin.devices.edit', $device)" variant="secondary" size="sm">Edit</x-btn>
                                 <form method="POST" action="{{ route('admin.devices.destroy', $device) }}"
                                       onsubmit="return confirm('{{ $device->family ? 'Box '.$device->serial.' belongs to '.addslashes($device->family->name).'. Delete it for good? The family loses this box.' : 'Delete box '.$device->serial.' for good?' }}')">
@@ -96,6 +97,7 @@
                                     @method('DELETE')
                                     <x-btn type="submit" variant="danger" size="sm">Delete</x-btn>
                                 </form>
+                                @endif
                             </div>
                         </td>
                     </tr>

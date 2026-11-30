@@ -779,6 +779,125 @@
   "tempPasswordOptional": "Temporary password (optional)",
   "tempPasswordHelper": "Leave empty and one is made for you.",
   "createLogin": "Create login",
+  "scanPrescription": "Scan a prescription",
+  "typeItIn": "Type it in",
+  "addMedicineHow": "How do you want to add?",
+  "scanSubtitle": "Take a photo. The app reads the medicines, you check them.",
+  "typeSubtitle": "Step by step, one medicine at a time.",
+  "scanWhose": "Whose prescription is it?",
+  "takePhoto": "Take a photo",
+  "chooseFromGallery": "Choose from gallery",
+  "photoTips": "Lay the prescription flat in good light, with the whole page in the photo.",
+  "readingPrescription": "Reading the prescription…",
+  "readingTakesTime": "This can take up to a minute.",
+  "scanConsentTitle": "Before the first scan",
+  "scanConsentText": "The photo is sent to the SmartMMS website and read by an AI service (Claude, by Anthropic). The photo is not stored. Nothing is added until you check it.",
+  "iUnderstand": "I understand",
+  "checkTitle": "Check the medicines",
+  "checkEvery": "Check every medicine against the prescription before adding. SmartMMS can misread handwriting.",
+  "prescriptionSays": "Prescription says: {text}",
+  "@prescriptionSays": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "checkThis": "Check this",
+  "noMedicinesFound": "No medicines found. Add them by hand while looking at the photo.",
+  "addByHand": "Add a medicine by hand",
+  "timesOfDay": "Clock times",
+  "compartmentsTitle": "Compartment for each time",
+  "amount": "Amount",
+  "unitLabel": "Unit",
+  "unitTablet": "tablet",
+  "unitCapsule": "capsule",
+  "unitMl": "ml",
+  "unitTeaspoon": "teaspoon",
+  "unitUnits": "units",
+  "unitDrops": "drops",
+  "unitPuffs": "puffs",
+  "unitSachet": "sachet",
+  "unitOther": "dose",
+  "durationDays": "How many days",
+  "ongoingLabel": "Ongoing (চলবে)",
+  "insulinUnknown": "Not sure",
+  "addNMedicines": "Add {n} medicines",
+  "@addNMedicines": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "addingMedicines": "Adding medicines…",
+  "addedResult": "Added: {n}",
+  "@addedResult": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "notAddedResult": "Not added:",
+  "nothingSelected": "Choose at least one medicine.",
+  "typeNameForAll": "Type the name of every chosen medicine.",
+  "chooseTimeFor": "{name}: choose at least one time of day.",
+  "@chooseTimeFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "typeAmountFor": "{name}: type the amount for every chosen time.",
+  "@typeAmountFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "insulinUnitsFor": "{name}: insulin amounts must be numbers of units.",
+  "@insulinUnitsFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chooseInsulinFor": "{name}: choose the insulin type.",
+  "@chooseInsulinFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tapToZoom": "Tap the photo to zoom",
+  "retakePhoto": "Take another photo",
+  "isInsulin": "This is insulin",
+  "startsToday": "Starts today. With days written, it ends by itself.",
+  "memberLogin": "Member login",
+  "loginFor": "This login is for",
+  "wholeFamily": "The whole family",
+  "onlyOneMember": "Only {name} (sees and manages only their own medicines)",
+  "@onlyOneMember": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "loginForMemberHelp": "A member login sees and manages only that member. It cannot see other members or add logins.",
+  "forMember": "For {name}",
+  "@forMember": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "yourName": "Your name",
   "saveName": "Save name",
   "nameSaved": "Your name was saved.",

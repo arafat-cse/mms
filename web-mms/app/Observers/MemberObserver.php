@@ -5,6 +5,7 @@ namespace App\Observers;
 use App\Models\ActivityLog;
 use App\Models\Device;
 use App\Models\Member;
+use App\Models\User;
 
 class MemberObserver
 {
@@ -15,6 +16,10 @@ class MemberObserver
     public function deleting(Member $member): void
     {
         Device::bumpForMember($member->id);
+
+        // A login limited to this member must not silently become a whole-family login when the
+        // database clears users.member_id: switch it off first.
+        User::query()->where('member_id', $member->id)->update(['active' => false]);
     }
 
     public function created(Member $member): void

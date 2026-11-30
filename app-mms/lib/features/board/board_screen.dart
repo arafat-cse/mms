@@ -11,6 +11,7 @@ import '../../core/widgets/common.dart';
 import '../../core/widgets/dose_tile.dart';
 import '../../models/models.dart';
 import '../auth/auth_controller.dart';
+import '../prescription/add_medicine_choice.dart';
 import 'board_data.dart';
 
 /// Home: today's doses of every member, alerts at the top. Reloads itself every minute.
@@ -59,7 +60,7 @@ class _BoardScreenState extends ConsumerState<BoardScreen> with WidgetsBindingOb
     return Scaffold(
       appBar: AppBar(title: Text(family?.name ?? 'SmartMMS')),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.push('/medicine/new'),
+        onPressed: () => showAddMedicineChoice(context),
         icon: const Icon(Icons.add),
         label: Text(l.addMedicine),
       ),
@@ -80,10 +81,12 @@ class _BoardScreenState extends ConsumerState<BoardScreen> with WidgetsBindingOb
                   icon: Icons.person_add_alt,
                   title: l.addFirstMember,
                   message: l.addFirstMemberMessage,
-                  action: FilledButton(
-                    onPressed: () => context.push('/members/new'),
-                    child: Text(l.addMember),
-                  ),
+                  action: ref.watch(authProvider).isMemberLogin
+                      ? null
+                      : FilledButton(
+                          onPressed: () => context.push('/members/new'),
+                          child: Text(l.addMember),
+                        ),
                 )
               else
                 for (final card in data.cards) ...[

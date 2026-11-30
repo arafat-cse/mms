@@ -16,7 +16,16 @@ class HistoryFilterRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->isFamilyMember() === true;
+        $user = $this->user();
+
+        if ($user === null || ! $user->canUseFamilyArea()) {
+            return false;
+        }
+
+        // A member login asking for another member's history: 403, like every other page of that member.
+        $member = $this->input('member');
+
+        return ! $user->isMemberLogin() || $member === null || $member === '' || (int) $member === $user->memberId();
     }
 
     protected function prepareForValidation(): void
@@ -34,7 +43,7 @@ class HistoryFilterRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'member' => ['nullable', 'integer', Rule::exists('members', 'id')->where('family_id', $this->user()->family_id)],
+            'member' => ['nullable', 'integer', Rule::exists('members', 'id')->where('family_id', $this->user()->currentFamilyId())],
             'from' => ['nullable', 'date_format:Y-m-d'],
             'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
             'status' => ['nullable', Rule::in(HistoryReport::STATUSES)],

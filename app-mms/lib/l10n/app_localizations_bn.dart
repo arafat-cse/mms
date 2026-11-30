@@ -1291,6 +1291,198 @@ class AppLocalizationsBn extends AppLocalizations {
   String get createLogin => 'লগইন তৈরি করুন';
 
   @override
+  String get scanPrescription => 'প্রেসক্রিপশন স্ক্যান করুন';
+
+  @override
+  String get typeItIn => 'নিজে লিখুন';
+
+  @override
+  String get addMedicineHow => 'কীভাবে যোগ করবেন?';
+
+  @override
+  String get scanSubtitle =>
+      'ছবি তুলুন। অ্যাপ ওষুধগুলো পড়বে, আপনি মিলিয়ে নেবেন।';
+
+  @override
+  String get typeSubtitle => 'ধাপে ধাপে, একটি করে ওষুধ।';
+
+  @override
+  String get scanWhose => 'কার প্রেসক্রিপশন?';
+
+  @override
+  String get takePhoto => 'ছবি তুলুন';
+
+  @override
+  String get chooseFromGallery => 'গ্যালারি থেকে বেছে নিন';
+
+  @override
+  String get photoTips =>
+      'প্রেসক্রিপশনটি সমান করে ভালো আলোতে রাখুন, পুরো পাতা যেন ছবিতে আসে।';
+
+  @override
+  String get readingPrescription => 'প্রেসক্রিপশন পড়া হচ্ছে…';
+
+  @override
+  String get readingTakesTime => 'এক মিনিট পর্যন্ত লাগতে পারে।';
+
+  @override
+  String get scanConsentTitle => 'প্রথম স্ক্যানের আগে';
+
+  @override
+  String get scanConsentText =>
+      'ছবিটি SmartMMS ওয়েবসাইটে পাঠানো হয় এবং একটি AI সার্ভিস (Anthropic-এর Claude) সেটি পড়ে। ছবি সংরক্ষণ করা হয় না। আপনি মিলিয়ে না নেওয়া পর্যন্ত কিছুই যোগ হয় না।';
+
+  @override
+  String get iUnderstand => 'বুঝেছি';
+
+  @override
+  String get checkTitle => 'ওষুধগুলো মিলিয়ে নিন';
+
+  @override
+  String get checkEvery =>
+      'যোগ করার আগে প্রতিটি ওষুধ প্রেসক্রিপশনের সাথে মিলিয়ে নিন। হাতের লেখা SmartMMS ভুল পড়তে পারে।';
+
+  @override
+  String prescriptionSays(String text) {
+    return 'প্রেসক্রিপশনে লেখা: $text';
+  }
+
+  @override
+  String get checkThis => 'মিলিয়ে নিন';
+
+  @override
+  String get noMedicinesFound =>
+      'কোনো ওষুধ পাওয়া যায়নি। ছবি দেখে দেখে নিজে যোগ করুন।';
+
+  @override
+  String get addByHand => 'নিজে একটি ওষুধ যোগ করুন';
+
+  @override
+  String get timesOfDay => 'ঘড়ির সময়';
+
+  @override
+  String get compartmentsTitle => 'কোন সময়ে কোন খোপ';
+
+  @override
+  String get amount => 'পরিমাণ';
+
+  @override
+  String get unitLabel => 'একক';
+
+  @override
+  String get unitTablet => 'ট্যাবলেট';
+
+  @override
+  String get unitCapsule => 'ক্যাপসুল';
+
+  @override
+  String get unitMl => 'মিলি';
+
+  @override
+  String get unitTeaspoon => 'চা-চামচ';
+
+  @override
+  String get unitUnits => 'ইউনিট';
+
+  @override
+  String get unitDrops => 'ফোঁটা';
+
+  @override
+  String get unitPuffs => 'পাফ';
+
+  @override
+  String get unitSachet => 'স্যাশে';
+
+  @override
+  String get unitOther => 'ডোজ';
+
+  @override
+  String get durationDays => 'কত দিন';
+
+  @override
+  String get ongoingLabel => 'চলবে';
+
+  @override
+  String get insulinUnknown => 'জানা নেই';
+
+  @override
+  String addNMedicines(String n) {
+    return '$nটি ওষুধ যোগ করুন';
+  }
+
+  @override
+  String get addingMedicines => 'ওষুধ যোগ হচ্ছে…';
+
+  @override
+  String addedResult(String n) {
+    return 'যোগ হয়েছে: $nটি';
+  }
+
+  @override
+  String get notAddedResult => 'যোগ হয়নি:';
+
+  @override
+  String get nothingSelected => 'অন্তত একটি ওষুধ বেছে নিন।';
+
+  @override
+  String get typeNameForAll => 'বেছে নেওয়া প্রতিটি ওষুধের নাম লিখুন।';
+
+  @override
+  String chooseTimeFor(String name) {
+    return '$name: অন্তত একটি সময় বেছে নিন।';
+  }
+
+  @override
+  String typeAmountFor(String name) {
+    return '$name: বেছে নেওয়া প্রতিটি সময়ের পরিমাণ লিখুন।';
+  }
+
+  @override
+  String insulinUnitsFor(String name) {
+    return '$name: ইনসুলিনের পরিমাণ ইউনিটের সংখ্যা হতে হবে।';
+  }
+
+  @override
+  String chooseInsulinFor(String name) {
+    return '$name: ইনসুলিনের ধরন বেছে নিন।';
+  }
+
+  @override
+  String get tapToZoom => 'বড় করে দেখতে ছবিতে চাপুন';
+
+  @override
+  String get retakePhoto => 'আবার ছবি তুলুন';
+
+  @override
+  String get isInsulin => 'এটি ইনসুলিন';
+
+  @override
+  String get startsToday => 'আজ থেকে শুরু। দিন লেখা থাকলে নিজে থেকেই শেষ হবে।';
+
+  @override
+  String get memberLogin => 'সদস্যের নিজের লগইন';
+
+  @override
+  String get loginFor => 'এই লগইন কার জন্য';
+
+  @override
+  String get wholeFamily => 'পুরো পরিবার';
+
+  @override
+  String onlyOneMember(String name) {
+    return 'শুধু $name (শুধু নিজের ওষুধ দেখবেন ও চালাবেন)';
+  }
+
+  @override
+  String get loginForMemberHelp =>
+      'সদস্যের নিজের লগইন শুধু ওই সদস্যকে দেখে। অন্য সদস্য দেখতে বা লগইন বানাতে পারে না।';
+
+  @override
+  String forMember(String name) {
+    return '$name-এর জন্য';
+  }
+
+  @override
   String get yourName => 'আপনার নাম';
 
   @override

@@ -14,6 +14,7 @@
         @endif
 
         <div class="ml-auto flex flex-wrap gap-2">
+            @if (auth()->user()->isSuperAdmin())
             <x-btn :href="route('admin.families.edit', $family)" variant="secondary" size="sm">Edit</x-btn>
 
             <form method="POST" action="{{ route('admin.families.reset-password', $family) }}"
@@ -30,6 +31,7 @@
                     {{ $family->active ? 'Switch off' : 'Switch on' }}
                 </x-btn>
             </form>
+            @endif
         </div>
     </div>
 
@@ -54,7 +56,7 @@
                             <div class="text-sm text-slate-500">{{ $login->email }}</div>
                         </div>
                         <div class="flex flex-wrap gap-1">
-                            <x-chip tone="{{ $login->isFamilyOwner() ? 'brand' : 'gray' }}">{{ $login->isFamilyOwner() ? 'Owner' : 'Relative' }}</x-chip>
+                            <x-chip tone="{{ $login->isFamilyOwner() ? 'brand' : 'gray' }}">{{ $login->isFamilyOwner() ? 'Owner' : ($login->member_id ? 'Member login' : 'Relative') }}</x-chip>
                             @if (! $login->active)<x-chip tone="red">Disabled</x-chip>@endif
                             @if ($login->must_change_password)<x-chip tone="amber">Temporary password</x-chip>@endif
                         </div>
@@ -63,6 +65,7 @@
             </ul>
         </section>
 
+        @if (auth()->user()->isSuperAdmin())
         <section class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200 lg:col-span-2">
             <h2 class="text-lg font-bold text-brand">Home Wi-Fi for the boxes</h2>
             <p class="mt-1 text-base text-slate-600">
@@ -96,6 +99,14 @@
                 </div>
             </form>
         </section>
+        @else
+        <section class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200 lg:col-span-2">
+            <h2 class="text-lg font-bold text-brand">Home Wi-Fi for the boxes</h2>
+            <p class="mt-1 text-base text-slate-600">
+                {{ $family->hasWifi() ? 'Set: '.$family->wifi_ssid.'.' : 'Not set yet.' }} Only the super admin can change it.
+            </p>
+        </section>
+        @endif
 
         <section class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
             <h2 class="text-lg font-bold text-brand">Doses in the last 7 days</h2>
@@ -130,6 +141,7 @@
         </section>
     </div>
 
+    @if (auth()->user()->isSuperAdmin())
     <section class="mt-6 rounded-2xl border border-red-200 bg-red-50 p-5">
         <h2 class="text-lg font-bold text-red-800">Delete this family</h2>
         <p class="mt-1 text-base text-red-800">
@@ -148,4 +160,5 @@
             <x-btn type="submit" variant="danger">Delete family</x-btn>
         </form>
     </section>
+    @endif
 @endsection

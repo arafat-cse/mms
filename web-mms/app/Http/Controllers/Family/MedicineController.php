@@ -165,7 +165,7 @@ class MedicineController extends Controller
     private function familyMembers(Request $request)
     {
         return Member::query()
-            ->where('family_id', $request->user()->family_id)
+            ->visibleTo($request->user())
             ->with('device')
             ->orderBy('id')
             ->get();

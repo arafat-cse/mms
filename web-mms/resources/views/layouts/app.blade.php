@@ -10,7 +10,7 @@
     @include('partials.nav-link', ['route' => 'boxes.index', 'match' => 'boxes.*', 'icon' => '📦', 'label' => 'Boxes'])
     @include('partials.nav-link', ['route' => 'history.index', 'match' => 'history.*', 'icon' => '🕘', 'label' => 'History'])
 
-    @if (Route::has('diabetes.index') && auth()->user()->family?->hasDiabeticMember())
+    @if (Route::has('diabetes.index') && auth()->user()->hasDiabeticMember())
         <div class="px-3 pb-1 pt-4 text-xs font-semibold uppercase tracking-wide text-white/60">Diabetes</div>
         @include('partials.nav-link', ['route' => 'diabetes.index', 'match' => 'diabetes.*', 'icon' => '🩸', 'label' => 'Diabetes care'])
     @endif

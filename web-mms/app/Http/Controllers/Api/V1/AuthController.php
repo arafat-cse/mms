@@ -75,7 +75,7 @@ class AuthController extends Controller
         return response()->json([
             'token' => $token,
             'user' => (new UserResource($user))->resolve($request),
-            'family' => (new FamilyResource($user->family))->resolve($request),
+            'family' => (new FamilyResource($user->family))->for($user)->resolve($request),
         ]);
     }
 

@@ -169,6 +169,21 @@ class PushTest extends ApiTestCase
         $this->assertSame([], $this->sent);
     }
 
+    public function test_a_member_login_only_gets_alerts_about_its_own_member(): void
+    {
+        $sister = \App\Models\Member::factory()->create(['family_id' => $this->family->id]);
+        $sisterLogin = User::factory()->memberLogin($sister)->create();
+        $rahimLogin = User::factory()->memberLogin($this->member)->create();
+        $this->register($this->owner, 'owner-phone', 'en');
+        $this->register($sisterLogin, 'sister-phone', 'en');
+        $this->register($rahimLogin, 'rahim-phone', 'en');
+        $this->missed('2026-11-25 20:00:00');
+
+        $this->runAlerts();
+
+        $this->assertEqualsCanonicalizing([$this->owner->id, $rahimLogin->id], array_column($this->sent, 'user_id'));
+    }
+
     public function test_several_missed_doses_of_a_member_are_one_alert(): void
     {
         $this->register($this->owner, 'owner-phone', 'bn');

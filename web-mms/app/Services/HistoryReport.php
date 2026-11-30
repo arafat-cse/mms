@@ -3,8 +3,8 @@
 namespace App\Services;
 
 use App\Models\DoseLog;
-use App\Models\Family;
 use App\Models\Member;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -29,13 +29,14 @@ class HistoryReport
     }
 
     /**
-     * Members of the family with their boxes (for the filter and the timezones).
+     * Members this login may see, with their boxes (for the filter and the timezones).
+     * A member login gets only its own member.
      *
      * @return Collection<int, Member>
      */
-    public function members(Family $family): Collection
+    public function members(User $user): Collection
     {
-        return Member::query()->where('family_id', $family->id)->with('device')->orderBy('id')->get();
+        return Member::query()->visibleTo($user)->with('device')->orderBy('id')->get();
     }
 
     /**

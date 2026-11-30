@@ -17,17 +17,20 @@ class MemberPolicy
 
     public function view(User $user, Member $member): bool
     {
-        return $this->inSameFamily($user, $member->family_id);
+        return $this->seesMember($user, $member->id, $member->family_id);
     }
 
+    /**
+     * Adding a member: whole-family logins only (a member login manages only itself).
+     */
     public function create(User $user): bool
     {
-        return true;
+        return ! $user->isMemberLogin();
     }
 
     public function update(User $user, Member $member): bool
     {
-        return $this->inSameFamily($user, $member->family_id);
+        return $this->seesMember($user, $member->id, $member->family_id);
     }
 
     /**
@@ -35,6 +38,6 @@ class MemberPolicy
      */
     public function delete(User $user, Member $member): bool
     {
-        return $user->isFamilyOwner() && $this->inSameFamily($user, $member->family_id);
+        return $user->hasOwnerRights() && $this->inSameFamily($user, $member->family_id);
     }
 }

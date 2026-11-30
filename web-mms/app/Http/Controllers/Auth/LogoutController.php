@@ -11,7 +11,7 @@ class LogoutController extends Controller
 {
     public function __invoke(Request $request): RedirectResponse
     {
-        $loginRoute = $request->user()?->isSuperAdmin() ? 'admin.login' : 'login';
+        $loginRoute = $request->user()?->isCompany() ? 'admin.login' : 'login';
 
         Auth::logout();
         $request->session()->invalidate();

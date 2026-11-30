@@ -3,6 +3,8 @@
 //   flutter test test/api_contract_test.dart --dart-define=API_TEST_SERVER=http://127.0.0.1:8765
 // The website must be seeded with the demo data (php artisan migrate:fresh --seed) on a THROWAWAY database:
 // this test adds a member, a medicine, a glucose reading and a login.
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartmms/core/network/api_client.dart';
 import 'package:smartmms/core/network/api_exception.dart';
@@ -11,6 +13,7 @@ import 'package:smartmms/features/diabetes/diabetes_data.dart';
 import 'package:smartmms/features/logins/logins_data.dart';
 import 'package:smartmms/features/medicines/medicines_data.dart';
 import 'package:smartmms/features/members/members_data.dart';
+import 'package:smartmms/features/prescription/prescription_data.dart';
 import 'package:smartmms/models/models.dart';
 
 const server = String.fromEnvironment('API_TEST_SERVER');
@@ -195,6 +198,54 @@ void main() {
     await api.post('/push-tokens', {'token': 'contract-test-token', 'platform': 'android', 'locale': 'en'});
     await api.delete('/push-tokens', {'token': 'contract-test-token'});
     await api.delete('/push-tokens', {'token': 'never-registered'});
+  }, skip: server.isEmpty);
+
+  test('prescription scan (server with PRESCRIPTION_SCAN_DRIVER=fake): read, then add per compartment', () async {
+    // A tiny JPEG (the server checks the file really is an image).
+    final jpeg = base64Decode(
+      '/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=',
+    );
+    final members = await MembersRepository(api).list();
+    final member = members.firstWhere((m) => m.box != null);
+
+    final result = await PrescriptionRepository(api).scan(member.id, jpeg);
+    if (result.manual) {
+      markTestSkipped('Server scan is not in fake mode: ${result.problemCode}');
+      return;
+    }
+    expect(result.medicines.map((m) => m.name), containsAll(['Napa', 'Mixtard 30']));
+    expect(result.suggestedSlots['morning'], 1);
+    expect(result.warnings, isNotEmpty);
+
+    final napa = result.medicines.firstWhere((m) => m.name == 'Napa');
+    for (final m in result.medicines) {
+      m.include = identical(m, napa);
+    }
+    final plan = planAdditions(result.medicines, result.suggestedSlots);
+    expect(plan.length, 2, reason: '1+0+1 -> morning compartment + night compartment');
+
+    final repo = MedicinesRepository(api);
+    final ids = <int>[];
+    for (final item in plan) {
+      final created = await repo.create({
+        'member_id': member.id,
+        'name': napa.name,
+        'strength': napa.strength,
+        'kind': 'oral',
+        'slot': item.slot,
+        'times': [for (final t in item.times) defaultClock[t]],
+        'days': [0, 1, 2, 3, 4, 5, 6],
+        'dose_text': '${item.amount} tablet',
+        'meal': napa.meal,
+      });
+      expect(created.medicine.slot, item.slot);
+      ids.add(created.medicine.id);
+    }
+    final page = await repo.page(member.id);
+    expect(page.medicines.where((m) => m.name == 'Napa').map((m) => m.slot).toSet(), {1, member.box!.slotCount});
+    for (final id in ids) {
+      await repo.delete(id);
+    }
   }, skip: server.isEmpty);
 
   test('logout ends the token', () async {

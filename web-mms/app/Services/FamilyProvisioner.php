@@ -53,7 +53,7 @@ class FamilyProvisioner
      *
      * @return array{user: User, password: string} the plain temporary password is returned once, never stored
      */
-    public function createRelative(Family $family, string $name, string $email, ?string $password = null): array
+    public function createRelative(Family $family, string $name, string $email, ?string $password = null, ?int $memberId = null): array
     {
         $password = ($password === null || $password === '') ? TempPassword::generate() : $password;
 
@@ -63,6 +63,8 @@ class FamilyProvisioner
             'password' => $password,
             'role' => User::ROLE_FAMILY_USER,
             'family_id' => $family->id,
+            // A member login sees and manages only this member; null = the whole family.
+            'member_id' => $memberId,
             'active' => true,
             'must_change_password' => true,
         ]);

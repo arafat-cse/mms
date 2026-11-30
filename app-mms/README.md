@@ -17,6 +17,7 @@ The company admin area stays on the website.
 | More → Family logins (owner only) | `/logins` |
 | More → Profile, change password (forced while a temporary password is used) | `/profile` |
 | More → Language (বাংলা / English), Notifications status | — (app only) |
+| Add medicine → **Scan a prescription**: photo → medicines read → family checks → added per compartment | — (app only) |
 
 ## Folder layout
 

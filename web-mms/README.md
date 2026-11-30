@@ -75,6 +75,18 @@ The father's box token is always `DEMO_DEVICE_TOKEN_CHANGE_ME_0123456789ab`. The
 
 > Demo logins and the demo token are public. `DemoSeeder` **refuses to run when `APP_ENV=production`**. To start the demo again from zero: `php artisan migrate:fresh --seed`.
 
+### Roles (who sees what)
+
+| Login | Sees | Can do |
+|---|---|---|
+| Super admin (company) | company area: families, owners, contact, boxes, **counts only** | everything in the company area, plus the *Company logins* page (`/admin/logins`) |
+| Admin (company staff, role `admin`) | the same company pages, counts only | look; create families and boxes; approve / reject account requests. No edit, delete, switch off, reset, Wi-Fi, assign, token or test |
+| Family owner | the whole own family | everything in the family, makes the family logins |
+| Family login (whole family) | the whole own family | everything except logins, removing members and taking boxes away |
+| Member login (a family login for one member) | **only that member** | that member's medicines, times, box settings / test, glucose, history and profile |
+
+The company never sees medicines, doses, glucose or member details, and a family never sees another family. Make an admin with `php artisan smartmms:create-admin staff@example.com --role=admin` or on `/admin/logins`. When a member is deleted, its member logins are switched off.
+
 ## 3. Alternative: put the files into a fresh Laravel 11
 
 ```bash
@@ -276,3 +288,17 @@ How a box stays in step: when anything that matters to a box changes (a medicine
 | Admin can not log in | `php artisan smartmms:create-admin you@example.com --reset` |
 
 SmartMMS is a reminder and logging tool. It does not calculate or recommend insulin doses and is not a medical device. Follow your doctor's prescription.
+
+## Prescription scan (mobile app)
+
+The app can read a photo of a prescription and fill a review screen; nothing is added until the family checks it.
+The website reads the photo with Claude (Anthropic) and never stores it.
+
+```
+ANTHROPIC_API_KEY=sk-ant-...        # empty = scan off; the app then lets people type next to the photo
+PRESCRIPTION_SCAN_DRIVER=claude      # "fake" returns a sample prescription (try the app without a key)
+PRESCRIPTION_SCAN_MODEL=claude-opus-5-5
+PRESCRIPTION_SCAN_PER_HOUR=20        # scans per login per hour (each scan costs a few US cents)
+```
+
+Endpoint: `POST /api/v1/members/{member}/prescription-scan` (see `../app-mms/API.md`).

@@ -18,7 +18,7 @@ class GlucoseReadingPolicy
 
     public function view(User $user, GlucoseReading $reading): bool
     {
-        return $this->inSameFamily($user, $reading->member?->family_id);
+        return $this->seesMember($user, $reading->member_id, $reading->member?->family_id);
     }
 
     /**
@@ -26,16 +26,16 @@ class GlucoseReadingPolicy
      */
     public function create(User $user, Member $member): bool
     {
-        return $this->inSameFamily($user, $member->family_id);
+        return $this->seesMember($user, $member->id, $member->family_id);
     }
 
     public function update(User $user, GlucoseReading $reading): bool
     {
-        return $this->inSameFamily($user, $reading->member?->family_id);
+        return $this->seesMember($user, $reading->member_id, $reading->member?->family_id);
     }
 
     public function delete(User $user, GlucoseReading $reading): bool
     {
-        return $this->inSameFamily($user, $reading->member?->family_id);
+        return $this->seesMember($user, $reading->member_id, $reading->member?->family_id);
     }
 }

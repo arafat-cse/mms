@@ -6,8 +6,8 @@ use App\Models\User;
 use App\Policies\Concerns\ChecksFamily;
 
 /**
- * Who may manage the family's relative logins. Registered for the User model in AppServiceProvider.
- * Only the family owner, and only for family_user logins of the same family (never the owner, never self).
+ * Who may manage the family's logins. Registered for the User model in AppServiceProvider.
+ * The family owner, and only for family_user logins of that family (never the owner, never self).
  */
 class FamilyLoginPolicy
 {
@@ -15,12 +15,12 @@ class FamilyLoginPolicy
 
     public function viewAny(User $user): bool
     {
-        return $user->isFamilyOwner();
+        return $user->hasOwnerRights();
     }
 
     public function create(User $user): bool
     {
-        return $user->isFamilyOwner();
+        return $user->hasOwnerRights();
     }
 
     public function update(User $user, User $target): bool
@@ -35,7 +35,7 @@ class FamilyLoginPolicy
 
     private function manages(User $user, User $target): bool
     {
-        return $user->isFamilyOwner()
+        return $user->hasOwnerRights()
             && $target->isFamilyUser()
             && $user->isNot($target)
             && $this->inSameFamily($user, $target->family_id);

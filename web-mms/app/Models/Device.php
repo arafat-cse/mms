@@ -5,6 +5,7 @@ namespace App\Models;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Carbon\CarbonTimeZone;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -137,6 +138,15 @@ class Device extends Model
     public function family(): BelongsTo
     {
         return $this->belongsTo(Family::class);
+    }
+
+    /**
+     * Boxes this login may see: the boxes of its (current) family; for a member login only the own member's box.
+     */
+    public function scopeVisibleTo(Builder $query, User $user): Builder
+    {
+        return $query->where('devices.family_id', $user->currentFamilyId() ?? 0)
+            ->when($user->memberId(), fn (Builder $q, int $id) => $q->where('devices.member_id', $id));
     }
 
     public function member(): BelongsTo

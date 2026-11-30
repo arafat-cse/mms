@@ -29,7 +29,7 @@ class BoardController extends Controller
     public function __invoke(Request $request, TodayDoses $today, BoardAlerts $alerts): JsonResponse
     {
         $members = Member::query()
-            ->where('family_id', $request->user()->family_id)
+            ->visibleTo($request->user())
             ->with('device')
             ->orderBy('id')
             ->get();

@@ -15,7 +15,7 @@ class UpdateMedicineRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->isFamilyMember() === true;
+        return $this->user()?->canUseFamilyArea() === true;
     }
 
     private function medicine(): Medicine

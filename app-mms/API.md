@@ -19,7 +19,7 @@ Only **family logins** (`family_owner`, `family_user`) can use it. The company a
 | 401 | `{ "message": "...", "code": "account_disabled" }` | Login or family switched off (its tokens are deleted) |
 | 401 | `{ "message": "Your password was changed. Please log in again.", "code": "password_changed" }` | The password was changed or reset (on the website, by the owner or by the company) after this app logged in. The token is deleted; show the login screen |
 | 403 | `{ "message": "...", "code": "must_change_password" }` | Temporary password still in use. Allowed: `GET /me`, `PUT /me/password`, `POST /auth/logout` |
-| 403 | `{ "message": "..." }` | Not allowed (other family, owner-only action, company login) |
+| 403 | `{ "message": "..." }` | Not allowed (other family, another member for a member login, owner-only action, company login) |
 | 404 | `{ "message": "Not found." }` | |
 | 422 | `{ "message": "...", "errors": { "field": ["text"] } }` | Validation; field names are the request field names |
 | 429 | `{ "message": "Too many attempts..." }` | Throttle |
@@ -28,10 +28,12 @@ Only **family logins** (`family_owner`, `family_user`) can use it. The company a
 
 ```jsonc
 // User
-{ "id": 1, "name": "Karim", "email": "owner@x.com", "role": "family_owner", "is_owner": true, "must_change_password": false }
+{ "id": 1, "name": "Karim", "email": "owner@x.com", "role": "family_owner", "is_owner": true, "must_change_password": false,
+  "member_id": null,                 // Phase 18: set = member login (sees only this member); null = whole family
+  "member": null }                   // member login: { "id": 4, "name": "Rahim", "color": "#006699" }
 
 // Family
-{ "id": 1, "name": "Rahman Family", "has_diabetic_member": true }
+{ "id": 1, "name": "Rahman Family", "has_diabetic_member": true }   // member login: only whether its own member is diabetic
 
 // BoxBrief
 { "id": 3, "serial": "SMMS-0001", "name": "Father's box", "slot_count": 4,
@@ -90,7 +92,9 @@ BoxBrief + {
 
 // Login (family logins page)
 { "id": 7, "name": "Rina", "email": "rina@x.com", "role": "family_user", "is_owner": false,
-  "active": true, "must_change_password": true, "created_at": "…Z" }
+  "active": true, "must_change_password": true,
+  "member_id": 4, "member": { "id": 4, "name": "Rahim", "color": "#006699" },   // null / null = whole family
+  "created_at": "…Z" }
 ```
 
 ## Endpoints
@@ -175,11 +179,23 @@ BoxBrief + {
 | Method | Path | Response |
 |---|---|---|
 | GET | `/logins` | `[Login]` |
-| POST | `/logins` | `name, email, password?` → 201 `{ login, temporary_password, message }` |
+| POST | `/logins` | `name, email, password?, member_id?` → 201 `{ login, temporary_password, message }`. `member_id` empty = whole-family login; a member of the own family = member login (another family's member → 422 `errors.member_id`) |
 | PATCH | `/logins/{id}/toggle` | `Login` (switching off deletes their tokens) |
 | POST | `/logins/{id}/reset-password` | `{ login, temporary_password, message }` (deletes their tokens) |
 
 ---
+
+## Member logins — added in Phase 18
+
+A member login is a `family_user` with `user.member_id` set (see `/me`, `/auth/login`). It sees and manages **only that member**:
+- Lists (`/board`, `/members`, `/medicines`, `/boxes`, `/history`, `/diabetes`) contain only that member / its box.
+- Every route for another member, its medicines, times, box, glucose, history (`?member=`), compartments, form options or prescription scan → **403**.
+- Allowed for the own member: medicines and times (all actions), box settings and test, glucose, `PUT /members/{own id}` (box is kept as is; `device_id` is ignored).
+- Not allowed (403): `POST /members`, `DELETE /members/{id}`, `GET /members/form-options` without `member`, all `/logins` routes, `PATCH /boxes/{id}/assign` and `/unassign`.
+- Push alerts reach a member login only for its own member / box.
+- When the owner deletes the member, its member logins are switched off (their app tokens stop working).
+
+The app should hide add/remove member, family logins and give/take box for a member login. Company logins (super admin, admin) can never use this API.
 
 ## Language (Bangla / English)  — added in Phase 15
 
@@ -214,3 +230,39 @@ Examples (en / bn):
 - missed: "Missed dose" / "ওষুধ খাওয়া হয়নি" — "Karim did not take Metformin 500 mg at 08:00 (compartment 1)." / "করিম ০৮:০০-এর Metformin 500 mg খাননি (খোপ ১)।"
 - temperature: "Storage temperature alarm" / "তাপমাত্রা সতর্কতা" — "Karim's box: 12.5 °C, safe range 2–8 °C."
 - offline: "Box is offline" / "বক্স অফলাইন" — "Karim's box has not connected for 1 hour. Reminders may not reach it."
+
+---
+
+## Prescription scan — added in Phase 17
+
+`POST /members/{member}/prescription-scan` — `multipart/form-data` with `photo` (JPEG / PNG / WebP, ≤ 10 MB; the app sends ≤ 1600 px JPEG). Throttled (20 per hour per login by default). Only a member of the caller's own family (403 otherwise). **Nothing is saved**: the result fills the app's review screen; medicines are added afterwards with `POST /medicines`.
+
+200 →
+```jsonc
+{ "medicines": [ {
+    "name": "Napa", "strength": "500 mg",
+    "form": "tablet",            // tablet|capsule|syrup|suspension|injection|insulin|drops|inhaler|cream|powder|other
+    "insulin_type": "not_insulin", // rapid|short|intermediate|long|mixed|unknown|not_insulin
+    "doses": [ { "time": "morning", "amount": "1", "unit": "tablet" }, { "time": "night", "amount": "½", "unit": "tablet" } ],
+                                 // time: morning|noon|evening|night (in that order, each at most once)
+                                 // unit: tablet|capsule|ml|teaspoon|units|drops|puffs|sachet|other
+    "meal": "after_meal",        // any|before_meal|after_meal
+    "duration_days": 7,          // 0 = not written
+    "ongoing": false,            // "চলবে" / continue
+    "confidence": "high",        // high|medium|low (low = show "check this")
+    "raw_text": "Tab. Napa 500mg 1+0+1 খাবার পরে ৭ দিন",
+    "note": ""                   // short English remark from the reader, may be empty
+  } ],
+  "suggested_slots": { "morning": 1, "noon": 2, "evening": 3, "night": 4 },  // {} when the member has no box
+  "warnings": [ "Check every medicine against the prescription before adding. …" ] }   // translated
+```
+
+Errors (all with `message` translated and `suggested_slots`, so the app can still offer typing next to the photo):
+
+| HTTP | `code` | When |
+|---|---|---|
+| 503 | `scan_not_configured` | No AI key on the server → app opens the review screen in manual mode |
+| 502 | `scan_failed` | Reader busy / failed |
+| 422 | `not_a_prescription` | The photo is not a prescription |
+| 422 | (validation, `errors.photo`) | Missing / wrong type / too large |
+| 429 | | Too many scans |

@@ -26,6 +26,9 @@ class UserResource extends JsonResource
             'role' => $this->role,
             'is_owner' => $this->isFamilyOwner(),
             'must_change_password' => (bool) $this->must_change_password,
+            // Member login: sees and manages only this member. null = the whole family.
+            'member_id' => $this->member_id,
+            'member' => self::memberBrief($this->resource),
         ];
     }
 
@@ -44,7 +47,21 @@ class UserResource extends JsonResource
             'is_owner' => $user->isFamilyOwner(),
             'active' => (bool) $user->active,
             'must_change_password' => (bool) $user->must_change_password,
+            'member_id' => $user->member_id,
+            'member' => self::memberBrief($user),
             'created_at' => ApiFormat::utc($user->created_at),
         ];
+    }
+
+    /**
+     * @return array{id: int, name: string, color: ?string}|null
+     */
+    private static function memberBrief(User $user): ?array
+    {
+        if ($user->member_id === null || $user->member === null) {
+            return null;
+        }
+
+        return ['id' => $user->member->id, 'name' => $user->member->name, 'color' => $user->member->color];
     }
 }

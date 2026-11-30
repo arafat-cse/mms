@@ -100,7 +100,7 @@ class PushAlerts
                 $data['device_id'] = (string) $member->device->id;
             }
 
-            $counts['sent'] += $this->push($member->family, $data, fn (string $locale) => $this->missedText($member, $fresh, $locale));
+            $counts['sent'] += $this->push($member->family, $data, fn (string $locale) => $this->missedText($member, $fresh, $locale), $member->id);
         }
     }
 
@@ -187,7 +187,7 @@ class PushAlerts
                     ], $locale);
 
                 return [__('push.temperature_title', [], $locale), $body];
-            });
+            }, $device->member_id);
         }
     }
 
@@ -239,7 +239,7 @@ class PushAlerts
                     'box' => $this->boxName($device, $locale),
                     'duration' => trans_choice('push.hours', $hours, ['count' => $count], $locale),
                 ], $locale)];
-            });
+            }, $device->member_id);
         }
     }
 
@@ -262,16 +262,22 @@ class PushAlerts
 
     /**
      * Send to every phone of the family, each in its own language. Returns the number of phones reached.
+     * A member login only gets alerts about its own member (or that member's box).
      *
      * @param  array<string, string>  $data
      * @param  callable(string): array{0: string, 1: string}  $text
      */
-    private function push(Family $family, array $data, callable $text): int
+    private function push(Family $family, array $data, callable $text, ?int $memberId = null): int
     {
         $texts = [];
         $reached = 0;
 
         foreach ($this->recipientsOf($family) as $token) {
+            $only = $token->user->memberId();
+            if ($only !== null && $only !== $memberId) {
+                continue;
+            }
+
             $locale = $token->locale === 'bn' ? 'bn' : 'en';
             $texts[$locale] ??= $text($locale);
             [$title, $body] = $texts[$locale];

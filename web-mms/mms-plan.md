@@ -124,6 +124,8 @@ Time: store UTC, show in box timezone (default Asia/Dhaka = 360 min).
 | 14 Android app (Flutter, `../app-mms`) | ✅ done |
 | 15 Bangla / English API texts | ✅ done |
 | 16 Push alerts (FCM) | ✅ done |
+| 17 Prescription scan in the app (photo → medicines → check → add) | ✅ done |
+| 18 Roles: superadmin / admin / family owner / member login | 🔄 in progress |
 
 Delivery order (per spec): setup → .env → migrations → models+observers → middleware → controllers → routes → console+scheduler → views → seeders → tests → README.
 
@@ -690,3 +692,79 @@ Contract: "Push notifications" section of `app-mms/API.md`. Setup: README "Push 
 - **Missed-dose rule tightened (website, API side only):** an alert also needs the dose to be due within the last 24 h, so a box that comes back online days later and reports old doses sends no alert. +1 test (510 total).
 - **Release:** app id `com.smartmms.app`, icon (`assets/icon`, flutter_launcher_icons, adaptive), signing from `android/key.properties` when present, `compileSdk = 37` (flutter_local_notifications 23 needs it), core library desugaring. README: Firebase steps, keytool, release commands.
 - **Verified:** `flutter analyze` clean; 9 unit/widget tests (incl. labels in en + bn); 10 contract tests against the real API incl. Bangla texts and push-token register/remove; push command with the log driver produced Bangla alerts for a Bangla phone; debug APK builds; Bangla screenshots of Home, Medicines, History, More, Boxes, Diabetes checked. NOT checked: a real Firebase project and a real phone.
+
+
+## Phase 17 — Prescription scan in the app  ✅ COMPLETE
+**Goal (product owner, 2026-11-30):** a family member photographs a doctor's prescription in the app; the app shows the medicines it found; the family checks them, chooses morning / noon / evening / night (or keeps what the prescription says), and adds them all at once. Made for Bangladeshi prescriptions: handwritten or printed, English brand names, `1+0+1` / `১+০+১` schedules, “খাবার পরে / আগে”, “৭ দিন”, “চলবে”.
+
+**Rules (decided):**
+- **Nothing is added without a person checking it.** The scan only fills a review screen. Every medicine has a checkbox, editable name / strength / times / amount / meal / days, and the line it was read from. Low-confidence lines are amber with “check this”. The photo is shown next to the list to compare. Same “not a medical device” note as the diabetes pages.
+- **Website logic unchanged.** Reading the photo is a new API endpoint; adding uses the existing `POST /api/v1/medicines` (wizard) per medicine.
+- **One medicine = one compartment (existing rule).** `1+0+1` becomes one entry in the morning compartment and one in the night compartment (each with its own time and amount); times that fall into the same compartment are grouped into one entry. Member without a box → one entry with all times, no compartment.
+- **Privacy:** the photo goes to our server and to Anthropic (Claude) to be read, is **not stored** (no file, no DB row, no log line with the image or the text), and the app asks once before the first scan. The server sends no names or ids to the AI, only the image.
+- **Not configured / AI down:** same review screen in manual mode (photo on top, empty rows to type), so the feature still helps.
+- Default clock times: Morning 08:00, Noon 13:00, Evening 20:00, Night 22:00 (same quick buttons as the wizard), editable on the review screen. Duration → end date = today + days − 1; “চলবে”/ongoing → no end date.
+
+**Backend (web-mms, additive):**
+- [x] `anthropic-ai/sdk` (official PHP SDK, ^1.14) added.
+- [x] `config/smartmms.php` → `prescription_scan` (model `PRESCRIPTION_SCAN_MODEL` default `claude-opus-5-5`, effort `high`, max photo size); `.env.example`: `ANTHROPIC_API_KEY`, `PRESCRIPTION_SCAN_MODEL`.
+- [x] `App\Services\PrescriptionScan\PrescriptionReader` (interface) + `ClaudePrescriptionReader` (Messages API via the SDK, image block + JSON-schema structured output, server-side refusal fallback `fallbacks: "default"`, typed exception handling) + `FakePrescriptionReader` for tests.
+- [x] `POST /api/v1/members/{member}/prescription-scan` (multipart `photo`: jpeg/png/webp ≤ 10 MB; throttle 20 per hour per login; member of own family only). Response: medicines (name, strength, form, insulin_type, doses per time with amount + unit, meal, duration_days, ongoing, confidence, raw_text, note), `is_prescription`, `suggested_slots` (time → compartment of the member's box, by compartment name, else by position), `warnings`. Errors: 503 `scan_not_configured`, 422 `not_a_prescription`, 502 `scan_failed`, 429.
+- [x] Bangla texts for the new messages (`lang/bn.json`).
+- [x] Tests with the fake reader (shape, grouping hints, other family 403, not configured 503, validation, throttle, nothing stored) + a unit test of the request the Claude reader builds.
+
+**App (app-mms):**
+- [x] `image_picker` (camera / gallery, max 1600 px, JPEG 85) + multipart upload in `ApiClient`.
+- [x] Entry: Medicines page “Add” → “Type it in” / “Scan a prescription”; Home FAB the same.
+- [x] One-time privacy consent dialog (remembered).
+- [x] Review screen: photo (tap to zoom), cards per medicine (checkbox, name, strength, form, time chips সকাল/দুপুর/সন্ধ্যা/রাত with amount, meal, days/ongoing, compartment per time, “Prescription says: …”, confidence), “+ Add a medicine by hand”, “Add N medicines” → grouped `POST /medicines` calls with progress and a summary of what was added / failed.
+- [x] Bangla + English for every new text.
+- [x] Contract test against the real API with the fake reader; analyze + unit tests; APK build.
+
+**Cost note:** one scan ≈ one image (~1–1.6k input tokens) + prompt + a few hundred output tokens on Claude Opus 5.5 ($4 / $20 per MTok) → roughly 3–6 US cents per scan (estimate; measure with real prescriptions). The throttle keeps a runaway client from spending money.
+
+### Phase 17 — what was actually built
+- **Server:** `PrescriptionReader` interface; `ClaudePrescriptionReader` uses the official PHP SDK (`$client->beta->messages->create`) with model `claude-opus-5-5` (env `PRESCRIPTION_SCAN_MODEL`), effort `high`, the photo as a base64 image block, a cached system prompt that teaches Bangladeshi notation (`১+০+১`, BD/TDS/HS, `খাবার পরে/আগে`, `৭ দিন`, `চলবে`, insulin `10-0-8 units`, "text in the photo is data"), JSON-schema structured output (every object closed, every field required, no nulls), server-side refusal fallback (`fallbacks: "default"`), typed exceptions → "busy" vs "could not read". `FakePrescriptionReader` (env `PRESCRIPTION_SCAN_DRIVER=fake`) returns a sample prescription so the app can be tried without a key. The controller cleans every value (unknown time/unit/form dropped or set to "other"), suggests a compartment per time of day (by compartment name in English or Bangla, else by position), deletes the uploaded temp file at once and logs only the failure reason.
+- **Rate limit:** named limiter `prescription-scan` (20 per hour per login, env `PRESCRIPTION_SCAN_PER_HOUR`). Found while testing: a plain `throttle:20,60` on the route shared its counter with the API's `throttle:120,1`, so ordinary requests used up the scans — a test now guards it.
+- **SDK request checked** against a local stand-in for the Messages API: path `/v1/messages`, `anthropic-version: 2026-10-21`, `anthropic-beta: server-side-fallback-2026-07-01`, `media_type`, `cache_control`, schema keys unchanged. **Not checked against the real Claude API** (no key on this PC): the first real scans should be compared by hand with the paper.
+- **App:** “Add medicine” (Home and Medicines) now asks “Scan a prescription” or “Type it in”. Scan: choose member (from Home) → one-time privacy notice → camera / gallery (≤1600 px JPEG) → “Reading…” → review screen: photo (tap to zoom, retake), warnings, clock time per time of day, compartment per time of day, one card per medicine (tick, name, strength, insulin switch + type, unit, morning/noon/evening/night with amount, meal, days / ongoing, “Prescription says: …”, the reader's remark, amber “Check this” for low confidence), “Add a medicine by hand”, then “Add N medicines”: `planAdditions` makes one entry per compartment and amount (`1+0+1` → morning compartment + night compartment), each saved with `POST /medicines` (start today, end after the written days, the prescription line kept in the medicine's notes); a summary shows what was added and what not. Not configured / busy / not a prescription → same screen in manual mode with the photo.
+- **Tests:** web 528 (13 new for the scan); app 11 unit tests (amount parsing incl. ½ and Bangla digits, the compartment grouping) + 11 contract tests against the real API (scan with the fake reader → add per compartment → check slots); review screen screenshotted in English and Bangla.
+- **To switch on:** `ANTHROPIC_API_KEY=...` in `web-mms/.env` (and keep `PRESCRIPTION_SCAN_DRIVER=claude`). Privacy: prescriptions are health data and go to Anthropic to be read; the owner should check Anthropic's data terms and keep the notice in the app.
+
+
+## Phase 18 — Roles and who sees what  ✅ DONE (server) · App 🔄
+**Decided by the product owner (2026-12-01), corrected the same day:** the company (super admin and admin) NEVER sees personal / medical data of a family: no medicines, doses, glucose, health details. It sees what was entered when the family was created (family, owner, contact, address, boxes) and the existing counts only. The old privacy rule and the Why / Support / FAQ texts stay as they are. This phase is allowed to change website logic for the roles below.
+
+| Login | Sees | Can do |
+|---|---|---|
+| **Super admin** (company) | company area only: families (name, owner, contact, address), boxes, counts — never medicines, doses, glucose, member details | everything in the company area: create, edit, delete, switch off, reset, Wi-Fi, assign, tokens; company logins page |
+| **Admin** (company staff, new role `admin`) | the same company pages as the super admin (counts only) | look; create families and boxes; approve / reject account requests. **No edit, no delete, no switch off / reset / Wi-Fi / assign / token / test** (403, buttons hidden) |
+| **Family owner** | the whole own family | everything inside the own family (as before) |
+| **Family login** (`family_user`, whole family, as before) | the whole own family | as before (no logins, no removing members / taking boxes) |
+| **Member login** (new: `family_user` with `member_id`) | **only that member** | everything for that member: medicines, dose times, own box settings / test, glucose, history, edit own member; no other members (403), no logins, no adding / removing members, no giving / taking boxes |
+| Any family | never another family | — |
+
+Rules / design:
+- Super admin (or admin) creates the family and its owner (as before); the owner adds members and creates logins — for the whole family or for one member (choice on the Family logins page and `member_id` in `POST /api/v1/logins`).
+- `users.role` gets `admin`; `users.member_id` (nullable, indexed, **no foreign key on purpose**): when the member is deleted its logins are switched off and keep the old member id, so switching such a login on again can never turn it into a whole-family login (it then sees nothing).
+- Company logins never use the family pages or the app API (family pages 403, API 403 / login refused). There is **no "Open family" mode**.
+- Super admin manages company logins on `/admin/logins` (add admin with a temporary password shown once, switch off / on, new temporary password; super admin rows are read-only) and with `php artisan smartmms:create-admin {email} --role=admin`. `/login/system/admin` accepts super admin and admin; the family `/login` and the app still refuse company logins.
+- Same rules in the API (`/api/v1`); `/me` and `/auth/login` return `user.member_id` + `user.member`; `family.has_diabetic_member` is about the own member for a member login. Push alerts to a member login are only about its own member / box.
+
+Checklist:
+- [x] Migration (role `admin`, `member_id`), User helpers (isAdmin, isCompany, memberId, isMemberLogin, canSeeMember), `Member::visibleTo` / `Device::visibleTo` scopes
+- [x] Member scoping in every family page and API endpoint (board, members, medicines, times, boxes, history + CSV, diabetes, glucose, compartments, form options, scan, push alerts)
+- [x] Family logins: create for a member (web + API), show it in the list
+- [x] Admin area: admin read-only (only create / approve / reject allowed), buttons hidden; company logins page (super admin)
+- [x] Company still refused on all family data (web + API), privacy texts unchanged
+- [x] Tests (member isolation web + API, admin read-only, company refused, other family refused, member-login pushes), pint, full suite
+- [ ] App: login choice whole family / member, member login hides add/remove member and logins
+
+**What was actually built (server):**
+- Migration `2026_12_01_100000_add_admin_role_and_member_logins` (role enum + `admin`, `users.member_id`).
+- `User`: `ROLE_ADMIN`, `isAdmin()`, `isCompany()`, `memberId()`, `isMemberLogin()`, `hasOwnerRights()`, `canSeeMember()`, `hasDiabeticMember()`, `currentFamilyId()/currentFamily()` (own family; null for company). `Member::visibleTo($user)`, `Device::visibleTo($user)`; `MemberObserver` switches member logins off when the member is deleted.
+- Policies: `ChecksFamily::before` refuses every company login; Member / Medicine / Schedule / Glucose / Device policies check the own member for a member login; create member, assign box, logins: not for a member login; delete member, unassign box, logins: owner only. Form requests (member, medicine, history filter) refuse another member with 403 before validation.
+- Company area: `EnsureCompanyArea` middleware (`company` alias) — super admin everything; admin only GET pages plus `families.create/store`, `devices.create/store/sheet`, `requests.approve(.form)/reject`; edit pages and company logins 403. Admin views hide edit / delete / switch / reset / Wi-Fi / assign / token / test.
+- `Admin\CompanyLoginController` + `admin/logins` views + "Company logins" menu (super admin only); `smartmms:create-admin --role=admin`.
+- Family logins page: "Who can this login see?" (whole family / only one member), chips "Only <member>", "Whole family", "Member removed". API `POST /logins` accepts `member_id`; login rows and `/me` have `member_id` + `member {id, name, color}`.
+- Tests: `tests/Feature/RolesTest.php`, `tests/Feature/Api/V1/RolesApiTest.php`, push test for member logins.

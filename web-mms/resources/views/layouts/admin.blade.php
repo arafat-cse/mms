@@ -16,6 +16,10 @@
     @include('partials.nav-link', ['route' => 'admin.devices.index', 'match' => 'admin.devices.*', 'icon' => '📦', 'label' => 'Boxes (inventory)'])
     @include('partials.nav-link', ['route' => 'admin.activity.index', 'match' => 'admin.activity.*', 'icon' => '📝', 'label' => 'Activity log'])
 
+    @if (auth()->user()->isSuperAdmin())
+        @include('partials.nav-link', ['route' => 'admin.logins.index', 'match' => 'admin.logins.*', 'icon' => '🔑', 'label' => 'Company logins'])
+    @endif
+
     <div class="px-3 pb-1 pt-4 text-xs font-semibold uppercase tracking-wide text-white/60">Account</div>
     @include('partials.nav-link', ['route' => 'profile.edit', 'match' => 'profile.*', 'icon' => '👤', 'label' => 'Profile'])
 @endsection

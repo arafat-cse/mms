@@ -25,6 +25,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias([
             'role' => EnsureRole::class,
+            'company' => \App\Http\Middleware\EnsureCompanyArea::class,
             'active' => EnsureActiveUser::class,
             'must.change.password' => ForcePasswordChange::class,
             'device.token' => DeviceTokenAuth::class,

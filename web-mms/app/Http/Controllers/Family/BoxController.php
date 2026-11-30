@@ -23,7 +23,7 @@ class BoxController extends Controller
         $this->authorize('viewAny', Device::class);
 
         $boxes = Device::query()
-            ->where('family_id', $request->user()->family_id)
+            ->visibleTo($request->user())
             ->with('member')
             ->orderBy('serial')
             ->get();
@@ -66,7 +66,7 @@ class BoxController extends Controller
         $data = $request->validate([
             'member_id' => [
                 'required', 'integer',
-                Rule::exists('members', 'id')->where('family_id', $request->user()->family_id),
+                Rule::exists('members', 'id')->where('family_id', $request->user()->currentFamilyId()),
             ],
         ], [
             'member_id.required' => 'Please choose who gets this box.',
@@ -121,8 +121,12 @@ class BoxController extends Controller
      */
     private function membersWithoutBox(Request $request)
     {
+        if ($request->user()->isMemberLogin()) {
+            return Member::query()->whereKey(0)->get(); // a member login cannot give boxes away
+        }
+
         return Member::query()
-            ->where('family_id', $request->user()->family_id)
+            ->visibleTo($request->user())
             ->whereDoesntHave('device')
             ->orderBy('id')
             ->get();

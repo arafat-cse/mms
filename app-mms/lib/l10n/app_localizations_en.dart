@@ -1294,6 +1294,199 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createLogin => 'Create login';
 
   @override
+  String get scanPrescription => 'Scan a prescription';
+
+  @override
+  String get typeItIn => 'Type it in';
+
+  @override
+  String get addMedicineHow => 'How do you want to add?';
+
+  @override
+  String get scanSubtitle =>
+      'Take a photo. The app reads the medicines, you check them.';
+
+  @override
+  String get typeSubtitle => 'Step by step, one medicine at a time.';
+
+  @override
+  String get scanWhose => 'Whose prescription is it?';
+
+  @override
+  String get takePhoto => 'Take a photo';
+
+  @override
+  String get chooseFromGallery => 'Choose from gallery';
+
+  @override
+  String get photoTips =>
+      'Lay the prescription flat in good light, with the whole page in the photo.';
+
+  @override
+  String get readingPrescription => 'Reading the prescription…';
+
+  @override
+  String get readingTakesTime => 'This can take up to a minute.';
+
+  @override
+  String get scanConsentTitle => 'Before the first scan';
+
+  @override
+  String get scanConsentText =>
+      'The photo is sent to the SmartMMS website and read by an AI service (Claude, by Anthropic). The photo is not stored. Nothing is added until you check it.';
+
+  @override
+  String get iUnderstand => 'I understand';
+
+  @override
+  String get checkTitle => 'Check the medicines';
+
+  @override
+  String get checkEvery =>
+      'Check every medicine against the prescription before adding. SmartMMS can misread handwriting.';
+
+  @override
+  String prescriptionSays(String text) {
+    return 'Prescription says: $text';
+  }
+
+  @override
+  String get checkThis => 'Check this';
+
+  @override
+  String get noMedicinesFound =>
+      'No medicines found. Add them by hand while looking at the photo.';
+
+  @override
+  String get addByHand => 'Add a medicine by hand';
+
+  @override
+  String get timesOfDay => 'Clock times';
+
+  @override
+  String get compartmentsTitle => 'Compartment for each time';
+
+  @override
+  String get amount => 'Amount';
+
+  @override
+  String get unitLabel => 'Unit';
+
+  @override
+  String get unitTablet => 'tablet';
+
+  @override
+  String get unitCapsule => 'capsule';
+
+  @override
+  String get unitMl => 'ml';
+
+  @override
+  String get unitTeaspoon => 'teaspoon';
+
+  @override
+  String get unitUnits => 'units';
+
+  @override
+  String get unitDrops => 'drops';
+
+  @override
+  String get unitPuffs => 'puffs';
+
+  @override
+  String get unitSachet => 'sachet';
+
+  @override
+  String get unitOther => 'dose';
+
+  @override
+  String get durationDays => 'How many days';
+
+  @override
+  String get ongoingLabel => 'Ongoing (চলবে)';
+
+  @override
+  String get insulinUnknown => 'Not sure';
+
+  @override
+  String addNMedicines(String n) {
+    return 'Add $n medicines';
+  }
+
+  @override
+  String get addingMedicines => 'Adding medicines…';
+
+  @override
+  String addedResult(String n) {
+    return 'Added: $n';
+  }
+
+  @override
+  String get notAddedResult => 'Not added:';
+
+  @override
+  String get nothingSelected => 'Choose at least one medicine.';
+
+  @override
+  String get typeNameForAll => 'Type the name of every chosen medicine.';
+
+  @override
+  String chooseTimeFor(String name) {
+    return '$name: choose at least one time of day.';
+  }
+
+  @override
+  String typeAmountFor(String name) {
+    return '$name: type the amount for every chosen time.';
+  }
+
+  @override
+  String insulinUnitsFor(String name) {
+    return '$name: insulin amounts must be numbers of units.';
+  }
+
+  @override
+  String chooseInsulinFor(String name) {
+    return '$name: choose the insulin type.';
+  }
+
+  @override
+  String get tapToZoom => 'Tap the photo to zoom';
+
+  @override
+  String get retakePhoto => 'Take another photo';
+
+  @override
+  String get isInsulin => 'This is insulin';
+
+  @override
+  String get startsToday =>
+      'Starts today. With days written, it ends by itself.';
+
+  @override
+  String get memberLogin => 'Member login';
+
+  @override
+  String get loginFor => 'This login is for';
+
+  @override
+  String get wholeFamily => 'The whole family';
+
+  @override
+  String onlyOneMember(String name) {
+    return 'Only $name (sees and manages only their own medicines)';
+  }
+
+  @override
+  String get loginForMemberHelp =>
+      'A member login sees and manages only that member. It cannot see other members or add logins.';
+
+  @override
+  String forMember(String name) {
+    return 'For $name';
+  }
+
+  @override
   String get yourName => 'Your name';
 
   @override

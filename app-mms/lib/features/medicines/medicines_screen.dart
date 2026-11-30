@@ -9,6 +9,7 @@ import '../../core/widgets/common.dart';
 import '../../models/models.dart';
 import '../boxes/boxes_data.dart';
 import '../members/members_data.dart';
+import '../prescription/add_medicine_choice.dart';
 import 'medicines_data.dart';
 
 /// Medicines of one member at a time (coloured member pills on top), like the website.
@@ -44,7 +45,7 @@ class _MedicinesScreenState extends ConsumerState<MedicinesScreen> {
         data: (p) => p.member == null
             ? null
             : FloatingActionButton.extended(
-                onPressed: () => context.push('/medicine/new?member=${p.member!.id}'),
+                onPressed: () => showAddMedicineChoice(context, memberId: p.member!.id),
                 icon: const Icon(Icons.add),
                 label: Text(context.l.addFor(p.member!.name)),
               ),
@@ -127,7 +128,7 @@ class _MedicinesBody extends ConsumerWidget {
             icon: Icons.medication_outlined,
             title: l.noMedicinesFor(member.name),
             action: FilledButton(
-              onPressed: () => context.push('/medicine/new?member=${member.id}'),
+              onPressed: () => showAddMedicineChoice(context, memberId: member.id),
               child: Text(l.addMedicine),
             ),
           ),

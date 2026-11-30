@@ -37,6 +37,9 @@ class AuthState {
   bool get mustChangePassword => user?.mustChangePassword ?? false;
   bool get isOwner => user?.isOwner ?? false;
 
+  /// A login that sees only one member (no adding/removing members, no logins).
+  bool get isMemberLogin => user?.isMemberLogin ?? false;
+
   AuthState copyWith({User? user, Family? family}) => AuthState(
         status: status,
         user: user ?? this.user,
@@ -153,6 +156,8 @@ class AuthController extends Notifier<AuthState> {
         role: user.role,
         isOwner: user.isOwner,
         mustChangePassword: true,
+        memberId: user.memberId,
+        memberName: user.memberName,
       ),
     );
   }

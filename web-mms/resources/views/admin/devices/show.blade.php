@@ -22,7 +22,9 @@
     @endif
 
     <div class="mb-4 flex flex-wrap gap-2">
-        <x-btn :href="route('admin.devices.edit', $device)" variant="secondary" size="sm">Edit details</x-btn>
+        @if (auth()->user()->isSuperAdmin())
+            <x-btn :href="route('admin.devices.edit', $device)" variant="secondary" size="sm">Edit details</x-btn>
+        @endif
         <x-btn :href="route('admin.devices.index')" variant="ghost" size="sm">All boxes</x-btn>
     </div>
 
@@ -64,10 +66,12 @@
             @endif
 
             <div class="mt-4 flex flex-wrap items-center gap-2">
+                @if (auth()->user()->isSuperAdmin())
                 <form method="POST" action="{{ route('admin.devices.test', $device) }}">
                     @csrf
                     <x-btn type="submit" variant="secondary" size="sm">Test box</x-btn>
                 </form>
+                @endif
                 @if ($device->pending_command === 'test')
                     <x-chip tone="blue">Test is waiting for the box</x-chip>
                 @endif
@@ -87,6 +91,7 @@
                     Moving a box to another family removes it from its member.
                 </p>
 
+                @if (auth()->user()->isSuperAdmin())
                 <form method="POST" action="{{ route('admin.devices.assign', $device) }}" class="mt-3 space-y-3">
                     @csrf
                     @method('PATCH')
@@ -94,8 +99,10 @@
                              :options="$families->pluck('name', 'id')->all()" />
                     <x-btn type="submit" size="sm">Save</x-btn>
                 </form>
+                @endif
             </div>
 
+            @if (auth()->user()->isSuperAdmin())
             <div class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
                 <h2 class="text-lg font-bold text-brand">Token and setup sheet</h2>
                 <p class="mt-1 text-sm text-slate-500">
@@ -121,6 +128,7 @@
                     <x-btn type="submit" variant="danger" size="sm">Delete this box</x-btn>
                 </form>
             </div>
+            @endif
         </section>
     </div>
 @endsection

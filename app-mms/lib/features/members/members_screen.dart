@@ -16,16 +16,20 @@ class MembersScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final members = ref.watch(membersProvider);
-    final isOwner = ref.watch(authProvider).isOwner;
+    final auth = ref.watch(authProvider);
+    final isOwner = auth.isOwner;
     final l = context.l;
 
     return Scaffold(
       appBar: AppBar(title: Text(l.navMembers)),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.push('/members/new'),
-        icon: const Icon(Icons.person_add_alt),
-        label: Text(l.addMember),
-      ),
+      // A member login manages only its own member: no adding members.
+      floatingActionButton: auth.isMemberLogin
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: () => context.push('/members/new'),
+              icon: const Icon(Icons.person_add_alt),
+              label: Text(l.addMember),
+            ),
       body: AsyncView<List<Member>>(
         value: members,
         onRetry: () => ref.invalidate(membersProvider),

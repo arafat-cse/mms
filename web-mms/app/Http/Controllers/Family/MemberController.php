@@ -20,7 +20,7 @@ class MemberController extends Controller
         $this->authorize('viewAny', Member::class);
 
         $members = Member::query()
-            ->where('family_id', $request->user()->family_id)
+            ->visibleTo($request->user())
             ->with('device')
             ->orderBy('id')
             ->get();
@@ -45,7 +45,7 @@ class MemberController extends Controller
 
         $member = DB::transaction(function () use ($request) {
             $member = new Member($this->attributes($request));
-            $member->family_id = $request->user()->family_id;
+            $member->family_id = $request->user()->currentFamilyId();
             $member->save();
 
             $this->syncBox($request, $member);
@@ -103,8 +103,13 @@ class MemberController extends Controller
      */
     private function availableBoxes(Request $request, ?Member $member)
     {
+        // A member login cannot give or take boxes: it only sees the box it already has.
+        if ($request->user()->isMemberLogin()) {
+            return Device::query()->where('member_id', $member?->id ?? 0)->get();
+        }
+
         return Device::query()
-            ->where('family_id', $request->user()->family_id)
+            ->where('family_id', $request->user()->currentFamilyId())
             ->where(function ($query) use ($member) {
                 $query->whereNull('member_id');
 
@@ -146,6 +151,10 @@ class MemberController extends Controller
      */
     private function syncBox(SaveMemberRequest $request, Member $member): void
     {
+        if ($request->user()->isMemberLogin()) {
+            return; // boxes are given and taken by the owner / whole-family logins only
+        }
+
         $chosen = $request->input('device_id') !== null ? (int) $request->input('device_id') : null;
         $current = Device::query()->where('member_id', $member->id)->first();
 

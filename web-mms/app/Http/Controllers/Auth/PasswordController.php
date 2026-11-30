@@ -15,7 +15,7 @@ class PasswordController extends Controller
         $user = $request->user();
 
         return view('auth.password', [
-            'layout' => $user->isSuperAdmin() ? 'layouts.admin' : 'layouts.app',
+            'layout' => $user->isCompany() ? 'layouts.admin' : 'layouts.app',
             'forced' => $user->must_change_password,
         ]);
     }

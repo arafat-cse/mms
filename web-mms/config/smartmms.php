@@ -67,4 +67,26 @@ return [
         'offline_after_minutes' => 60,
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Prescription scan (mobile app)
+    |--------------------------------------------------------------------------
+    |
+    | The app sends a photo of a prescription; Claude (Anthropic) reads it and the
+    | family checks the result before anything is added. Needs ANTHROPIC_API_KEY;
+    | without it the app falls back to typing the medicines next to the photo.
+    | The photo is never stored.
+    |
+    */
+
+    'prescription_scan' => [
+        // "claude" reads with the Claude API; "fake" returns a sample prescription (try the app without a key).
+        'driver' => env('PRESCRIPTION_SCAN_DRIVER', 'claude'),
+        'api_key' => env('ANTHROPIC_API_KEY'),
+        'model' => env('PRESCRIPTION_SCAN_MODEL', 'claude-opus-5-5'),
+        'effort' => env('PRESCRIPTION_SCAN_EFFORT', 'high'),
+        'max_kb' => 10240,
+        'per_hour' => (int) env('PRESCRIPTION_SCAN_PER_HOUR', 20),
+    ],
+
 ];

@@ -12,9 +12,10 @@ class CreateAdmin extends Command
                             {email : Login email of the company administrator}
                             {--name= : Full name (asked if left out)}
                             {--password= : Password (asked, hidden, if left out)}
-                            {--reset : Set a new password for an existing administrator}';
+                            {--reset : Set a new password for an existing administrator}
+                            {--role=super_admin : super_admin (does everything) or admin (looks and creates, never edits or deletes)}';
 
-    protected $description = 'Create a company (super admin) login, or reset its password. Use this on a live server, where the demo data is never installed.';
+    protected $description = 'Create a company login (super admin or admin), or reset its password. Use this on a live server, where the demo data is never installed.';
 
     public function handle(): int
     {
@@ -26,9 +27,16 @@ class CreateAdmin extends Command
             return self::FAILURE;
         }
 
+        $role = (string) $this->option('role');
+        if (! in_array($role, [User::ROLE_SUPER_ADMIN, User::ROLE_ADMIN], true)) {
+            $this->error('--role must be super_admin or admin.');
+
+            return self::FAILURE;
+        }
+
         $existing = User::query()->where('email', $email)->first();
 
-        if ($existing !== null && ! $existing->isSuperAdmin()) {
+        if ($existing !== null && ! $existing->isCompany()) {
             $this->error('This email already belongs to a family login. Use another email for the company login.');
 
             return self::FAILURE;
@@ -61,12 +69,12 @@ class CreateAdmin extends Command
             'name' => $name === '' ? 'Company Admin' : $name,
             'email' => $email,
             'password' => $password,
-            'role' => User::ROLE_SUPER_ADMIN,
+            'role' => $role,
             'active' => true,
             'must_change_password' => false,
         ]);
 
-        $this->info("Company admin {$email} created. Log in at ".url('/login/system/admin'));
+        $this->info(($role === User::ROLE_ADMIN ? 'Admin' : 'Company admin')." {$email} created. Log in at ".url('/login/system/admin'));
 
         return self::SUCCESS;
     }

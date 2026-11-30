@@ -27,6 +27,13 @@
                             @if ($login->is(auth()->user()))<x-chip tone="gray">You</x-chip>@endif
                         @else
                             <x-chip tone="gray">Relative</x-chip>
+                            @if ($login->member)
+                                <x-chip tone="blue">Only {{ $login->member->name }}</x-chip>
+                            @elseif ($login->member_id !== null)
+                                <x-chip tone="red">Member removed</x-chip>
+                            @else
+                                <x-chip tone="gray">Whole family</x-chip>
+                            @endif
                         @endif
                         @unless ($login->active)<x-chip tone="red">Switched off</x-chip>@endunless
                         @if ($login->must_change_password)<x-chip tone="amber">Has not chosen a password yet</x-chip>@endif

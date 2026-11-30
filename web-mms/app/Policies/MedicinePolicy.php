@@ -17,9 +17,12 @@ class MedicinePolicy
 
     public function view(User $user, Medicine $medicine): bool
     {
-        return $this->inSameFamily($user, $medicine->member?->family_id);
+        return $this->seesMember($user, $medicine->member_id, $medicine->member?->family_id);
     }
 
+    /**
+     * The member it is for is checked separately ($this->authorize('update', $member)).
+     */
     public function create(User $user): bool
     {
         return true;
@@ -27,11 +30,11 @@ class MedicinePolicy
 
     public function update(User $user, Medicine $medicine): bool
     {
-        return $this->inSameFamily($user, $medicine->member?->family_id);
+        return $this->seesMember($user, $medicine->member_id, $medicine->member?->family_id);
     }
 
     public function delete(User $user, Medicine $medicine): bool
     {
-        return $this->inSameFamily($user, $medicine->member?->family_id);
+        return $this->seesMember($user, $medicine->member_id, $medicine->member?->family_id);
     }
 }

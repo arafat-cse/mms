@@ -23,6 +23,8 @@ class User {
     required this.role,
     required this.isOwner,
     required this.mustChangePassword,
+    this.memberId,
+    this.memberName,
   });
 
   final int id;
@@ -32,6 +34,12 @@ class User {
   final bool isOwner;
   final bool mustChangePassword;
 
+  /// Set for a member login: it sees and manages only this member.
+  final int? memberId;
+  final String? memberName;
+
+  bool get isMemberLogin => memberId != null;
+
   factory User.fromJson(Json j) => User(
         id: asIntOr(j['id']),
         name: asStringOr(j['name']),
@@ -39,6 +47,8 @@ class User {
         role: asStringOr(j['role']),
         isOwner: asBool(j['is_owner']),
         mustChangePassword: asBool(j['must_change_password']),
+        memberId: asInt(j['member_id']) ?? asInt(asJson(j['member'])['id']),
+        memberName: asString(asJson(j['member'])['name']),
       );
 }
 
@@ -817,6 +827,7 @@ class FamilyLogin {
     required this.isOwner,
     required this.active,
     required this.mustChangePassword,
+    this.member,
   });
 
   final int id;
@@ -827,6 +838,9 @@ class FamilyLogin {
   final bool active;
   final bool mustChangePassword;
 
+  /// The member this login is limited to; null = the whole family.
+  final MemberBrief? member;
+
   factory FamilyLogin.fromJson(Json j) => FamilyLogin(
         id: asIntOr(j['id']),
         name: asStringOr(j['name']),
@@ -835,6 +849,7 @@ class FamilyLogin {
         isOwner: asBool(j['is_owner']),
         active: asBool(j['active']),
         mustChangePassword: asBool(j['must_change_password']),
+        member: j['member'] is Map ? MemberBrief.fromJson(asJson(j['member'])) : null,
       );
 }
 

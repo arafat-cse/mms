@@ -101,7 +101,7 @@ class DiabetesController extends Controller
     private function diabeticMembers(Request $request)
     {
         return Member::query()
-            ->where('family_id', $request->user()->family_id)
+            ->visibleTo($request->user())
             ->where('type', Member::TYPE_DIABETIC)
             ->with('device')
             ->orderBy('id')

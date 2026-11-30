@@ -32,7 +32,7 @@ class EnsureActiveUser
             return $next($request);
         }
 
-        $loginRoute = $user->isSuperAdmin() ? 'admin.login' : 'login';
+        $loginRoute = $user->isCompany() ? 'admin.login' : 'login';
 
         Auth::logout();
         $request->session()->invalidate();
