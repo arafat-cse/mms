@@ -20,7 +20,16 @@ class SaveMedicineRequest extends FormRequest
 
     public function authorize(): bool
     {
-        return $this->user()?->canUseFamilyArea() === true;
+        $user = $this->user();
+
+        if ($user === null || ! $user->canUseFamilyArea()) {
+            return false;
+        }
+
+        // A member login adding a medicine for another member: 403 before any form check.
+        $memberId = $this->input('member_id');
+
+        return ! $user->isMemberLogin() || $memberId === null || $memberId === '' || (int) $memberId === $user->memberId();
     }
 
     protected function medicineIsInsulin(): bool

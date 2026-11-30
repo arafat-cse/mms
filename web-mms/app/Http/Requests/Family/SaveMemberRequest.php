@@ -16,7 +16,16 @@ class SaveMemberRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->canUseFamilyArea() === true;
+        $user = $this->user();
+
+        if ($user === null || ! $user->canUseFamilyArea()) {
+            return false;
+        }
+
+        // Another family's member, or (for a member login) another member: 403 before any form check.
+        $member = $this->route('member');
+
+        return $member instanceof Member ? $user->can('update', $member) : $user->can('create', Member::class);
     }
 
     protected function prepareForValidation(): void
