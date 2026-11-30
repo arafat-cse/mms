@@ -41,22 +41,37 @@
         <table class="min-w-full text-left text-base">
             <thead class="bg-slate-50 text-sm text-slate-500">
                 <tr>
-                    <th class="px-4 py-3 font-semibold">Serial</th>
-                    <th class="px-4 py-3 font-semibold">Family</th>
+                    <th class="px-3 py-3 font-semibold sm:px-4">Serial</th>
+                    <th class="hidden px-4 py-3 font-semibold sm:table-cell">Family</th>
                     <th class="hidden px-4 py-3 font-semibold md:table-cell">Compartments</th>
                     <th class="hidden px-4 py-3 font-semibold lg:table-cell">Firmware</th>
-                    <th class="px-4 py-3 font-semibold">Status</th>
-                    <th class="px-4 py-3 text-right font-semibold">Actions</th>
+                    {{-- Phone: family and status are shown under the serial, so the actions stay on screen. --}}
+                    <th class="hidden px-4 py-3 font-semibold sm:table-cell">Status</th>
+                    <th class="px-3 py-3 text-right font-semibold sm:px-4">Actions</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
                 @forelse ($devices as $device)
                     <tr class="hover:bg-slate-50">
-                        <td class="px-4 py-3">
+                        <td class="px-3 py-3 align-top sm:px-4 sm:align-middle">
                             <a href="{{ route('admin.devices.show', $device) }}" class="font-bold text-brand hover:underline">{{ $device->serial }}</a>
                             <div class="text-sm text-slate-500">{{ $device->name }}</div>
+                            <div class="mt-1 space-y-1 sm:hidden">
+                                <div class="text-sm text-slate-700">
+                                    @if ($device->family)
+                                        <a href="{{ route('admin.families.show', $device->family) }}" class="hover:underline">{{ $device->family->name }}</a>
+                                        <span class="text-slate-500">· {{ $device->member_id ? 'given to a member' : 'no member yet' }}</span>
+                                    @else
+                                        <x-chip tone="gray">In stock</x-chip>
+                                    @endif
+                                </div>
+                                <x-box-status :device="$device" />
+                                @if ($device->temp_alarm)
+                                    <x-chip tone="red" class="mt-1">Temperature alarm</x-chip>
+                                @endif
+                            </div>
                         </td>
-                        <td class="px-4 py-3">
+                        <td class="hidden px-4 py-3 sm:table-cell">
                             @if ($device->family)
                                 <a href="{{ route('admin.families.show', $device->family) }}" class="hover:underline">{{ $device->family->name }}</a>
                                 <div class="text-sm text-slate-500">{{ $device->member_id ? 'given to a member' : 'no member yet' }}</div>
@@ -66,14 +81,14 @@
                         </td>
                         <td class="hidden px-4 py-3 md:table-cell">{{ $device->slot_count }}</td>
                         <td class="hidden px-4 py-3 lg:table-cell">{{ $device->fw_version ?: '-' }}</td>
-                        <td class="px-4 py-3">
+                        <td class="hidden px-4 py-3 sm:table-cell">
                             <x-box-status :device="$device" />
                             @if ($device->temp_alarm)
                                 <x-chip tone="red" class="mt-1">Temperature alarm</x-chip>
                             @endif
                         </td>
-                        <td class="px-4 py-3">
-                            <div class="flex flex-wrap justify-end gap-2">
+                        <td class="px-3 py-3 align-top sm:px-4 sm:align-middle">
+                            <div class="flex flex-col items-end gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
                                 <x-btn :href="route('admin.devices.edit', $device)" variant="secondary" size="sm">Edit</x-btn>
                                 <form method="POST" action="{{ route('admin.devices.destroy', $device) }}"
                                       onsubmit="return confirm('{{ $device->family ? 'Box '.$device->serial.' belongs to '.addslashes($device->family->name).'. Delete it for good? The family loses this box.' : 'Delete box '.$device->serial.' for good?' }}')">

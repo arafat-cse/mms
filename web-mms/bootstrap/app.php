@@ -31,6 +31,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'api.family' => EnsureApiFamilyUser::class,
             'api.password.changed' => EnsureApiPasswordChanged::class,
             'api.locale' => ApiLocale::class,
+            'site.locale' => \App\Http\Middleware\SiteLocale::class,
         ]);
 
         // Mobile API language must wrap the login check and the throttle too ("Unauthenticated." in Bangla).

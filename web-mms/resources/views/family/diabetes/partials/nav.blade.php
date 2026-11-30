@@ -18,10 +18,11 @@
     </div>
 @endif
 
-<div class="mb-5 flex gap-1 overflow-x-auto rounded-2xl bg-white p-1.5 shadow-sm ring-1 ring-slate-200" role="tablist">
+{{-- Phone: three equal tabs, smaller text that may wrap, so no tab name is cut off. --}}
+<div class="mb-5 flex gap-1 rounded-2xl bg-white p-1.5 shadow-sm ring-1 ring-slate-200" role="tablist">
     @foreach ($tabs as $key => [$label, $url])
         <a href="{{ $url }}" role="tab" @if ($active === $key) aria-selected="true" @endif
-           class="whitespace-nowrap rounded-xl px-4 py-3 text-base font-semibold {{ $active === $key ? 'bg-brand text-white' : 'text-slate-600 hover:bg-slate-100' }}">{{ $label }}</a>
+           class="flex flex-1 items-center justify-center rounded-xl px-2 py-2.5 text-center text-sm font-semibold leading-tight sm:flex-none sm:whitespace-nowrap sm:px-4 sm:py-3 sm:text-base {{ $active === $key ? 'bg-brand text-white' : 'text-slate-600 hover:bg-slate-100' }}">{{ $label }}</a>
     @endforeach
 </div>
 
