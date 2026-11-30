@@ -214,3 +214,39 @@ Examples (en / bn):
 - missed: "Missed dose" / "ওষুধ খাওয়া হয়নি" — "Karim did not take Metformin 500 mg at 08:00 (compartment 1)." / "করিম ০৮:০০-এর Metformin 500 mg খাননি (খোপ ১)।"
 - temperature: "Storage temperature alarm" / "তাপমাত্রা সতর্কতা" — "Karim's box: 12.5 °C, safe range 2–8 °C."
 - offline: "Box is offline" / "বক্স অফলাইন" — "Karim's box has not connected for 1 hour. Reminders may not reach it."
+
+---
+
+## Prescription scan — added in Phase 17
+
+`POST /members/{member}/prescription-scan` — `multipart/form-data` with `photo` (JPEG / PNG / WebP, ≤ 10 MB; the app sends ≤ 1600 px JPEG). Throttled (20 per hour per login by default). Only a member of the caller's own family (403 otherwise). **Nothing is saved**: the result fills the app's review screen; medicines are added afterwards with `POST /medicines`.
+
+200 →
+```jsonc
+{ "medicines": [ {
+    "name": "Napa", "strength": "500 mg",
+    "form": "tablet",            // tablet|capsule|syrup|suspension|injection|insulin|drops|inhaler|cream|powder|other
+    "insulin_type": "not_insulin", // rapid|short|intermediate|long|mixed|unknown|not_insulin
+    "doses": [ { "time": "morning", "amount": "1", "unit": "tablet" }, { "time": "night", "amount": "½", "unit": "tablet" } ],
+                                 // time: morning|noon|evening|night (in that order, each at most once)
+                                 // unit: tablet|capsule|ml|teaspoon|units|drops|puffs|sachet|other
+    "meal": "after_meal",        // any|before_meal|after_meal
+    "duration_days": 7,          // 0 = not written
+    "ongoing": false,            // "চলবে" / continue
+    "confidence": "high",        // high|medium|low (low = show "check this")
+    "raw_text": "Tab. Napa 500mg 1+0+1 খাবার পরে ৭ দিন",
+    "note": ""                   // short English remark from the reader, may be empty
+  } ],
+  "suggested_slots": { "morning": 1, "noon": 2, "evening": 3, "night": 4 },  // {} when the member has no box
+  "warnings": [ "Check every medicine against the prescription before adding. …" ] }   // translated
+```
+
+Errors (all with `message` translated and `suggested_slots`, so the app can still offer typing next to the photo):
+
+| HTTP | `code` | When |
+|---|---|---|
+| 503 | `scan_not_configured` | No AI key on the server → app opens the review screen in manual mode |
+| 502 | `scan_failed` | Reader busy / failed |
+| 422 | `not_a_prescription` | The photo is not a prescription |
+| 422 | (validation, `errors.photo`) | Missing / wrong type / too large |
+| 429 | | Too many scans |

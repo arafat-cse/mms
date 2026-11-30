@@ -32,6 +32,10 @@ Route::prefix('v1')->name('api.v1.')->middleware('api.locale')->group(function (
             Route::put('/members/{member}', [V1\MemberController::class, 'update'])->name('members.update');
             Route::delete('/members/{member}', [V1\MemberController::class, 'destroy'])->name('members.destroy');
             Route::get('/members/{member}/compartments', [V1\MedicineController::class, 'compartments'])->name('members.compartments');
+            // Read a prescription photo for the review screen (nothing is saved). Costs money per call, so throttled.
+            Route::post('/members/{member}/prescription-scan', V1\PrescriptionScanController::class)
+                ->middleware('throttle:prescription-scan')
+                ->name('members.prescription-scan');
 
             Route::get('/medicines', [V1\MedicineController::class, 'index'])->name('medicines.index');
             Route::post('/medicines', [V1\MedicineController::class, 'store'])->name('medicines.store');

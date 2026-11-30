@@ -5,6 +5,7 @@ class ApiException implements Exception {
     this.statusCode,
     this.code,
     this.errors = const {},
+    this.data = const {},
   });
 
   final String message;
@@ -15,6 +16,9 @@ class ApiException implements Exception {
 
   /// Validation errors: request field name → messages.
   final Map<String, List<String>> errors;
+
+  /// The whole JSON body of the error (some errors carry extra data, e.g. a failed scan's compartments).
+  final Map<String, dynamic> data;
 
   bool get isNetwork => statusCode == null;
   bool get isUnauthorized => statusCode == 401;

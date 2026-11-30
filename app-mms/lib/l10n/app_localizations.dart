@@ -2389,6 +2389,306 @@ abstract class AppLocalizations {
   /// **'Create login'**
   String get createLogin;
 
+  /// No description provided for @scanPrescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan a prescription'**
+  String get scanPrescription;
+
+  /// No description provided for @typeItIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Type it in'**
+  String get typeItIn;
+
+  /// No description provided for @addMedicineHow.
+  ///
+  /// In en, this message translates to:
+  /// **'How do you want to add?'**
+  String get addMedicineHow;
+
+  /// No description provided for @scanSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo. The app reads the medicines, you check them.'**
+  String get scanSubtitle;
+
+  /// No description provided for @typeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Step by step, one medicine at a time.'**
+  String get typeSubtitle;
+
+  /// No description provided for @scanWhose.
+  ///
+  /// In en, this message translates to:
+  /// **'Whose prescription is it?'**
+  String get scanWhose;
+
+  /// No description provided for @takePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get takePhoto;
+
+  /// No description provided for @chooseFromGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from gallery'**
+  String get chooseFromGallery;
+
+  /// No description provided for @photoTips.
+  ///
+  /// In en, this message translates to:
+  /// **'Lay the prescription flat in good light, with the whole page in the photo.'**
+  String get photoTips;
+
+  /// No description provided for @readingPrescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the prescription…'**
+  String get readingPrescription;
+
+  /// No description provided for @readingTakesTime.
+  ///
+  /// In en, this message translates to:
+  /// **'This can take up to a minute.'**
+  String get readingTakesTime;
+
+  /// No description provided for @scanConsentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Before the first scan'**
+  String get scanConsentTitle;
+
+  /// No description provided for @scanConsentText.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo is sent to the SmartMMS website and read by an AI service (Claude, by Anthropic). The photo is not stored. Nothing is added until you check it.'**
+  String get scanConsentText;
+
+  /// No description provided for @iUnderstand.
+  ///
+  /// In en, this message translates to:
+  /// **'I understand'**
+  String get iUnderstand;
+
+  /// No description provided for @checkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the medicines'**
+  String get checkTitle;
+
+  /// No description provided for @checkEvery.
+  ///
+  /// In en, this message translates to:
+  /// **'Check every medicine against the prescription before adding. SmartMMS can misread handwriting.'**
+  String get checkEvery;
+
+  /// No description provided for @prescriptionSays.
+  ///
+  /// In en, this message translates to:
+  /// **'Prescription says: {text}'**
+  String prescriptionSays(String text);
+
+  /// No description provided for @checkThis.
+  ///
+  /// In en, this message translates to:
+  /// **'Check this'**
+  String get checkThis;
+
+  /// No description provided for @noMedicinesFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No medicines found. Add them by hand while looking at the photo.'**
+  String get noMedicinesFound;
+
+  /// No description provided for @addByHand.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a medicine by hand'**
+  String get addByHand;
+
+  /// No description provided for @timesOfDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Clock times'**
+  String get timesOfDay;
+
+  /// No description provided for @compartmentsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Compartment for each time'**
+  String get compartmentsTitle;
+
+  /// No description provided for @amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get amount;
+
+  /// No description provided for @unitLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get unitLabel;
+
+  /// No description provided for @unitTablet.
+  ///
+  /// In en, this message translates to:
+  /// **'tablet'**
+  String get unitTablet;
+
+  /// No description provided for @unitCapsule.
+  ///
+  /// In en, this message translates to:
+  /// **'capsule'**
+  String get unitCapsule;
+
+  /// No description provided for @unitMl.
+  ///
+  /// In en, this message translates to:
+  /// **'ml'**
+  String get unitMl;
+
+  /// No description provided for @unitTeaspoon.
+  ///
+  /// In en, this message translates to:
+  /// **'teaspoon'**
+  String get unitTeaspoon;
+
+  /// No description provided for @unitUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'units'**
+  String get unitUnits;
+
+  /// No description provided for @unitDrops.
+  ///
+  /// In en, this message translates to:
+  /// **'drops'**
+  String get unitDrops;
+
+  /// No description provided for @unitPuffs.
+  ///
+  /// In en, this message translates to:
+  /// **'puffs'**
+  String get unitPuffs;
+
+  /// No description provided for @unitSachet.
+  ///
+  /// In en, this message translates to:
+  /// **'sachet'**
+  String get unitSachet;
+
+  /// No description provided for @unitOther.
+  ///
+  /// In en, this message translates to:
+  /// **'dose'**
+  String get unitOther;
+
+  /// No description provided for @durationDays.
+  ///
+  /// In en, this message translates to:
+  /// **'How many days'**
+  String get durationDays;
+
+  /// No description provided for @ongoingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Ongoing (চলবে)'**
+  String get ongoingLabel;
+
+  /// No description provided for @insulinUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sure'**
+  String get insulinUnknown;
+
+  /// No description provided for @addNMedicines.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {n} medicines'**
+  String addNMedicines(String n);
+
+  /// No description provided for @addingMedicines.
+  ///
+  /// In en, this message translates to:
+  /// **'Adding medicines…'**
+  String get addingMedicines;
+
+  /// No description provided for @addedResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Added: {n}'**
+  String addedResult(String n);
+
+  /// No description provided for @notAddedResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Not added:'**
+  String get notAddedResult;
+
+  /// No description provided for @nothingSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least one medicine.'**
+  String get nothingSelected;
+
+  /// No description provided for @typeNameForAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the name of every chosen medicine.'**
+  String get typeNameForAll;
+
+  /// No description provided for @chooseTimeFor.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: choose at least one time of day.'**
+  String chooseTimeFor(String name);
+
+  /// No description provided for @typeAmountFor.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: type the amount for every chosen time.'**
+  String typeAmountFor(String name);
+
+  /// No description provided for @insulinUnitsFor.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: insulin amounts must be numbers of units.'**
+  String insulinUnitsFor(String name);
+
+  /// No description provided for @chooseInsulinFor.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: choose the insulin type.'**
+  String chooseInsulinFor(String name);
+
+  /// No description provided for @tapToZoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the photo to zoom'**
+  String get tapToZoom;
+
+  /// No description provided for @retakePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take another photo'**
+  String get retakePhoto;
+
+  /// No description provided for @isInsulin.
+  ///
+  /// In en, this message translates to:
+  /// **'This is insulin'**
+  String get isInsulin;
+
+  /// No description provided for @startsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts today. With days written, it ends by itself.'**
+  String get startsToday;
+
   /// No description provided for @yourName.
   ///
   /// In en, this message translates to:

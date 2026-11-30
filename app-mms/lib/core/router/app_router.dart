@@ -19,6 +19,7 @@ import '../../features/medicines/medicines_screen.dart';
 import '../../features/medicines/schedule_form_screen.dart';
 import '../../features/members/member_form_screen.dart';
 import '../../features/members/members_screen.dart';
+import '../../features/prescription/prescription_scan_screen.dart';
 import '../../features/profile/profile_screen.dart';
 import '../../features/shell/home_shell.dart';
 import '../../features/shell/more_screen.dart';
@@ -93,6 +94,12 @@ final routerProvider = Provider<GoRouter>((ref) {
           memberId: _intParam(state, 'member'),
           insulin: state.uri.queryParameters['kind'] == 'insulin',
         ),
+      ),
+      // Before '/medicine/:id' so "scan" is not read as an id.
+      GoRoute(
+        parentNavigatorKey: _rootKey,
+        path: '/medicine/scan',
+        builder: (_, state) => PrescriptionScanScreen(memberId: _intParam(state, 'member')),
       ),
       GoRoute(
         parentNavigatorKey: _rootKey,

@@ -76,7 +76,31 @@ class ApiClient {
   Future<dynamic> delete(String path, [Object? body]) =>
       _send(() => _dio.delete(_url(path), data: body, options: _options));
 
-  /// Downloads a file (CSV export) as bytes.
+  /// Uploads one file as `multipart/form-data` (prescription photo). Longer timeout: reading takes a while.
+  Future<dynamic> upload(
+    String path, {
+    required String field,
+    required List<int> bytes,
+    required String fileName,
+    String contentType = 'image/jpeg',
+  }) {
+    final form = FormData.fromMap({
+      field: MultipartFile.fromBytes(bytes, filename: fileName, contentType: DioMediaType(contentType.split('/').first, contentType.split('/').last)),
+    });
+    return _send(
+      () => _dio.post(
+        _url(path),
+        data: form,
+        options: _options.copyWith(
+          contentType: Headers.multipartFormDataContentType,
+          sendTimeout: const Duration(seconds: 60),
+          receiveTimeout: const Duration(seconds: 150),
+        ),
+      ),
+    );
+  }
+
+    /// Downloads a file (CSV export) as bytes.
   Future<Uint8List> download(String path, {Map<String, dynamic>? query}) async {
     final data = await _send(
       () => _dio.get<List<int>>(
@@ -155,6 +179,7 @@ class ApiClient {
       statusCode: status,
       code: map['code'] is String ? map['code'] as String : null,
       errors: errors,
+      data: map,
     );
   }
 }

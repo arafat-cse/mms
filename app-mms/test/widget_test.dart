@@ -5,6 +5,7 @@ import 'package:smartmms/core/network/api_exception.dart';
 import 'package:smartmms/core/storage/session_storage.dart';
 import 'package:smartmms/core/theme/app_theme.dart';
 import 'package:smartmms/core/utils/labels.dart';
+import 'package:smartmms/features/prescription/prescription_data.dart';
 import 'package:smartmms/l10n/app_localizations.dart';
 import 'package:smartmms/models/models.dart';
 
@@ -137,5 +138,50 @@ void main() {
         expect(Labels.relation(ctx.l, 'Chacha'), 'Chacha');
       });
     }
+  });
+
+  group('prescription scan', () {
+    test('amounts: ½, 1½, 1/2, Bangla digits', () {
+      expect(parseAmount('½'), 0.5);
+      expect(parseAmount('1½'), 1.5);
+      expect(parseAmount('1/2'), 0.5);
+      expect(parseAmount('১০'), 10);
+      expect(parseAmount('abc'), isNull);
+    });
+
+    test('1+0+1 becomes one entry per compartment; same compartment and amount share one entry', () {
+      final napa = DraftMedicine.fromJson({
+        'name': 'Napa',
+        'doses': [
+          {'time': 'morning', 'amount': '1', 'unit': 'tablet'},
+          {'time': 'night', 'amount': '1', 'unit': 'tablet'},
+        ],
+      });
+      final four = {'morning': 1, 'noon': 2, 'evening': 3, 'night': 4};
+      final plan = planAdditions([napa], four);
+      expect(plan.map((p) => [p.slot, p.times]).toList(), [
+        [1, ['morning']],
+        [4, ['night']],
+      ]);
+
+      // Two-compartment box: evening and night share compartment 2.
+      final three = DraftMedicine(name: 'X', amounts: {'morning': '1', 'evening': '1', 'night': '1'});
+      final two = planAdditions([three], {'morning': 1, 'noon': 1, 'evening': 2, 'night': 2});
+      expect(two.map((p) => [p.slot, p.times]).toList(), [
+        [1, ['morning']],
+        [2, ['evening', 'night']],
+      ]);
+
+      // Different amounts never share one entry (one dose text each); no box: no compartment.
+      final insulin = DraftMedicine(name: 'Mixtard', form: 'insulin', amounts: {'morning': '10', 'night': '8'});
+      final noBox = planAdditions([insulin], const {});
+      expect(noBox.map((p) => [p.slot, p.times, p.amount]).toList(), [
+        [null, ['morning'], '10'],
+        [null, ['night'], '8'],
+      ]);
+
+      // Unticked medicines are skipped.
+      expect(planAdditions([DraftMedicine(name: 'Y', include: false, amounts: {'morning': '1'})], four), isEmpty);
+    });
   });
 }

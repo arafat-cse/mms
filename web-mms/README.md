@@ -276,3 +276,17 @@ How a box stays in step: when anything that matters to a box changes (a medicine
 | Admin can not log in | `php artisan smartmms:create-admin you@example.com --reset` |
 
 SmartMMS is a reminder and logging tool. It does not calculate or recommend insulin doses and is not a medical device. Follow your doctor's prescription.
+
+## Prescription scan (mobile app)
+
+The app can read a photo of a prescription and fill a review screen; nothing is added until the family checks it.
+The website reads the photo with Claude (Anthropic) and never stores it.
+
+```
+ANTHROPIC_API_KEY=sk-ant-...        # empty = scan off; the app then lets people type next to the photo
+PRESCRIPTION_SCAN_DRIVER=claude      # "fake" returns a sample prescription (try the app without a key)
+PRESCRIPTION_SCAN_MODEL=claude-opus-5-5
+PRESCRIPTION_SCAN_PER_HOUR=20        # scans per login per hour (each scan costs a few US cents)
+```
+
+Endpoint: `POST /api/v1/members/{member}/prescription-scan` (see `../app-mms/API.md`).

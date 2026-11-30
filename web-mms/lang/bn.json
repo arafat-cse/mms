@@ -340,5 +340,15 @@
     "Please keep your message under 2000 letters.": "বার্তা ২০০০ অক্ষরের মধ্যে রাখুন।",
     "This is what actually happens, for Amma's morning tablet and Abba's evening one.": "আম্মার সকালের ট্যাবলেট আর আব্বার রাতের ট্যাবলেটের সাথে আসলে যা হয়।",
     "A medicine box for each person and one page for the family, so nobody has to remember everyone's tablets.": "প্রত্যেকের জন্য একটি ওষুধের বক্স আর পরিবারের জন্য একটি পাতা, যাতে কাউকে সবার ট্যাবলেট মনে রাখতে না হয়।",
-    ":name is a reminder and logging tool. It is not a medical device and does not give medical advice. Always follow your doctor's prescription.": ":name শুধু মনে করানো আর হিসাব রাখার একটি টুল। এটি কোনো চিকিৎসা যন্ত্র নয় এবং চিকিৎসার পরামর্শ দেয় না। সবসময় ডাক্তারের প্রেসক্রিপশন মেনে চলুন।"
+    ":name is a reminder and logging tool. It is not a medical device and does not give medical advice. Always follow your doctor's prescription.": ":name শুধু মনে করানো আর হিসাব রাখার একটি টুল। এটি কোনো চিকিৎসা যন্ত্র নয় এবং চিকিৎসার পরামর্শ দেয় না। সবসময় ডাক্তারের প্রেসক্রিপশন মেনে চলুন।",
+    "Please take or choose a photo of the prescription.": "প্রেসক্রিপশনের একটি ছবি তুলুন বা বেছে নিন।",
+    "Please send a photo (JPEG, PNG or WebP).": "একটি ছবি পাঠান (JPEG, PNG বা WebP)।",
+    "The photo is too large. Please take it again.": "ছবিটি অনেক বড়। আবার তুলুন।",
+    "Reading prescriptions is not switched on yet. You can type the medicines while looking at the photo.": "প্রেসক্রিপশন পড়া এখনো চালু হয়নি। ছবি দেখে দেখে ওষুধগুলো লিখে নিতে পারেন।",
+    "Reading the prescription is busy right now. Please try again in a minute, or type the medicines.": "এই মুহূর্তে প্রেসক্রিপশন পড়ার সার্ভিস ব্যস্ত। এক মিনিট পরে আবার চেষ্টা করুন, অথবা ওষুধগুলো লিখে নিন।",
+    "The prescription could not be read. Please try a clearer photo, or type the medicines.": "প্রেসক্রিপশনটি পড়া যায়নি। আরও পরিষ্কার ছবি দিয়ে চেষ্টা করুন, অথবা ওষুধগুলো লিখে নিন।",
+    "This does not look like a prescription. Please take a photo of the whole prescription.": "এটি প্রেসক্রিপশন মনে হচ্ছে না। পুরো প্রেসক্রিপশনের একটি ছবি তুলুন।",
+    "Check every medicine against the prescription before adding. SmartMMS can misread handwriting.": "যোগ করার আগে প্রতিটি ওষুধ প্রেসক্রিপশনের সাথে মিলিয়ে নিন। হাতের লেখা SmartMMS ভুল পড়তে পারে।",
+    "Parts of the photo were hard to read. Please check carefully or take a clearer photo.": "ছবির কিছু অংশ পড়া কঠিন ছিল। ভালো করে মিলিয়ে নিন বা আরও পরিষ্কার ছবি তুলুন।",
+    "Lines marked “check” were hard to read.": "\"মিলিয়ে নিন\" চিহ্ন দেওয়া লাইনগুলো পড়া কঠিন ছিল।"
 }
