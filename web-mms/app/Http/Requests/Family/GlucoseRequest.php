@@ -23,7 +23,7 @@ class GlucoseRequest extends FormRequest
     {
         $user = $this->user();
 
-        if ($user === null || ! $user->isFamilyMember()) {
+        if ($user === null || ! $user->canUseFamilyArea()) {
             return false;
         }
 

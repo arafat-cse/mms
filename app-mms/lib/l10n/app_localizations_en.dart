@@ -1464,6 +1464,29 @@ class AppLocalizationsEn extends AppLocalizations {
       'Starts today. With days written, it ends by itself.';
 
   @override
+  String get memberLogin => 'Member login';
+
+  @override
+  String get loginFor => 'This login is for';
+
+  @override
+  String get wholeFamily => 'The whole family';
+
+  @override
+  String onlyOneMember(String name) {
+    return 'Only $name (sees and manages only their own medicines)';
+  }
+
+  @override
+  String get loginForMemberHelp =>
+      'A member login sees and manages only that member. It cannot see other members or add logins.';
+
+  @override
+  String forMember(String name) {
+    return 'For $name';
+  }
+
+  @override
   String get yourName => 'Your name';
 
   @override

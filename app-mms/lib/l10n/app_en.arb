@@ -878,6 +878,26 @@
   "retakePhoto": "Take another photo",
   "isInsulin": "This is insulin",
   "startsToday": "Starts today. With days written, it ends by itself.",
+  "memberLogin": "Member login",
+  "loginFor": "This login is for",
+  "wholeFamily": "The whole family",
+  "onlyOneMember": "Only {name} (sees and manages only their own medicines)",
+  "@onlyOneMember": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "loginForMemberHelp": "A member login sees and manages only that member. It cannot see other members or add logins.",
+  "forMember": "For {name}",
+  "@forMember": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "yourName": "Your name",
   "saveName": "Save name",
   "nameSaved": "Your name was saved.",

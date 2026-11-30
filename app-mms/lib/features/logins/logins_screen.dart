@@ -7,6 +7,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/labels.dart';
 import '../../core/widgets/common.dart';
 import '../../models/models.dart';
+import '../members/members_data.dart';
 import 'logins_data.dart';
 
 /// Owner only: logins for relatives, switch off, new temporary password.
@@ -165,7 +166,12 @@ class _LoginTile extends ConsumerWidget {
               spacing: 6,
               runSpacing: 4,
               children: [
-                StatusChip(label: login.isOwner ? l.owner : l.familyLogin, tone: Tone.blue),
+                StatusChip(
+                  label: login.isOwner
+                      ? l.owner
+                      : (login.member != null ? l.forMember(login.member!.name) : l.familyLogin),
+                  tone: Tone.blue,
+                ),
                 login.active
                     ? StatusChip(label: l.loginOn, tone: Tone.green)
                     : StatusChip(label: l.switchedOff, tone: Tone.red),
@@ -206,6 +212,9 @@ class _AddLoginFormState extends ConsumerState<_AddLoginForm> {
   ApiException? _error;
   bool _busy = false;
 
+  /// null = the whole family; otherwise this login sees only that member.
+  int? _memberId;
+
   @override
   void dispose() {
     _name.dispose();
@@ -224,6 +233,7 @@ class _AddLoginFormState extends ConsumerState<_AddLoginForm> {
         'name': _name.text.trim(),
         'email': _email.text.trim(),
         if (_password.text.isNotEmpty) 'password': _password.text,
+        'member_id': _memberId,
       });
       if (mounted) Navigator.pop(context, result);
     } on ApiException catch (e) {
@@ -260,6 +270,30 @@ class _AddLoginFormState extends ConsumerState<_AddLoginForm> {
             decoration: InputDecoration(labelText: l.email, errorText: _error?.field('email')),
           ),
           const SizedBox(height: 16),
+          ref.watch(membersProvider).maybeWhen(
+                data: (members) => members.isEmpty
+                    ? const SizedBox.shrink()
+                    : Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: DropdownButtonFormField<int?>(
+                          initialValue: _memberId,
+                          isExpanded: true,
+                          decoration: InputDecoration(
+                            labelText: l.loginFor,
+                            helperText: l.loginForMemberHelp,
+                            helperMaxLines: 3,
+                            errorText: _error?.field('member_id'),
+                          ),
+                          items: [
+                            DropdownMenuItem<int?>(value: null, child: Text(l.wholeFamily)),
+                            for (final m in members)
+                              DropdownMenuItem<int?>(value: m.id, child: Text(l.onlyOneMember(m.name))),
+                          ],
+                          onChanged: (v) => setState(() => _memberId = v),
+                        ),
+                      ),
+                orElse: () => const SizedBox.shrink(),
+              ),
           TextField(
             controller: _password,
             decoration: InputDecoration(

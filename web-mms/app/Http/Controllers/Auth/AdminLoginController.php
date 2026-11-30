@@ -14,7 +14,7 @@ class AdminLoginController extends BaseLoginController
 
     protected function allowedRoles(): array
     {
-        return [User::ROLE_SUPER_ADMIN];
+        return [User::ROLE_SUPER_ADMIN, User::ROLE_ADMIN];
     }
 
     protected function bucket(): string

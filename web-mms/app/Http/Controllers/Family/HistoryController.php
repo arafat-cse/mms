@@ -20,7 +20,7 @@ class HistoryController extends Controller
     {
         $this->authorize('viewAny', Member::class);
 
-        $members = $report->members($request->user()->family);
+        $members = $report->members($request->user());
         $filters = $request->filters($report, $members);
         $query = $report->query($members, $filters);
 
@@ -46,7 +46,7 @@ class HistoryController extends Controller
     {
         $this->authorize('viewAny', Member::class);
 
-        $members = $report->members($request->user()->family);
+        $members = $report->members($request->user());
         $filters = $request->filters($report, $members);
         $query = $report->query($members, $filters)->orderByDesc('scheduled_for')->orderByDesc('id');
 

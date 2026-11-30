@@ -13,10 +13,11 @@ class BoardController extends Controller
 {
     public function index(Request $request, TodayDoses $today, BoardAlerts $alerts): View
     {
-        $family = $request->user()->family;
+        $family = $request->user()->currentFamily();
 
+        // A member login sees only its own member's card (and only that member's alerts).
         $members = Member::query()
-            ->where('family_id', $family->id)
+            ->visibleTo($request->user())
             ->with('device')
             ->orderBy('id')
             ->get();

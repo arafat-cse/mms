@@ -17,7 +17,7 @@ class SchedulePolicy
 
     public function view(User $user, Schedule $schedule): bool
     {
-        return $this->inSameFamily($user, $schedule->member?->family_id);
+        return $this->seesMember($user, $schedule->member_id, $schedule->member?->family_id);
     }
 
     public function create(User $user): bool
@@ -27,11 +27,11 @@ class SchedulePolicy
 
     public function update(User $user, Schedule $schedule): bool
     {
-        return $this->inSameFamily($user, $schedule->member?->family_id);
+        return $this->seesMember($user, $schedule->member_id, $schedule->member?->family_id);
     }
 
     public function delete(User $user, Schedule $schedule): bool
     {
-        return $this->inSameFamily($user, $schedule->member?->family_id);
+        return $this->seesMember($user, $schedule->member_id, $schedule->member?->family_id);
     }
 }

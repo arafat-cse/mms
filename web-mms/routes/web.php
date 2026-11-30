@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\ActivityController;
+use App\Http\Controllers\Admin\CompanyLoginController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\DeviceController;
 use App\Http\Controllers\Admin\FamilyController;
@@ -63,10 +64,10 @@ Route::middleware('auth')->group(function () {
         });
 
         Route::middleware('must.change.password')->group(function () {
-            // Company area (super admin only).
+            // Company area: super admin (everything) and admin (look + create, never edit or delete).
             Route::prefix('admin')
                 ->name('admin.')
-                ->middleware('role:'.User::ROLE_SUPER_ADMIN)
+                ->middleware('company')
                 ->group(function () {
                     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
 
@@ -103,6 +104,13 @@ Route::middleware('auth')->group(function () {
                     Route::delete('devices/{device}', [DeviceController::class, 'destroy'])->name('devices.destroy');
 
                     Route::get('activity', [ActivityController::class, 'index'])->name('activity.index');
+
+                    // Company logins (super admin only: the admin routes guard refuses admins).
+                    Route::get('logins', [CompanyLoginController::class, 'index'])->name('logins.index');
+                    Route::get('logins/create', [CompanyLoginController::class, 'create'])->name('logins.create');
+                    Route::post('logins', [CompanyLoginController::class, 'store'])->name('logins.store');
+                    Route::patch('logins/{user}/toggle', [CompanyLoginController::class, 'toggle'])->name('logins.toggle');
+                    Route::post('logins/{user}/reset-password', [CompanyLoginController::class, 'resetPassword'])->name('logins.reset');
                 });
 
             // Family area (owner and relatives).

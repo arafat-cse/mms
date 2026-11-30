@@ -125,6 +125,7 @@ Time: store UTC, show in box timezone (default Asia/Dhaka = 360 min).
 | 15 Bangla / English API texts | ✅ done |
 | 16 Push alerts (FCM) | ✅ done |
 | 17 Prescription scan in the app (photo → medicines → check → add) | ✅ done |
+| 18 Roles: superadmin / admin / family owner / member login | 🔄 in progress |
 
 Delivery order (per spec): setup → .env → migrations → models+observers → middleware → controllers → routes → console+scheduler → views → seeders → tests → README.
 
@@ -729,3 +730,33 @@ Contract: "Push notifications" section of `app-mms/API.md`. Setup: README "Push 
 - **App:** “Add medicine” (Home and Medicines) now asks “Scan a prescription” or “Type it in”. Scan: choose member (from Home) → one-time privacy notice → camera / gallery (≤1600 px JPEG) → “Reading…” → review screen: photo (tap to zoom, retake), warnings, clock time per time of day, compartment per time of day, one card per medicine (tick, name, strength, insulin switch + type, unit, morning/noon/evening/night with amount, meal, days / ongoing, “Prescription says: …”, the reader's remark, amber “Check this” for low confidence), “Add a medicine by hand”, then “Add N medicines”: `planAdditions` makes one entry per compartment and amount (`1+0+1` → morning compartment + night compartment), each saved with `POST /medicines` (start today, end after the written days, the prescription line kept in the medicine's notes); a summary shows what was added and what not. Not configured / busy / not a prescription → same screen in manual mode with the photo.
 - **Tests:** web 528 (13 new for the scan); app 11 unit tests (amount parsing incl. ½ and Bangla digits, the compartment grouping) + 11 contract tests against the real API (scan with the fake reader → add per compartment → check slots); review screen screenshotted in English and Bangla.
 - **To switch on:** `ANTHROPIC_API_KEY=...` in `web-mms/.env` (and keep `PRESCRIPTION_SCAN_DRIVER=claude`). Privacy: prescriptions are health data and go to Anthropic to be read; the owner should check Anthropic's data terms and keep the notice in the app.
+
+
+## Phase 18 — Roles and who sees what  🔄 IN PROGRESS
+**Decided by the product owner (2026-12-01), corrected the same day:** the company (super admin and admin) NEVER sees personal / medical data of a family: no medicines, doses, glucose, health details. It sees what was entered when the family was created (family, owner, contact, address, boxes) and the existing counts only. The old privacy rule and the Why / Support / FAQ texts stay as they are. This phase is allowed to change website logic for the roles below.
+
+| Login | Sees | Can do |
+|---|---|---|
+| **Super admin** (company) | every family's data | everything: create, edit, delete — company area and, through “Open family”, inside any family |
+| **Admin** (company staff, new role `admin`) | every family's data | view everything; create families and boxes and handle account requests; **no edit, no delete** (read-only inside a family) |
+| **Family owner** | the whole own family | everything inside the own family (as now) |
+| **Family login** (`family_user`, whole family, as now) | the whole own family | as now (no logins, no removing members / taking boxes) |
+| **Member login** (new: `family_user` with `member_id`) | **only that member** | everything for that member: medicines, dose times, own box settings / test, glucose, history; no other members, no logins, no adding/removing members |
+| Any family | never another family | — |
+
+Rules / design:
+- Super admin creates the family and its owner (as now); the owner adds members and creates logins — for the whole family or for one member (new choice on the Family logins page and in the app).
+- `users.role` gets `admin`; `users.member_id` (nullable, FK members, null on delete; a member login whose member is removed is switched off).
+- Company users open a family from the admin family page (“Open family”): the family area runs for that family with a banner “Viewing X as company — Exit”. Admin: read-only there (every change refused). The company never becomes a family member in the database (the acting family lives only in the session).
+- Super admin manages company logins (add admin, switch off, new password) on a new page; `smartmms:create-admin --role=admin` too.
+- Public privacy texts (Why, Support, FAQ, Bangla) are changed to say that authorized company staff can see the data to help, instead of “staff never see medicines”.
+- Same rules in the API (`/api/v1`) for the app; `/me` returns the member of a member login.
+
+Checklist:
+- [ ] Migration (role `admin`, `member_id`), User helpers (isAdmin, isCompany, memberId, visible members scope)
+- [ ] Member scoping in every family page and API endpoint (board, members, medicines, times, boxes, history + CSV, diabetes, glucose, compartments, form options, scan)
+- [ ] Family logins: create for a member (web + API), show it in the list
+- [ ] Admin area: admin read-only (only create / approve / reject allowed), buttons hidden; company logins page; “Open family” acting mode with banner
+- [ ] Public privacy texts (en + bn)
+- [ ] Tests (member isolation web + API, admin read-only, super admin acting, other family still refused), pint, full suite
+- [ ] App: login choice whole family / member, member login hides add/remove member and logins

@@ -23,7 +23,7 @@ class MeController extends Controller
 
         return response()->json([
             'user' => (new UserResource($user))->resolve($request),
-            'family' => (new FamilyResource($user->family))->resolve($request),
+            'family' => (new FamilyResource($user->family))->for($user)->resolve($request),
         ]);
     }
 

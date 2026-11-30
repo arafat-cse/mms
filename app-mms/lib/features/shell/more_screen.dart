@@ -35,7 +35,7 @@ class MoreScreen extends ConsumerWidget {
           ListTile(
             leading: const CircleAvatar(child: Icon(Icons.family_restroom)),
             title: Text(family?.name ?? ''),
-            subtitle: Text('${user?.name ?? ''} · ${auth.isOwner ? l.owner : l.familyLogin}'),
+            subtitle: Text('${user?.name ?? ''} · ${auth.isOwner ? l.owner : (auth.isMemberLogin ? l.memberLogin : l.familyLogin)}'),
           ),
           const Divider(),
           ListTile(
@@ -73,7 +73,7 @@ class MoreScreen extends ConsumerWidget {
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push('/diabetes'),
             ),
-          if (auth.isOwner)
+          if (auth.isOwner && !auth.isMemberLogin)
             ListTile(
               leading: const Icon(Icons.manage_accounts_outlined),
               title: Text(l.familyLogins),

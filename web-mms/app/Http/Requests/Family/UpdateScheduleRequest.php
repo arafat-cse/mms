@@ -14,7 +14,7 @@ class UpdateScheduleRequest extends FormRequest
 
     public function authorize(): bool
     {
-        return $this->user()?->isFamilyMember() === true;
+        return $this->user()?->canUseFamilyArea() === true;
     }
 
     protected function medicineIsInsulin(): bool

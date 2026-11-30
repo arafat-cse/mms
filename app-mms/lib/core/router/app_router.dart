@@ -46,7 +46,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (!auth.isSignedIn) return path == '/login' ? null : '/login';
       if (auth.mustChangePassword) return path == '/change-password' ? null : '/change-password';
       if (path == '/login' || path == '/splash') return '/home';
-      if (path == '/logins' && !auth.isOwner) return '/more';
+      if (path == '/logins' && (!auth.isOwner || auth.isMemberLogin)) return '/more';
+      if (path == '/members/new' && auth.isMemberLogin) return '/members';
       return null;
     },
     routes: [

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Family;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Family\StoreRelativeLoginRequest;
 use App\Models\ActivityLog;
+use App\Models\Member;
 use App\Models\User;
 use App\Services\FamilyProvisioner;
 use App\Support\TempPassword;
@@ -28,18 +29,22 @@ class RelativeLoginController extends Controller
 
         return view('family.logins.index', [
             'logins' => User::query()
-                ->where('family_id', $request->user()->family_id)
+                ->with('member')
+                ->where('family_id', $request->user()->currentFamilyId())
                 ->orderByRaw("role = 'family_owner' desc")
                 ->orderBy('name')
                 ->get(),
         ]);
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
         $this->authorize('create', User::class);
 
-        return view('family.logins.create', ['suggestedPassword' => TempPassword::generate()]);
+        return view('family.logins.create', [
+            'suggestedPassword' => TempPassword::generate(),
+            'members' => Member::query()->visibleTo($request->user())->orderBy('name')->get(),
+        ]);
     }
 
     public function store(StoreRelativeLoginRequest $request): RedirectResponse
@@ -47,16 +52,17 @@ class RelativeLoginController extends Controller
         $this->authorize('create', User::class);
 
         $result = $this->provisioner->createRelative(
-            $request->user()->family,
+            $request->user()->currentFamily(),
             $request->input('name'),
             $request->input('email'),
-            $request->input('password')
+            $request->input('password'),
+            $request->filled('member_id') ? $request->integer('member_id') : null,
         );
 
         return redirect()
             ->route('logins.index')
             ->with('success', "A login was made for {$result['user']->name}.")
-            ->with('credentials', $this->credentials($request->user()->family->name, $result['user'], $result['password']));
+            ->with('credentials', $this->credentials($request->user()->currentFamily()->name, $result['user'], $result['password']));
     }
 
     /**
@@ -94,7 +100,7 @@ class RelativeLoginController extends Controller
         return redirect()
             ->route('logins.index')
             ->with('success', "A new temporary password was made for {$user->name}. They must change it at the next login.")
-            ->with('credentials', $this->credentials($request->user()->family->name, $user, $password));
+            ->with('credentials', $this->credentials($request->user()->currentFamily()->name, $user, $password));
     }
 
     /**

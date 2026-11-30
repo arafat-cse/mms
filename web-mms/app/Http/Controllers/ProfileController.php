@@ -14,7 +14,7 @@ class ProfileController extends Controller
     public function edit(Request $request): View
     {
         return view('profile.edit', [
-            'layout' => $request->user()->isSuperAdmin() ? 'layouts.admin' : 'layouts.app',
+            'layout' => $request->user()->isCompany() ? 'layouts.admin' : 'layouts.app',
         ]);
     }
 

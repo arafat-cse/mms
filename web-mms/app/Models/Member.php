@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -73,6 +74,17 @@ class Member extends Model
     /**
      * Family id of a member id without loading the whole model (null if the member does not exist).
      */
+    /**
+     * The members this login may see: its (current) family, and only its own member for a member login.
+     * Every list of members, and of their medicines, boxes, doses and readings, starts here.
+     */
+    public function scopeVisibleTo(Builder $query, User $user): Builder
+    {
+        return $query
+            ->where('members.family_id', $user->currentFamilyId() ?? 0)
+            ->when($user->memberId(), fn (Builder $q, int $id) => $q->whereKey($id));
+    }
+
     public static function familyIdOf(int $memberId): ?int
     {
         $familyId = static::query()->whereKey($memberId)->value('family_id');

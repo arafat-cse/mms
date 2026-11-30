@@ -75,7 +75,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               children: [
                 InfoRow(l.email, Text(auth.user?.email ?? '')),
                 InfoRow(l.familyLabel, Text(auth.family?.name ?? '')),
-                InfoRow(l.role, Text(auth.isOwner ? l.owner : l.familyLogin)),
+                InfoRow(l.role, Text(auth.isOwner ? l.owner : (auth.isMemberLogin ? l.memberLogin : l.familyLogin))),
                 if (AppConfig.serverEditable) InfoRow(l.website, Text(server)),
               ],
             ),

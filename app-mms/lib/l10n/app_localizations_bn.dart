@@ -1460,6 +1460,29 @@ class AppLocalizationsBn extends AppLocalizations {
   String get startsToday => 'আজ থেকে শুরু। দিন লেখা থাকলে নিজে থেকেই শেষ হবে।';
 
   @override
+  String get memberLogin => 'সদস্যের নিজের লগইন';
+
+  @override
+  String get loginFor => 'এই লগইন কার জন্য';
+
+  @override
+  String get wholeFamily => 'পুরো পরিবার';
+
+  @override
+  String onlyOneMember(String name) {
+    return 'শুধু $name (শুধু নিজের ওষুধ দেখবেন ও চালাবেন)';
+  }
+
+  @override
+  String get loginForMemberHelp =>
+      'সদস্যের নিজের লগইন শুধু ওই সদস্যকে দেখে। অন্য সদস্য দেখতে বা লগইন বানাতে পারে না।';
+
+  @override
+  String forMember(String name) {
+    return '$name-এর জন্য';
+  }
+
+  @override
   String get yourName => 'আপনার নাম';
 
   @override

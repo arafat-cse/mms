@@ -17,7 +17,7 @@ class DevicePolicy
 
     public function view(User $user, Device $device): bool
     {
-        return $this->inSameFamily($user, $device->family_id);
+        return $this->ownBox($user, $device);
     }
 
     /**
@@ -25,15 +25,15 @@ class DevicePolicy
      */
     public function update(User $user, Device $device): bool
     {
-        return $this->inSameFamily($user, $device->family_id);
+        return $this->ownBox($user, $device);
     }
 
     /**
-     * Give a box to a member.
+     * Give a box to a member. Not for a member login (it manages only its own box).
      */
     public function assign(User $user, Device $device): bool
     {
-        return $this->inSameFamily($user, $device->family_id);
+        return ! $user->isMemberLogin() && $this->inSameFamily($user, $device->family_id);
     }
 
     /**
@@ -41,7 +41,7 @@ class DevicePolicy
      */
     public function unassign(User $user, Device $device): bool
     {
-        return $user->isFamilyOwner() && $this->inSameFamily($user, $device->family_id);
+        return $user->hasOwnerRights() && $this->inSameFamily($user, $device->family_id);
     }
 
     /**
@@ -49,6 +49,18 @@ class DevicePolicy
      */
     public function test(User $user, Device $device): bool
     {
-        return $this->inSameFamily($user, $device->family_id);
+        return $this->ownBox($user, $device);
+    }
+
+    /**
+     * A box of the family; for a member login only the box given to its member.
+     */
+    private function ownBox(User $user, Device $device): bool
+    {
+        if (! $this->inSameFamily($user, $device->family_id)) {
+            return false;
+        }
+
+        return $user->memberId() === null || (int) $device->member_id === $user->memberId();
     }
 }

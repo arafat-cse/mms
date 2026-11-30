@@ -81,10 +81,12 @@ class _BoardScreenState extends ConsumerState<BoardScreen> with WidgetsBindingOb
                   icon: Icons.person_add_alt,
                   title: l.addFirstMember,
                   message: l.addFirstMemberMessage,
-                  action: FilledButton(
-                    onPressed: () => context.push('/members/new'),
-                    child: Text(l.addMember),
-                  ),
+                  action: ref.watch(authProvider).isMemberLogin
+                      ? null
+                      : FilledButton(
+                          onPressed: () => context.push('/members/new'),
+                          child: Text(l.addMember),
+                        ),
                 )
               else
                 for (final card in data.cards) ...[

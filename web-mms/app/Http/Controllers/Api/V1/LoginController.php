@@ -12,7 +12,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * Family logins (owner only): list, make a login for a relative, switch off/on, new temporary password.
+ * Family logins (owner only): list, make a login for the whole family or for one member, switch off/on,
+ * new temporary password.
  * A switched-off login or a new password ends that person's app logins (see EnsureApiFamilyUser).
  */
 class LoginController extends Controller
@@ -26,6 +27,7 @@ class LoginController extends Controller
         $this->authorize('viewAny', User::class);
 
         $logins = User::query()
+            ->with('member')
             ->where('family_id', $request->user()->family_id)
             ->orderByRaw("role = 'family_owner' desc")
             ->orderBy('name')
@@ -39,7 +41,13 @@ class LoginController extends Controller
         $this->authorize('create', User::class);
 
         $family = $request->user()->family;
-        $result = $this->provisioner->createRelative($family, $request->input('name'), $request->input('email'), $request->input('password'));
+        $result = $this->provisioner->createRelative(
+            $family,
+            $request->input('name'),
+            $request->input('email'),
+            $request->input('password'),
+            $request->filled('member_id') ? $request->integer('member_id') : null,
+        );
 
         return response()->json($this->credentials($family->name, $result['user'], $result['password']), 201);
     }

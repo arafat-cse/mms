@@ -20,7 +20,7 @@ class SaveMedicineRequest extends FormRequest
 
     public function authorize(): bool
     {
-        return $this->user()?->isFamilyMember() === true;
+        return $this->user()?->canUseFamilyArea() === true;
     }
 
     protected function medicineIsInsulin(): bool
@@ -43,7 +43,7 @@ class SaveMedicineRequest extends FormRequest
     public function rules(): array
     {
         return $this->scheduleRules(manyTimes: true) + [
-            'member_id' => ['required', 'integer', Rule::exists('members', 'id')->where('family_id', $this->user()->family_id)],
+            'member_id' => ['required', 'integer', Rule::exists('members', 'id')->where('family_id', $this->user()->currentFamilyId())],
             'name' => ['required', 'string', 'max:255'],
             'strength' => ['nullable', 'string', 'max:60'],
             'kind' => ['required', Rule::in([Medicine::KIND_ORAL, Medicine::KIND_INSULIN])],

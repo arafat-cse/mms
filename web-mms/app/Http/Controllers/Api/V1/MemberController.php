@@ -30,7 +30,7 @@ class MemberController extends Controller
         $this->authorize('viewAny', Member::class);
 
         $members = Member::query()
-            ->where('family_id', $request->user()->family_id)
+            ->visibleTo($request->user())
             ->with('device')
             ->orderBy('id')
             ->get();
@@ -40,17 +40,20 @@ class MemberController extends Controller
 
     public function formOptions(Request $request): JsonResponse
     {
-        $this->authorize('create', Member::class);
-
         $member = null;
 
         if ($request->filled('member')) {
             $member = Member::query()->findOrFail($request->integer('member'));
             $this->authorize('update', $member);
+        } else {
+            $this->authorize('create', Member::class);
         }
 
-        $boxes = Device::query()
-            ->where('family_id', $request->user()->family_id)
+        // A member login cannot give or take boxes: it only gets the box it already has.
+        $boxes = $request->user()->isMemberLogin()
+            ? Device::query()->where('member_id', $member?->id ?? 0)->get()
+            : Device::query()
+            ->where('family_id', $request->user()->currentFamilyId())
             ->where(function ($query) use ($member) {
                 $query->whereNull('member_id');
 
@@ -82,7 +85,7 @@ class MemberController extends Controller
 
         $member = DB::transaction(function () use ($request) {
             $member = new Member($this->attributes($request));
-            $member->family_id = $request->user()->family_id;
+            $member->family_id = $request->user()->currentFamilyId();
             $member->save();
 
             $this->syncBox($request, $member);
@@ -144,6 +147,10 @@ class MemberController extends Controller
      */
     private function syncBox(SaveMemberApiRequest $request, Member $member): void
     {
+        if ($request->user()->isMemberLogin()) {
+            return; // boxes are given and taken by the owner / whole-family logins only
+        }
+
         $chosen = $request->input('device_id') !== null ? (int) $request->input('device_id') : null;
         $current = Device::query()->where('member_id', $member->id)->first();
 

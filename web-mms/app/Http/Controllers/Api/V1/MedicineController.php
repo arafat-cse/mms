@@ -38,7 +38,7 @@ class MedicineController extends Controller
         $this->authorize('viewAny', Medicine::class);
 
         $members = Member::query()
-            ->where('family_id', $request->user()->family_id)
+            ->visibleTo($request->user())
             ->with('device')
             ->orderBy('id')
             ->get();

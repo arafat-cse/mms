@@ -16,7 +16,7 @@ class SaveMemberRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->isFamilyMember() === true;
+        return $this->user()?->canUseFamilyArea() === true;
     }
 
     protected function prepareForValidation(): void
@@ -47,7 +47,7 @@ class SaveMemberRequest extends FormRequest
             'glucose_low' => ['nullable', 'integer', 'between:40,120'],
             'glucose_high' => ['nullable', 'integer', 'between:100,400'],
             'notes' => ['nullable', 'string', 'max:2000'],
-            'device_id' => ['nullable', 'integer', Rule::exists('devices', 'id')->where('family_id', $this->user()->family_id)],
+            'device_id' => ['nullable', 'integer', Rule::exists('devices', 'id')->where('family_id', $this->user()->currentFamilyId())],
         ];
     }
 

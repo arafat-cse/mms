@@ -2689,6 +2689,42 @@ abstract class AppLocalizations {
   /// **'Starts today. With days written, it ends by itself.'**
   String get startsToday;
 
+  /// No description provided for @memberLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Member login'**
+  String get memberLogin;
+
+  /// No description provided for @loginFor.
+  ///
+  /// In en, this message translates to:
+  /// **'This login is for'**
+  String get loginFor;
+
+  /// No description provided for @wholeFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'The whole family'**
+  String get wholeFamily;
+
+  /// No description provided for @onlyOneMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {name} (sees and manages only their own medicines)'**
+  String onlyOneMember(String name);
+
+  /// No description provided for @loginForMemberHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A member login sees and manages only that member. It cannot see other members or add logins.'**
+  String get loginForMemberHelp;
+
+  /// No description provided for @forMember.
+  ///
+  /// In en, this message translates to:
+  /// **'For {name}'**
+  String forMember(String name);
+
   /// No description provided for @yourName.
   ///
   /// In en, this message translates to:

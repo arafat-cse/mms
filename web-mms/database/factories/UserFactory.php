@@ -56,6 +56,29 @@ class UserFactory extends Factory
         ]);
     }
 
+    /**
+     * Company staff who may look and create, never edit or delete.
+     */
+    public function admin(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => User::ROLE_ADMIN,
+            'family_id' => null,
+        ]);
+    }
+
+    /**
+     * A family login that sees and manages only this member.
+     */
+    public function memberLogin(Member $member): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => User::ROLE_FAMILY_USER,
+            'family_id' => $member->family_id,
+            'member_id' => $member->id,
+        ]);
+    }
+
     public function owner(?Family $family = null): static
     {
         return $this->state(fn (array $attributes) => [

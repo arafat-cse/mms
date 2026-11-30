@@ -33,7 +33,7 @@ class DiabetesController extends Controller
         $this->authorize('viewAny', Member::class);
 
         $members = Member::query()
-            ->where('family_id', $request->user()->family_id)
+            ->visibleTo($request->user())
             ->where('type', Member::TYPE_DIABETIC)
             ->with('device')
             ->orderBy('id')
