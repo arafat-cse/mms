@@ -8,6 +8,7 @@ use App\Http\Resources\V1\UserResource;
 use App\Models\ActivityLog;
 use App\Models\User;
 use App\Services\FamilyProvisioner;
+use App\Support\LoginCredentials;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -83,16 +84,6 @@ class LoginController extends Controller
      */
     private function credentials(string $family, User $user, string $password): array
     {
-        return [
-            'login' => UserResource::login($user->fresh()),
-            'temporary_password' => $password,
-            // Same ready-to-send text as the website's login card.
-            'message' => "Hello {$user->name},\n"
-                ."Here is your login for the {$family} SmartMMS account.\n\n"
-                .'Website: '.route('login')."\n"
-                ."Email: {$user->email}\n"
-                ."Temporary password: {$password}\n\n"
-                .'You will be asked to choose your own password when you log in.',
-        ];
+        return LoginCredentials::forApi($family, $user, $password);
     }
 }

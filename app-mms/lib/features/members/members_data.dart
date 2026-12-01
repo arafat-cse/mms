@@ -20,10 +20,16 @@ class MembersRepository {
   Future<List<Compartment>> compartments(int memberId) async =>
       asList(await _api.get('/members/$memberId/compartments'), Compartment.fromJson);
 
-  Future<Member> save(int? id, Map<String, dynamic> body) async {
-    final json = id == null ? await _api.post('/members', body) : await _api.put('/members/$id', body);
-    return Member.fromJson(asJson(json));
+  /// Saves the member. When a login was created with it, `newLogin` has the one-time password.
+  Future<({Member member, TempPasswordResult? newLogin})> saveWithLogin(int? id, Map<String, dynamic> body) async {
+    final json = asJson(id == null ? await _api.post('/members', body) : await _api.put('/members/$id', body));
+    return (
+      member: Member.fromJson(json),
+      newLogin: json['new_login'] is Map ? TempPasswordResult.fromJson(asJson(json['new_login'])) : null,
+    );
   }
+
+  Future<Member> save(int? id, Map<String, dynamic> body) async => (await saveWithLogin(id, body)).member;
 
   Future<void> delete(int id) => _api.delete('/members/$id');
 }

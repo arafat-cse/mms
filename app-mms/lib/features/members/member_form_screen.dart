@@ -9,6 +9,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/labels.dart';
 import '../../core/widgets/common.dart';
 import '../../models/models.dart';
+import '../auth/auth_controller.dart';
+import '../logins/logins_screen.dart' show showPasswordCard;
 import 'members_data.dart';
 
 /// Add or edit a member (and give them a free box).
@@ -57,6 +59,9 @@ class _MemberFormState extends ConsumerState<_MemberForm> {
   bool _relationTranslated = false;
   late final _age = TextEditingController(text: widget.member?.age?.toString());
   late final _notes = TextEditingController(text: widget.member?.notes);
+  late final _loginEmail = TextEditingController();
+  late final _loginPassword = TextEditingController();
+  bool _giveLogin = false;
   late final _low = TextEditingController(text: (widget.member?.glucoseLow ?? 70).toString());
   late final _high = TextEditingController(text: (widget.member?.glucoseHigh ?? 180).toString());
   late String? _color = widget.member?.colorHex ??
@@ -69,7 +74,7 @@ class _MemberFormState extends ConsumerState<_MemberForm> {
 
   @override
   void dispose() {
-    for (final c in [_name, _relation, _age, _notes, _low, _high]) {
+    for (final c in [_name, _relation, _age, _notes, _low, _high, _loginEmail, _loginPassword]) {
       c.dispose();
     }
     super.dispose();
@@ -92,18 +97,82 @@ class _MemberFormState extends ConsumerState<_MemberForm> {
       'glucose_low': _diabetic ? int.tryParse(_low.text) : null,
       'glucose_high': _diabetic ? int.tryParse(_high.text) : null,
       'device_id': _deviceId,
+      if (_giveLogin && _loginEmail.text.trim().isNotEmpty) 'login_email': _loginEmail.text.trim(),
+      if (_giveLogin && _loginEmail.text.trim().isNotEmpty && _loginPassword.text.isNotEmpty)
+        'login_password': _loginPassword.text,
     };
     try {
-      final saved = await ref.read(membersRepositoryProvider).save(widget.member?.id, body);
+      final saved = await ref.read(membersRepositoryProvider).saveWithLogin(widget.member?.id, body);
       if (!mounted) return;
       refreshFamilyData(ref);
-      context.showMessage(widget.member == null ? context.l.memberAdded(saved.name) : context.l.changesSaved);
-      context.pop();
+      final l = context.l;
+      final name = saved.member.name;
+      context.showMessage(saved.newLogin != null
+          ? l.memberAddedWithLogin(name)
+          : (widget.member == null ? l.memberAdded(name) : l.changesSaved));
+      final newLogin = saved.newLogin;
+      if (newLogin != null) {
+        // The password is shown once: the owner sends it to the person.
+        await showPasswordCard(context, newLogin, created: true);
+      }
+      if (mounted) context.pop();
     } on ApiException catch (e) {
       if (mounted) setState(() => _error = e);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  /// "Give this person their own login": email + optional temporary password (owner only).
+  List<Widget> _loginSection(BuildContext context) {
+    final l = context.l;
+    final existing = widget.member?.login;
+    if (existing != null) {
+      return [
+        const SizedBox(height: 8),
+        const Divider(),
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.vpn_key_outlined),
+          title: Text(l.hasOwnLogin(existing.email, existing.active ? l.loginOn : l.switchedOff)),
+          subtitle: Text(l.hasOwnLoginManage),
+        ),
+      ];
+    }
+    return [
+      const SizedBox(height: 8),
+      const Divider(),
+      SwitchListTile(
+        contentPadding: EdgeInsets.zero,
+        title: Text(l.giveOwnLoginThisPerson),
+        subtitle: Text(l.ownLoginHelp),
+        value: _giveLogin,
+        onChanged: (v) => setState(() => _giveLogin = v),
+      ),
+      if (_giveLogin) ...[
+        const SizedBox(height: 8),
+        TextField(
+          controller: _loginEmail,
+          keyboardType: TextInputType.emailAddress,
+          decoration: InputDecoration(
+            labelText: l.loginEmailLabel,
+            prefixIcon: const Icon(Icons.email_outlined),
+            errorText: _error?.field('login_email'),
+          ),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: _loginPassword,
+          decoration: InputDecoration(
+            labelText: l.loginTempPasswordLabel,
+            helperText: l.loginTempPasswordHelp,
+            helperMaxLines: 2,
+            prefixIcon: const Icon(Icons.lock_outline),
+            errorText: _error?.field('login_password'),
+          ),
+        ),
+      ],
+    ];
   }
 
   @override
@@ -248,6 +317,7 @@ class _MemberFormState extends ConsumerState<_MemberForm> {
               ],
             ),
           ],
+          if (ref.watch(authProvider).isOwner && !ref.watch(authProvider).isMemberLogin) ..._loginSection(context),
           const SizedBox(height: 16),
           DropdownButtonFormField<int?>(
             initialValue: _deviceId == null || known.contains(_deviceId) ? _deviceId : null,

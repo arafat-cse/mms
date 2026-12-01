@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Family\SaveMemberRequest;
 use App\Models\Device;
 use App\Models\Member;
+use App\Services\FamilyProvisioner;
+use App\Support\LoginCredentials;
 use App\Support\MemberColors;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
@@ -15,13 +17,17 @@ use Illuminate\Support\Facades\DB;
 
 class MemberController extends Controller
 {
+    public function __construct(private readonly FamilyProvisioner $provisioner)
+    {
+    }
+
     public function index(Request $request): View
     {
         $this->authorize('viewAny', Member::class);
 
         $members = Member::query()
             ->visibleTo($request->user())
-            ->with('device')
+            ->with(['device', 'login'])
             ->orderBy('id')
             ->get();
 
@@ -43,19 +49,17 @@ class MemberController extends Controller
     {
         $this->authorize('create', Member::class);
 
-        $member = DB::transaction(function () use ($request) {
+        [$member, $login] = DB::transaction(function () use ($request) {
             $member = new Member($this->attributes($request));
             $member->family_id = $request->user()->currentFamilyId();
             $member->save();
 
             $this->syncBox($request, $member);
 
-            return $member;
+            return [$member, $this->createLogin($request, $member)];
         });
 
-        return redirect()
-            ->route('members.index')
-            ->with('success', "{$member->name} was added.");
+        return $this->saved("{$member->name} was added.", $request, $login);
     }
 
     public function edit(Request $request, Member $member): View
@@ -63,7 +67,7 @@ class MemberController extends Controller
         $this->authorize('update', $member);
 
         return view('family.members.edit', [
-            'member' => $member,
+            'member' => $member->load('login'),
             'boxes' => $this->availableBoxes($request, $member),
             'currentBoxId' => Device::query()->where('member_id', $member->id)->value('id'),
         ]);
@@ -73,15 +77,15 @@ class MemberController extends Controller
     {
         $this->authorize('update', $member);
 
-        DB::transaction(function () use ($request, $member) {
+        $login = DB::transaction(function () use ($request, $member) {
             $member->update($this->attributes($request, $member));
 
             $this->syncBox($request, $member);
+
+            return $this->createLogin($request, $member);
         });
 
-        return redirect()
-            ->route('members.index')
-            ->with('success', "{$member->name} was saved.");
+        return $this->saved("{$member->name} was saved.", $request, $login);
     }
 
     public function destroy(Member $member): RedirectResponse
@@ -94,6 +98,39 @@ class MemberController extends Controller
         return redirect()
             ->route('members.index')
             ->with('success', "{$name} was removed with all their medicines and history. Their box is free to use again.");
+    }
+
+    /**
+     * The member's own login, when the owner filled in an email (the request already checked that the
+     * user is the owner, the email is free and the member has no login yet).
+     *
+     * @return array{user: \App\Models\User, password: string}|null
+     */
+    private function createLogin(SaveMemberRequest $request, Member $member): ?array
+    {
+        return $request->wantsLogin()
+            ? $this->provisioner->createMemberLogin($member, $request->input('login_email'), $request->input('login_password'))
+            : null;
+    }
+
+    /**
+     * Back to the Members page; a new login shows its one-time credentials card there.
+     *
+     * @param  array{user: \App\Models\User, password: string}|null  $login
+     */
+    private function saved(string $message, SaveMemberRequest $request, ?array $login): RedirectResponse
+    {
+        $redirect = redirect()->route('members.index')->with('success', $message);
+
+        if ($login !== null) {
+            $redirect->with('credentials', LoginCredentials::forWeb(
+                $request->user()->currentFamily()->name,
+                $login['user'],
+                $login['password'],
+            ));
+        }
+
+        return $redirect;
     }
 
     /**

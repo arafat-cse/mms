@@ -151,7 +151,11 @@ class Member {
     required this.glucoseLow,
     required this.glucoseHigh,
     required this.box,
+    this.login,
   });
+
+  /// The member's own login (owner only; null = none).
+  final MemberLoginInfo? login;
 
   final int id;
   final String name;
@@ -185,6 +189,21 @@ class Member {
         glucoseLow: asInt(j['glucose_low']),
         glucoseHigh: asInt(j['glucose_high']),
         box: j['box'] is Map ? BoxBrief.fromJson(asJson(j['box'])) : null,
+        login: j['login'] is Map ? MemberLoginInfo.fromJson(asJson(j['login'])) : null,
+      );
+}
+
+class MemberLoginInfo {
+  const MemberLoginInfo({required this.id, required this.email, required this.active});
+
+  final int id;
+  final String email;
+  final bool active;
+
+  factory MemberLoginInfo.fromJson(Json j) => MemberLoginInfo(
+        id: asIntOr(j['id']),
+        email: asStringOr(j['email']),
+        active: asBool(j['active']),
       );
 }
 

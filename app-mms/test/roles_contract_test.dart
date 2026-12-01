@@ -94,4 +94,57 @@ void main() {
       expect(e.isValidation, isTrue);
     }
   }, skip: server.isEmpty);
+
+  test('owner adds a member WITH a login in one form; that person logs in and sees only themself', () async {
+    final owner = await _login('owner@smartmms.test', 'password');
+    final repo = MembersRepository(owner);
+    final options = await repo.formOptions(null);
+
+    final saved = await repo.saveWithLogin(null, {
+      'name': 'Nani',
+      'relation': 'other',
+      'age': 80,
+      'color': options.colors.first,
+      'type': 'general',
+      'login_email': 'nani.login@example.com',
+      'login_password': 'Nani-temp-2026',
+    });
+    expect(saved.newLogin, isNotNull);
+    expect(saved.newLogin!.temporaryPassword, 'Nani-temp-2026');
+    expect(saved.newLogin!.login.member?.id, saved.member.id);
+    expect(saved.newLogin!.message, contains('nani.login@example.com'));
+
+    // The owner's list shows that the member has a login.
+    final listed = (await repo.list()).firstWhere((m) => m.id == saved.member.id);
+    expect(listed.login?.email, 'nani.login@example.com');
+    expect(listed.login?.active, isTrue);
+
+    // Same email twice: refused, no second member is left behind.
+    final before = (await repo.list()).length;
+    try {
+      await repo.saveWithLogin(null, {
+        'name': 'Duplicate',
+        'color': options.colors.first,
+        'type': 'general',
+        'login_email': 'nani.login@example.com',
+      });
+      fail('duplicate email must be refused');
+    } on ApiException catch (e) {
+      expect(e.field('login_email'), isNotNull);
+    }
+    expect((await repo.list()).length, before);
+
+    // Nani logs in: first the temporary password, then only herself.
+    final nani = await _login('nani.login@example.com', 'Nani-temp-2026');
+    await nani.put('/me/password', {
+      'current_password': 'Nani-temp-2026',
+      'password': 'Nani-own-pass-2026',
+      'password_confirmation': 'Nani-own-pass-2026',
+    });
+    final list = await MembersRepository(nani).list();
+    expect(list.map((m) => m.name), ['Nani']);
+    expect(list.single.login, isNull, reason: 'a member login never sees login details');
+
+    await repo.delete(saved.member.id);
+  }, skip: server.isEmpty);
 }

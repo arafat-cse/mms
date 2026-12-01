@@ -2725,6 +2725,54 @@ abstract class AppLocalizations {
   /// **'For {name}'**
   String forMember(String name);
 
+  /// No description provided for @giveOwnLoginThisPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Give this person their own login'**
+  String get giveOwnLoginThisPerson;
+
+  /// No description provided for @ownLoginHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. With their own email and password they see and manage only their own medicines, not the rest of the family.'**
+  String get ownLoginHelp;
+
+  /// No description provided for @loginEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Their email'**
+  String get loginEmailLabel;
+
+  /// No description provided for @loginTempPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Temporary password (optional)'**
+  String get loginTempPasswordLabel;
+
+  /// No description provided for @loginTempPasswordHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty and one is made for you. They choose their own at the first login.'**
+  String get loginTempPasswordHelp;
+
+  /// No description provided for @hasOwnLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Own login: {email} ({state})'**
+  String hasOwnLogin(String email, String state);
+
+  /// No description provided for @hasOwnLoginManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage it under More → Family logins.'**
+  String get hasOwnLoginManage;
+
+  /// No description provided for @memberAddedWithLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} was added with their own login.'**
+  String memberAddedWithLogin(String name);
+
   /// No description provided for @yourName.
   ///
   /// In en, this message translates to:

@@ -1487,6 +1487,36 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get giveOwnLoginThisPerson => 'Give this person their own login';
+
+  @override
+  String get ownLoginHelp =>
+      'Optional. With their own email and password they see and manage only their own medicines, not the rest of the family.';
+
+  @override
+  String get loginEmailLabel => 'Their email';
+
+  @override
+  String get loginTempPasswordLabel => 'Temporary password (optional)';
+
+  @override
+  String get loginTempPasswordHelp =>
+      'Leave empty and one is made for you. They choose their own at the first login.';
+
+  @override
+  String hasOwnLogin(String email, String state) {
+    return 'Own login: $email ($state)';
+  }
+
+  @override
+  String get hasOwnLoginManage => 'Manage it under More → Family logins.';
+
+  @override
+  String memberAddedWithLogin(String name) {
+    return '$name was added with their own login.';
+  }
+
+  @override
   String get yourName => 'Your name';
 
   @override

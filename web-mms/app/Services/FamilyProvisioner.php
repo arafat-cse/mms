@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\ActivityLog;
 use App\Models\Family;
+use App\Models\Member;
 use App\Models\User;
 use App\Support\TempPassword;
 use Illuminate\Support\Facades\DB;
@@ -70,6 +71,16 @@ class FamilyProvisioner
         ]);
 
         return ['user' => $user, 'password' => $password];
+    }
+
+    /**
+     * The member's own login: a family_user limited to this member, named like the member.
+     *
+     * @return array{user: User, password: string}
+     */
+    public function createMemberLogin(Member $member, string $email, ?string $password = null): array
+    {
+        return $this->createRelative($member->family, $member->name, $email, $password, $member->id);
     }
 
     /**

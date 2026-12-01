@@ -266,3 +266,21 @@ Errors (all with `message` translated and `suggested_slots`, so the app can stil
 | 422 | `not_a_prescription` | The photo is not a prescription |
 | 422 | (validation, `errors.photo`) | Missing / wrong type / too large |
 | 429 | | Too many scans |
+
+---
+
+## Member login created together with the member — added with Phase 18b
+
+`POST /members` and `PUT /members/{id}` accept two more optional fields so the owner can give a person their own login in the same form:
+
+| Field | Meaning |
+|---|---|
+| `login_email` | Email for this member's own login (unique among all logins). Empty / missing = no login. |
+| `login_password` | Optional temporary password (min 8). Missing = one is generated. |
+
+- Only the **family owner** may send them (anyone else: 403). The login is a member login for exactly this member (sees and manages only this member); its name is the member's name. The person must choose their own password at the first login (existing rule).
+- `PUT` creates the login only when the member has no login yet; if they already have one → 422 `errors.login_email`.
+- When a login was created, the member JSON in the response has one extra key:
+  `"new_login": { "login": Login, "temporary_password": "…", "message": "ready-to-send text" }` — shown **once**.
+- Every `Member` JSON gets `"login": { "id", "email", "active", "must_change_password" } | null` — the member's own login (null = none). Sent only to the owner (and to other family logins as null); a member login always gets `null`.
+- Validation errors use the field names above (`errors.login_email`, `errors.login_password`). If the member data is invalid nothing is created (member and login are saved together or not at all).

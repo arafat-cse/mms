@@ -8,6 +8,8 @@ use App\Http\Resources\V1\BoxBriefResource;
 use App\Http\Resources\V1\MemberResource;
 use App\Models\Device;
 use App\Models\Member;
+use App\Services\FamilyProvisioner;
+use App\Support\LoginCredentials;
 use App\Support\MemberColors;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -20,6 +22,10 @@ use Illuminate\Support\Facades\DB;
  */
 class MemberController extends Controller
 {
+    public function __construct(private readonly FamilyProvisioner $provisioner)
+    {
+    }
+
     /**
      * Suggestions for the "relation" field (the website shows the same list).
      */
@@ -31,7 +37,7 @@ class MemberController extends Controller
 
         $members = Member::query()
             ->visibleTo($request->user())
-            ->with('device')
+            ->with(['device', 'login'])
             ->orderBy('id')
             ->get();
 
@@ -76,37 +82,39 @@ class MemberController extends Controller
     {
         $this->authorize('view', $member);
 
-        return response()->json((new MemberResource($member->load('device')))->resolve($request));
+        return response()->json((new MemberResource($member->load(['device', 'login'])))->resolve($request));
     }
 
     public function store(SaveMemberApiRequest $request): JsonResponse
     {
         $this->authorize('create', Member::class);
 
-        $member = DB::transaction(function () use ($request) {
+        [$member, $newLogin] = DB::transaction(function () use ($request) {
             $member = new Member($this->attributes($request));
             $member->family_id = $request->user()->currentFamilyId();
             $member->save();
 
             $this->syncBox($request, $member);
 
-            return $member;
+            return [$member, $this->createLogin($request, $member)];
         });
 
-        return response()->json((new MemberResource($member->fresh('device')))->resolve($request), 201);
+        return response()->json($this->payload($request, $member, $newLogin), 201);
     }
 
     public function update(SaveMemberApiRequest $request, Member $member): JsonResponse
     {
         $this->authorize('update', $member);
 
-        DB::transaction(function () use ($request, $member) {
+        $newLogin = DB::transaction(function () use ($request, $member) {
             $member->update($this->attributes($request));
 
             $this->syncBox($request, $member);
+
+            return $this->createLogin($request, $member);
         });
 
-        return response()->json((new MemberResource($member->fresh('device')))->resolve($request));
+        return response()->json($this->payload($request, $member, $newLogin));
     }
 
     public function destroy(Member $member): Response
@@ -116,6 +124,40 @@ class MemberController extends Controller
         $member->delete();
 
         return response()->noContent();
+    }
+
+    /**
+     * The member's own login, when the owner asked for one (the request already checked owner, email and
+     * that the member has none yet). Null when no login was asked for.
+     *
+     * @return array{login: array<string, mixed>, temporary_password: string, message: string}|null
+     */
+    private function createLogin(SaveMemberApiRequest $request, Member $member): ?array
+    {
+        if (! $request->wantsLogin()) {
+            return null;
+        }
+
+        $result = $this->provisioner->createMemberLogin($member, $request->input('login_email'), $request->input('login_password'));
+
+        return LoginCredentials::forApi($member->family->name, $result['user'], $result['password']);
+    }
+
+    /**
+     * The member JSON; `new_login` (shown once) only when a login was just created.
+     *
+     * @param  array<string, mixed>|null  $newLogin
+     * @return array<string, mixed>
+     */
+    private function payload(Request $request, Member $member, ?array $newLogin): array
+    {
+        $json = (new MemberResource($member->fresh(['device', 'login'])))->resolve($request);
+
+        if ($newLogin !== null) {
+            $json['new_login'] = $newLogin;
+        }
+
+        return $json;
     }
 
     /**
