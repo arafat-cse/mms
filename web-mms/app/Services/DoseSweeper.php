@@ -65,6 +65,8 @@ class DoseSweeper
             ->where('scheduled_for', '<', $cutoff)
             ->update([
                 'status' => DoseLog::STATUS_MISSED,
+                'resolved_via' => DoseLog::VIA_SERVER,
+                'resolved_at' => now(),
                 'updated_at' => now(),
             ]);
     }

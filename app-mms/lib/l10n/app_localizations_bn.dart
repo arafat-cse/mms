@@ -1533,4 +1533,134 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get changeEmailHelp =>
       'ইমেইল বদলাতে পরিবারের মালিক বা কোম্পানিকে বলুন।';
+
+  @override
+  String get doseActionTaken => 'খেয়েছি';
+
+  @override
+  String get doseActionMissed => 'বাদ পড়েছে';
+
+  @override
+  String get doseTakenLate => 'দেরিতে খেয়েছি';
+
+  @override
+  String get doseMarkedTaken => 'খাওয়া হয়েছে বলে সেভ হয়েছে। চমৎকার!';
+
+  @override
+  String get doseMarkedMissed => 'বাদ পড়েছে বলে সেভ হয়েছে।';
+
+  @override
+  String get doseActionFailed =>
+      'সেভ করা যায়নি। SmartMMS খুলে আবার চেষ্টা করুন।';
+
+  @override
+  String get doseChannelName => 'ওষুধের রিমাইন্ডার';
+
+  @override
+  String get doseChannelDesc => 'ওষুধ খাওয়ার সময় হলে রিমাইন্ডার';
+
+  @override
+  String get reminders => 'ওষুধের রিমাইন্ডার';
+
+  @override
+  String get remindersSubtitle => 'শব্দ, টেস্ট আর হোম স্ক্রিন উইজেট';
+
+  @override
+  String get reminderEnable => 'সময় হলে আমাকে মনে করিয়ে দিন';
+
+  @override
+  String get reminderEnableHelp =>
+      'ওষুধের সময় হলে খেয়েছি ও বাদ পড়েছে বোতামসহ নোটিফিকেশন আসে।';
+
+  @override
+  String get reminderSound => 'শব্দ';
+
+  @override
+  String get reminderSoundHelp => 'রিমাইন্ডারের সঙ্গে শব্দ বাজবে';
+
+  @override
+  String get reminderVibrate => 'ভাইব্রেশন';
+
+  @override
+  String get reminderSoundChoose => 'শব্দ বেছে নিন';
+
+  @override
+  String get soundDefault => 'ফোনের ডিফল্ট';
+
+  @override
+  String get soundAlarm => 'অ্যালার্ম (জোরে)';
+
+  @override
+  String get soundChime => 'চাইম';
+
+  @override
+  String get soundBell => 'ঘণ্টা';
+
+  @override
+  String get soundBeep => 'বিপ';
+
+  @override
+  String get reminderTest => 'টেস্ট রিমাইন্ডার পাঠান';
+
+  @override
+  String get reminderTestTitle => 'টেস্ট রিমাইন্ডার';
+
+  @override
+  String get reminderTestBody => 'আপনার ওষুধের রিমাইন্ডার এমন দেখাবে ও শোনাবে।';
+
+  @override
+  String get reminderBoxNote =>
+      'বক্স আর এই ফোন একই ডোজ নিয়ন্ত্রণ করে। এখানে খেয়েছি চাপলে বক্সের পরের সংযোগে (প্রায় এক মিনিটে) বক্সের বাজনা থামবে। বক্সের বোতাম চাপলে এই ফোনেও আপডেট হবে।';
+
+  @override
+  String get widgetSection => 'হোম স্ক্রিন উইজেট';
+
+  @override
+  String get widgetHelp =>
+      'যে ওষুধের সময় হয়েছে সেটি খেয়েছি ও বাদ পড়েছে বোতামসহ দেখায়। নিজেও যোগ করা যায়: হোম স্ক্রিনে চেপে ধরুন, তারপর উইজেট, তারপর SmartMMS।';
+
+  @override
+  String get widgetAdd => 'হোম স্ক্রিনে যোগ করুন';
+
+  @override
+  String get widgetAddManual =>
+      'আপনার ফোন এখান থেকে যোগ করতে পারছে না। হোম স্ক্রিনে চেপে ধরুন, তারপর উইজেট, তারপর SmartMMS।';
+
+  @override
+  String get widgetNone => 'আজ কোনো ওষুধ নেই';
+
+  @override
+  String get widgetDue => 'ওষুধ খাওয়ার সময়';
+
+  @override
+  String get widgetNext => 'পরের ওষুধ';
+
+  @override
+  String get widgetAllDone => 'আজকের সব ওষুধ শেষ';
+
+  @override
+  String get widgetGood => 'চমৎকার! সব ওষুধ খাওয়া হয়েছে।';
+
+  @override
+  String widgetSomeMissed(String n) {
+    return 'আজ $nটি বাদ পড়েছে';
+  }
+
+  @override
+  String widgetMore(String n) {
+    return 'আরও $nটি';
+  }
+
+  @override
+  String widgetLastTaken(String medicine, String time) {
+    return '✔ চমৎকার: $time-এ $medicine খাওয়া হয়েছে';
+  }
+
+  @override
+  String widgetLastMissed(String medicine, String time) {
+    return '✖ বাদ পড়েছে: $medicine ($time)';
+  }
+
+  @override
+  String get widgetLogin => 'SmartMMS খুলে লগইন করুন';
 }

@@ -776,3 +776,19 @@ The owner gives a person their own login in the same form that adds or edits the
 - **JSON:** every Member has `login` ({id, email, active, must_change_password} | null), filled only for the owner. New `Member::login()` relation, `FamilyProvisioner::createMemberLogin()`, `App\Support\LoginCredentials` (shared ready-to-send text, now also used by `Api\V1\LoginController`).
 - **Tests:** `MemberLoginTogetherApiTest` (11), `MemberLoginTogetherWebTest` (7).
 
+## Extra (2026-12-02): Taken / Missed from the phone, due reminders, home screen widget  ✅ DONE
+
+Requested by the product owner: notification at medicine time (sound on/off and choice), home screen widget with Done / Missed, box and phone control the same doses.
+
+**Server (`web-mms`)**
+- Migration `2026_12_02_100000_add_app_control_to_dose_logs_table`: `dose_logs.resolved_via` (`box|app|server`), `resolved_at`, `due_pushed_at`, `resolved_pushed_at`.
+- `DoseActions` (confirm / miss; taken can't become missed; missed can be taken late; max 60 min early, `smartmms.dose.early_minutes`), `DoseLogPolicy` (own family, member login only its own member), API `POST /api/v1/doses/{dose}/confirm|miss` and website `POST /doses/{dose}/confirm|miss` + buttons on the family board.
+- Box sync answer has `resolved` (doses closed from the phone in the last 12 h, `smartmms.dose.box_notice_hours`); box events record `resolved_via = box`, `DoseSweeper` records `server`.
+- `PushAlerts`: `due` push (data-only, per member, once per dose, only doses that became due within 15 min) and `resolved` push (clears the reminder on every phone). `PushMessage::dataOnly`.
+- Firmware: `applyResolved()` in `smartmms_box.ino` (core 1 drains what the sync task stored), no event sent back. NOT compiled here (no Arduino toolchain): upload and test on a real box.
+- Tests: `DoseActionsApiTest` (19), board buttons in `FamilyBoardTest`; full suite 593 green.
+
+**App (`app-mms`)**: `lib/core/reminders/` (settings, notifier with one channel per sound, headless dose actions, widget data bridge), `features/reminders/reminders_screen.dart`, `DoseActionBar` on Home, widget `MedicineWidgetProvider.kt`, sounds in `res/raw`, 39 new strings (bn + en). `flutter analyze` has no errors, `flutter test` green, contract test green against the real website. NOT built as an APK here (no Android SDK).
+
+**Check before launch (needs a real phone / box):** build the APK and try: reminder at dose time with each sound, Taken / Missed buttons with the app closed, widget (add it, turn amber at dose time, buttons), Taken on the phone stops the box within ~60 s, box Confirm clears the phone reminder within ~60 s. Battery-saver modes of some phone brands (Xiaomi, Oppo, Vivo) may delay pushes for an app that is closed: tell families to allow auto-start / unrestricted battery for SmartMMS.
+

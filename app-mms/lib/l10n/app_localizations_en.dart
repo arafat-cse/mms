@@ -1537,4 +1537,134 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get changeEmailHelp =>
       'To change your email, ask the family owner or the company.';
+
+  @override
+  String get doseActionTaken => 'Taken';
+
+  @override
+  String get doseActionMissed => 'Missed';
+
+  @override
+  String get doseTakenLate => 'Taken late';
+
+  @override
+  String get doseMarkedTaken => 'Marked as taken. Good job!';
+
+  @override
+  String get doseMarkedMissed => 'Marked as missed.';
+
+  @override
+  String get doseActionFailed => 'Could not save. Open SmartMMS and try again.';
+
+  @override
+  String get doseChannelName => 'Medicine reminders';
+
+  @override
+  String get doseChannelDesc => 'A reminder when it is time to take a medicine';
+
+  @override
+  String get reminders => 'Medicine reminders';
+
+  @override
+  String get remindersSubtitle => 'Sound, test and home screen widget';
+
+  @override
+  String get reminderEnable => 'Remind me when it is time';
+
+  @override
+  String get reminderEnableHelp =>
+      'A notification with Taken and Missed buttons appears when a dose is due.';
+
+  @override
+  String get reminderSound => 'Sound';
+
+  @override
+  String get reminderSoundHelp => 'Play a sound with the reminder';
+
+  @override
+  String get reminderVibrate => 'Vibration';
+
+  @override
+  String get reminderSoundChoose => 'Choose the sound';
+
+  @override
+  String get soundDefault => 'Phone default';
+
+  @override
+  String get soundAlarm => 'Alarm (loud)';
+
+  @override
+  String get soundChime => 'Chime';
+
+  @override
+  String get soundBell => 'Bell';
+
+  @override
+  String get soundBeep => 'Beep';
+
+  @override
+  String get reminderTest => 'Send a test reminder';
+
+  @override
+  String get reminderTestTitle => 'Test reminder';
+
+  @override
+  String get reminderTestBody =>
+      'This is how your medicine reminder looks and sounds.';
+
+  @override
+  String get reminderBoxNote =>
+      'The box and this phone control the same doses. Press Taken here and the box stops buzzing at its next check-in (about a minute). Press the box button and this phone updates too.';
+
+  @override
+  String get widgetSection => 'Home screen widget';
+
+  @override
+  String get widgetHelp =>
+      'Shows the medicine that is due, with Taken and Missed buttons. You can also add it yourself: long-press the home screen, then Widgets, then SmartMMS.';
+
+  @override
+  String get widgetAdd => 'Add to home screen';
+
+  @override
+  String get widgetAddManual =>
+      'Your phone cannot add it from here. Long-press the home screen, then Widgets, then SmartMMS.';
+
+  @override
+  String get widgetNone => 'No medicine today';
+
+  @override
+  String get widgetDue => 'Time for medicine';
+
+  @override
+  String get widgetNext => 'Next medicine';
+
+  @override
+  String get widgetAllDone => 'All done for today';
+
+  @override
+  String get widgetGood => 'Good! Everything was taken.';
+
+  @override
+  String widgetSomeMissed(String n) {
+    return '$n missed today';
+  }
+
+  @override
+  String widgetMore(String n) {
+    return '+$n more';
+  }
+
+  @override
+  String widgetLastTaken(String medicine, String time) {
+    return '✔ Good: $medicine taken at $time';
+  }
+
+  @override
+  String widgetLastMissed(String medicine, String time) {
+    return '✖ Missed: $medicine ($time)';
+  }
+
+  @override
+  String get widgetLogin => 'Open SmartMMS and log in';
 }

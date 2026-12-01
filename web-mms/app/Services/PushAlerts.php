@@ -22,8 +22,11 @@ use Laravel\Sanctum\PersonalAccessToken;
  * (command smartmms:push-alerts, every minute):
  * - missed doses (grouped per member, each dose once, only the last few hours),
  * - storage temperature alarm (once per alarm),
- * - a box that has been offline for an hour (once per offline spell).
- * Only reads website data; it never changes doses, boxes or members.
+ * - a box that has been offline for an hour (once per offline spell),
+ * - "time for your medicine" when a dose becomes due (data-only: the app shows it with the family's
+ *   sound and the Taken / Missed buttons), and "this dose is done" so every phone clears it again
+ *   when the box or another phone closed the dose.
+ * Only reads website data; the only thing it writes is the "already pushed" marks.
  */
 class PushAlerts
 {
@@ -32,6 +35,10 @@ class PushAlerts
     public const KIND_TEMPERATURE = 'temperature';
 
     public const KIND_OFFLINE = 'offline';
+
+    public const KIND_DUE = 'due';
+
+    public const KIND_RESOLVED = 'resolved';
 
     /**
      * @var array<int, Collection<int, PushToken>>
@@ -43,13 +50,15 @@ class PushAlerts
     }
 
     /**
-     * @return array{missed: int, temperature: int, offline: int, sent: int}
+     * @return array{missed: int, temperature: int, offline: int, due: int, resolved: int, sent: int}
      */
     public function run(): array
     {
         $this->recipients = [];
-        $counts = ['missed' => 0, 'temperature' => 0, 'offline' => 0, 'sent' => 0];
+        $counts = ['missed' => 0, 'temperature' => 0, 'offline' => 0, 'due' => 0, 'resolved' => 0, 'sent' => 0];
 
+        $this->due($counts);
+        $this->resolved($counts);
         $this->missed($counts);
         $this->temperature($counts);
         $this->offline($counts);
@@ -61,6 +70,139 @@ class PushAlerts
             ->delete();
 
         return $counts;
+    }
+
+    /**
+     * A dose became due: tell the phones "time for your medicine" (one push per member and run,
+     * each dose once). Only doses that became due in the last few minutes, and only while the
+     * dose is still open and its medicine and time are switched on.
+     *
+     * @param  array<string, int>  $counts
+     */
+    private function due(array &$counts): void
+    {
+        $now = now();
+
+        $logs = DoseLog::query()
+            ->where('status', DoseLog::STATUS_PENDING)
+            ->whereNull('due_pushed_at')
+            ->where('scheduled_for', '<=', $now)
+            ->where('scheduled_for', '>=', $now->copy()->subMinutes((int) config('smartmms.push.due_window_minutes', 15)))
+            ->with(['schedule.medicine', 'member.family', 'member.device'])
+            ->orderBy('scheduled_for')
+            ->orderBy('id')
+            ->get()
+            ->filter(fn (DoseLog $log) => $log->schedule !== null
+                && $log->schedule->enabled
+                && $log->schedule->medicine !== null
+                && $log->schedule->medicine->active
+                && $log->member !== null);
+
+        foreach ($logs->groupBy('member_id') as $memberLogs) {
+            /** @var Member $member */
+            $member = $memberLogs->first()->member;
+
+            // Mark first: a slow push must never be sent twice by an overlapping run.
+            $claimed = DoseLog::query()
+                ->whereIn('id', $memberLogs->pluck('id'))
+                ->whereNull('due_pushed_at')
+                ->update(['due_pushed_at' => $now]);
+
+            if ($claimed === 0 || ! $this->familyActive($member->family)) {
+                continue;
+            }
+
+            $counts['due']++;
+            $data = [
+                'type' => self::KIND_DUE,
+                'member_id' => (string) $member->id,
+                'dose_ids' => $memberLogs->pluck('id')->implode(','),
+                'route' => '/home',
+            ];
+
+            $counts['sent'] += $this->push(
+                $member->family,
+                $data,
+                fn (string $locale) => $this->dueText($member, $memberLogs, $locale),
+                $member->id,
+                dataOnly: true,
+            );
+        }
+    }
+
+    /**
+     * @param  Collection<int, DoseLog>  $logs
+     * @return array{0: string, 1: string}
+     */
+    private function dueText(Member $member, Collection $logs, string $locale): array
+    {
+        $timezone = CarbonTimeZone::createFromMinuteOffset(
+            (int) ($member->device?->tz_offset_min ?? config('smartmms.default_tz_offset_min', 360))
+        );
+        $number = fn ($value) => $locale === 'bn' ? Bangla::digits((string) $value) : (string) $value;
+        $time = fn (DoseLog $log) => $number($log->scheduled_for->copy()->setTimezone($timezone)->format('H:i'));
+        $title = __('push.due_title', ['name' => $member->name], $locale);
+
+        $line = function (DoseLog $log) use ($number, $time, $locale) {
+            $medicine = $log->schedule->medicine;
+            $text = $medicine->label();
+            $dose = trim((string) $log->schedule->dose_text);
+            if ($dose !== '') {
+                $text .= ' – '.($locale === 'bn' ? Bangla::digits($dose) : $dose);
+            }
+            if ($medicine->slot !== null) {
+                $text .= ' ('.__('push.due_slot', ['slot' => $number($medicine->slot)], $locale).')';
+            }
+
+            return $text;
+        };
+
+        if ($logs->count() === 1) {
+            $log = $logs->first();
+
+            return [$title, __('push.due_one', ['medicine' => $line($log), 'time' => $time($log)], $locale)];
+        }
+
+        return [$title, $logs->map(fn (DoseLog $log) => '• '.$line($log))->implode("\n")];
+    }
+
+    /**
+     * A dose that was announced with "time for your medicine" is closed (box button, another phone,
+     * the website, or the server sweep): every phone clears the notification and refreshes its widget.
+     *
+     * @param  array<string, int>  $counts
+     */
+    private function resolved(array &$counts): void
+    {
+        $logs = DoseLog::query()
+            ->whereNotNull('due_pushed_at')
+            ->whereNotNull('resolved_via')
+            ->whereNull('resolved_pushed_at')
+            ->where('resolved_at', '>=', now()->subHours(2))
+            ->with(['member.family'])
+            ->orderBy('id')
+            ->get();
+
+        foreach ($logs->groupBy('member_id') as $memberLogs) {
+            /** @var Member|null $member */
+            $member = $memberLogs->first()->member;
+
+            DoseLog::query()->whereIn('id', $memberLogs->pluck('id'))->update(['resolved_pushed_at' => now()]);
+
+            if ($member === null || ! $this->familyActive($member->family)) {
+                continue;
+            }
+
+            $counts['resolved']++;
+            $data = [
+                'type' => self::KIND_RESOLVED,
+                'member_id' => (string) $member->id,
+                'dose_ids' => $memberLogs->pluck('id')->implode(','),
+                'route' => '/home',
+            ];
+
+            $counts['sent'] += $this->push($member->family, $data, fn () => ['', ''], $member->id, dataOnly: true);
+        }
     }
 
     /**
@@ -267,7 +409,7 @@ class PushAlerts
      * @param  array<string, string>  $data
      * @param  callable(string): array{0: string, 1: string}  $text
      */
-    private function push(Family $family, array $data, callable $text, ?int $memberId = null): int
+    private function push(Family $family, array $data, callable $text, ?int $memberId = null, bool $dataOnly = false): int
     {
         $texts = [];
         $reached = 0;
@@ -282,7 +424,7 @@ class PushAlerts
             $texts[$locale] ??= $text($locale);
             [$title, $body] = $texts[$locale];
 
-            if ($this->sender->send($token, new PushMessage($title, $body, $data))) {
+            if ($this->sender->send($token, new PushMessage($title, $body, $data, $dataOnly))) {
                 $reached++;
             }
         }

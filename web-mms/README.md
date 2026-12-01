@@ -143,7 +143,7 @@ Compartments are times of day: each box names its compartments (default 3 boxes:
 |---|---|---|
 | `doses:generate` | every hour | creates the pending dose rows for today and tomorrow in each box's local time |
 | `doses:sweep` | every minute | turns old pending or snoozed doses into *missed* (also for boxes that are offline) |
-| `smartmms:push-alerts` | every minute | pushes missed doses, storage temperature alarms and boxes offline for an hour to the family's phones (mobile app) |
+| `smartmms:push-alerts` | every minute | pushes "time for medicine" reminders, missed doses, storage temperature alarms and boxes offline for an hour to the family's phones (mobile app) |
 
 Development: `php artisan schedule:work` (keep it running). Production: one cron line, every minute:
 
@@ -196,7 +196,7 @@ curl http://localhost:8000/api/v1/board -H "Accept: application/json" -H "Author
 
 ### Push alerts to the app (Firebase Cloud Messaging)
 
-Every logged-in phone of a family gets an alert, in the phone's language, when a dose is **missed**, a box reports a **storage temperature alarm**, or a box has been **offline for an hour** (each only once; old missed doses from more than 6 hours ago are never sent). The job is `smartmms:push-alerts` in the scheduler (section 5).
+Every logged-in phone of a family gets an alert, in the phone's language, when a dose is **due** ("time for medicine", the app shows it with the family's own sound and Taken / Missed buttons), when a dose is **missed**, a box reports a **storage temperature alarm**, or a box has been **offline for an hour** (each only once; old missed doses from more than 6 hours ago are never sent; a due reminder only for a dose that became due in the last 15 minutes). When the box or another phone closes a dose the other phones clear the reminder again. The job is `smartmms:push-alerts` in the scheduler (section 5).
 
 1. https://console.firebase.google.com → **Add project**.
 2. **Add app → Android**, package name **`com.smartmms.app`** (the app's setup is in `app-mms/README.md`).
@@ -208,6 +208,8 @@ Every logged-in phone of a family gets an alert, in the phone's language, when a
    # FCM_PROJECT_ID=   (optional; read from the JSON file)
    ```
 5. Make sure the scheduler runs (section 5).
+
+**Taken / Missed from the phone or website.** The family board and the app have **Taken** and **Missed** buttons (same as the box buttons): `POST /api/v1/doses/{id}/confirm|miss` and `POST /doses/{id}/confirm|miss` on the website. The box is told in its next sync answer (`resolved`, see `esp32.md` section 6) and stops its buzzer and light; the box buttons update the phone the same way. `dose_logs.resolved_via` says who closed the dose (`box`, `app`, `server`). Run `php artisan migrate` after updating (adds the `resolved_*` / `*_pushed_at` columns).
 
 `PUSH_DRIVER=log` (the default) only writes the alerts to `storage/logs/laravel.log`, useful while developing; `PUSH_DRIVER=null` switches alerts off. Try it by hand: `php artisan smartmms:push-alerts`.
 

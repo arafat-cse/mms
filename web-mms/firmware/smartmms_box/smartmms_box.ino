@@ -124,6 +124,14 @@ const uint8_t MAX_SCHED = 40;
 const uint8_t MAX_EVENTS = 40;
 const uint8_t MAX_HANDLED = 24;
 const uint8_t MAX_ACTIVE = 12;
+const uint8_t MAX_RESOLVED = 20;
+
+// A dose the family closed on the phone or website ("Taken" / "Missed"), told to us by the website.
+struct Resolved {
+  uint32_t schedId;
+  uint32_t scheduledFor;        // UTC seconds
+  bool taken;                   // true = taken, false = missed
+};
 
 // Shared between the sync task (core 0) and the main loop (core 1). Always take the lock first.
 SemaphoreHandle_t gLock;
@@ -133,6 +141,8 @@ uint8_t gSchedCount = 0;
 int32_t gSchedVersion = 0;
 Event gEvents[MAX_EVENTS];
 uint8_t gEventCount = 0;
+Resolved gResolved[MAX_RESOLVED];   // filled by the sync task, emptied by the main loop (applyResolved)
+uint8_t gResolvedCount = 0;
 char gPendingSsid[33] = "";     // a new Wi-Fi sent by the website, waiting for the main loop to try it
 char gPendingPass[65] = "";
 bool gHavePendingWifi = false;
@@ -408,6 +418,37 @@ static void onSnooze(const Config& cfg) {
   }
 
   gRedUntilMs = 0;
+}
+
+// The family pressed "Taken" or "Missed" on the phone: stop the buzzer and light for that dose, do not
+// alert for it again, and do NOT report an event back (the website already knows).
+static void applyResolved() {
+  Resolved list[MAX_RESOLVED];
+  uint8_t count;
+
+  dataLock();
+  count = gResolvedCount;
+  memcpy(list, gResolved, sizeof(Resolved) * count);
+  gResolvedCount = 0;
+  dataUnlock();
+
+  for (uint8_t i = 0; i < count; i++) {
+    const Resolved& r = list[i];
+    if (isHandled(r.schedId, r.scheduledFor)) continue;  // already known (the website repeats it for a while)
+
+    int idx = findActive(r.schedId, r.scheduledFor);
+    markHandled(r.schedId, r.scheduledFor);
+    if (idx < 0) continue;  // the box was not alerting for it yet: it never will
+
+    Serial.printf("[dose] closed from the phone (%s): %s\n", r.taken ? "taken" : "missed", gActive[idx].name);
+    gActive[idx].used = false;
+    if (r.taken) {
+      gGreenUntilMs = millis() + GREEN_MS;
+      gConfirmBeepUntilMs = millis() + 300;
+    } else {
+      gRedUntilMs = millis() + RED_MISSED_MS;
+    }
+  }
 }
 
 // The website sent a new list: forget doses that no longer exist.
@@ -883,6 +924,19 @@ static bool doSync() {
     saveEvents();
   }
 
+  // Doses the family closed on the phone: handed to the main loop (applyResolved).
+  if (res["resolved"].is<JsonArray>()) {
+    for (JsonVariantConst r : res["resolved"].as<JsonArrayConst>()) {
+      if (gResolvedCount >= MAX_RESOLVED) break;
+      if (!r["schedule_id"].is<uint32_t>() || !r["scheduled_for"].is<uint32_t>()) continue;
+      const char* status = r["status"].is<const char*>() ? r["status"].as<const char*>() : "";
+      gResolved[gResolvedCount].schedId = r["schedule_id"].as<uint32_t>();
+      gResolved[gResolvedCount].scheduledFor = r["scheduled_for"].as<uint32_t>();
+      gResolved[gResolvedCount].taken = strcmp(status, "confirmed") == 0;
+      gResolvedCount++;
+    }
+  }
+
   // Commands from the website (the "Test box" button).
   if (res["commands"].is<JsonArray>()) {
     for (JsonVariantConst c : res["commands"].as<JsonArrayConst>()) {
@@ -1132,6 +1186,8 @@ void loop() {
     gSchedulesChanged = false;
     dropVanishedDoses();
   }
+
+  applyResolved();
 
   uint32_t ms = millis();
   if (ms - lastSecond >= 1000) {

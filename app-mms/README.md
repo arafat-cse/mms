@@ -17,6 +17,8 @@ The company admin area stays on the website.
 | More → Family logins (owner only) | `/logins` |
 | More → Profile, change password (forced while a temporary password is used) | `/profile` |
 | More → Language (বাংলা / English), Notifications status | — (app only) |
+| Home: **Taken / Missed** buttons on every due dose (and "Taken late" on a missed one) | `/dashboard` |
+| More → **Medicine reminders**: reminder on/off, sound on/off, choose the sound, vibration, test reminder, home screen widget | — (app only) |
 | Add medicine → **Scan a prescription**: photo → medicines read → family checks → added per compartment | — (app only) |
 
 ## Folder layout
@@ -115,6 +117,26 @@ One-time setup:
    ```
 The phone asks "Allow notifications?" after login (Android 13+). Tapping an alert opens Home
 (missed dose, box offline) or Boxes (temperature).
+
+## Medicine reminders, Taken / Missed and the home screen widget
+
+- **Reminder:** when a dose is due the website sends a *data-only* push; the app shows a notification
+  with **Taken** and **Missed** buttons (they work with the app closed). Taken / Missed here is the same as the
+  box button: the website tells the box at its next check-in (about a minute) and the box stops buzzing; a dose
+  closed on the box clears the reminder here again.
+- **Sound** (More → Medicine reminders, this phone only): reminder on/off, sound on/off, vibration, and the sound:
+  phone default, alarm (loud), or the built-in chime / bell / beep (`android/app/src/main/res/raw/*.wav`). Android fixes a
+  notification channel's sound when it is created, so each sound has its own channel (`smartmms_dose_<sound>_<v|q>`).
+  Tapping a sound plays a test reminder. The reminder needs Firebase push (README above); without it the test
+  reminder, the buttons on Home and the widget still work.
+- **Widget** ("SmartMMS", 4×2, resizable): shows the medicine due now (amber card, **Taken** / **Missed** buttons), else
+  the next medicine and its time, else "All done" (green, or red when something was missed). The bottom line always shows the last
+  closed dose: "✔ Good: Napa taken at 08:03" or "✖ Missed: Napa (08:00)". Add it from More → Medicine reminders → *Add to home
+  screen* or long-press the home screen → Widgets → SmartMMS. It is redrawn when the app loads the board, when a push
+  arrives, and when a button is pressed; "due now" is decided from the dose time on the phone, so the card turns amber on time.
+  Native part: `MedicineWidgetProvider.kt` + `res/layout/medicine_widget.xml`; data bridge: `home_widget` package
+  (`lib/core/reminders/`).
+- Logging out clears the widget and the notifications.
 
 ## Release build
 

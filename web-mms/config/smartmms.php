@@ -65,6 +65,25 @@ return [
         'missed_window_hours' => 6,
         // A box that has not checked in for this long is reported as offline (once per episode).
         'offline_after_minutes' => 60,
+        // The "time for your medicine" push is only sent for a dose that became due within this many
+        // minutes (no flood of old reminders after a deploy or when the scheduler was stopped).
+        'due_window_minutes' => 15,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Doses closed from the phone or website
+    |--------------------------------------------------------------------------
+    |
+    | A family can press "Taken" or "Missed" in the app / on the website. The box is told at its next
+    | sync (box_notice_hours = how long a closed dose stays in the sync answer, the box ignores repeats).
+    | early_minutes = how long before its time a dose may already be closed.
+    |
+    */
+
+    'dose' => [
+        'early_minutes' => 60,
+        'box_notice_hours' => 12,
     ],
 
     /*

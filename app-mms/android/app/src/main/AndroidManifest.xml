@@ -33,6 +33,26 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!-- Home screen widget: medicine due now / next, with Taken and Missed buttons. -->
+        <receiver
+            android:name=".MedicineWidgetProvider"
+            android:exported="true"
+            android:label="SmartMMS">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/medicine_widget_info" />
+        </receiver>
+        <!-- The widget buttons run Dart code in the background (home_widget). -->
+        <receiver
+            android:name="es.antonborri.home_widget.HomeWidgetBackgroundReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="es.antonborri.home_widget.action.BACKGROUND" />
+            </intent-filter>
+        </receiver>
         <!-- Alerts from the website (missed dose, temperature, box offline) use this channel. -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"

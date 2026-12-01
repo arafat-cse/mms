@@ -2814,6 +2814,240 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'To change your email, ask the family owner or the company.'**
   String get changeEmailHelp;
+
+  /// No description provided for @doseActionTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken'**
+  String get doseActionTaken;
+
+  /// No description provided for @doseActionMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get doseActionMissed;
+
+  /// No description provided for @doseTakenLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken late'**
+  String get doseTakenLate;
+
+  /// No description provided for @doseMarkedTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked as taken. Good job!'**
+  String get doseMarkedTaken;
+
+  /// No description provided for @doseMarkedMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked as missed.'**
+  String get doseMarkedMissed;
+
+  /// No description provided for @doseActionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save. Open SmartMMS and try again.'**
+  String get doseActionFailed;
+
+  /// No description provided for @doseChannelName.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine reminders'**
+  String get doseChannelName;
+
+  /// No description provided for @doseChannelDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A reminder when it is time to take a medicine'**
+  String get doseChannelDesc;
+
+  /// No description provided for @reminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine reminders'**
+  String get reminders;
+
+  /// No description provided for @remindersSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound, test and home screen widget'**
+  String get remindersSubtitle;
+
+  /// No description provided for @reminderEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me when it is time'**
+  String get reminderEnable;
+
+  /// No description provided for @reminderEnableHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A notification with Taken and Missed buttons appears when a dose is due.'**
+  String get reminderEnableHelp;
+
+  /// No description provided for @reminderSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound'**
+  String get reminderSound;
+
+  /// No description provided for @reminderSoundHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Play a sound with the reminder'**
+  String get reminderSoundHelp;
+
+  /// No description provided for @reminderVibrate.
+  ///
+  /// In en, this message translates to:
+  /// **'Vibration'**
+  String get reminderVibrate;
+
+  /// No description provided for @reminderSoundChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the sound'**
+  String get reminderSoundChoose;
+
+  /// No description provided for @soundDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone default'**
+  String get soundDefault;
+
+  /// No description provided for @soundAlarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarm (loud)'**
+  String get soundAlarm;
+
+  /// No description provided for @soundChime.
+  ///
+  /// In en, this message translates to:
+  /// **'Chime'**
+  String get soundChime;
+
+  /// No description provided for @soundBell.
+  ///
+  /// In en, this message translates to:
+  /// **'Bell'**
+  String get soundBell;
+
+  /// No description provided for @soundBeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Beep'**
+  String get soundBeep;
+
+  /// No description provided for @reminderTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a test reminder'**
+  String get reminderTest;
+
+  /// No description provided for @reminderTestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Test reminder'**
+  String get reminderTestTitle;
+
+  /// No description provided for @reminderTestBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This is how your medicine reminder looks and sounds.'**
+  String get reminderTestBody;
+
+  /// No description provided for @reminderBoxNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The box and this phone control the same doses. Press Taken here and the box stops buzzing at its next check-in (about a minute). Press the box button and this phone updates too.'**
+  String get reminderBoxNote;
+
+  /// No description provided for @widgetSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Home screen widget'**
+  String get widgetSection;
+
+  /// No description provided for @widgetHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows the medicine that is due, with Taken and Missed buttons. You can also add it yourself: long-press the home screen, then Widgets, then SmartMMS.'**
+  String get widgetHelp;
+
+  /// No description provided for @widgetAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to home screen'**
+  String get widgetAdd;
+
+  /// No description provided for @widgetAddManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone cannot add it from here. Long-press the home screen, then Widgets, then SmartMMS.'**
+  String get widgetAddManual;
+
+  /// No description provided for @widgetNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No medicine today'**
+  String get widgetNone;
+
+  /// No description provided for @widgetDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Time for medicine'**
+  String get widgetDue;
+
+  /// No description provided for @widgetNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next medicine'**
+  String get widgetNext;
+
+  /// No description provided for @widgetAllDone.
+  ///
+  /// In en, this message translates to:
+  /// **'All done for today'**
+  String get widgetAllDone;
+
+  /// No description provided for @widgetGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Good! Everything was taken.'**
+  String get widgetGood;
+
+  /// No description provided for @widgetSomeMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} missed today'**
+  String widgetSomeMissed(String n);
+
+  /// No description provided for @widgetMore.
+  ///
+  /// In en, this message translates to:
+  /// **'+{n} more'**
+  String widgetMore(String n);
+
+  /// No description provided for @widgetLastTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'✔ Good: {medicine} taken at {time}'**
+  String widgetLastTaken(String medicine, String time);
+
+  /// No description provided for @widgetLastMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'✖ Missed: {medicine} ({time})'**
+  String widgetLastMissed(String medicine, String time);
+
+  /// No description provided for @widgetLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Open SmartMMS and log in'**
+  String get widgetLogin;
 }
 
 class _AppLocalizationsDelegate

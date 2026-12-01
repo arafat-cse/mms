@@ -929,5 +929,78 @@
   "familyLabel": "Family",
   "role": "Role",
   "website": "Website",
-  "changeEmailHelp": "To change your email, ask the family owner or the company."
+  "changeEmailHelp": "To change your email, ask the family owner or the company.",
+  "doseActionTaken": "Taken",
+  "doseActionMissed": "Missed",
+  "doseTakenLate": "Taken late",
+  "doseMarkedTaken": "Marked as taken. Good job!",
+  "doseMarkedMissed": "Marked as missed.",
+  "doseActionFailed": "Could not save. Open SmartMMS and try again.",
+  "doseChannelName": "Medicine reminders",
+  "doseChannelDesc": "A reminder when it is time to take a medicine",
+  "reminders": "Medicine reminders",
+  "remindersSubtitle": "Sound, test and home screen widget",
+  "reminderEnable": "Remind me when it is time",
+  "reminderEnableHelp": "A notification with Taken and Missed buttons appears when a dose is due.",
+  "reminderSound": "Sound",
+  "reminderSoundHelp": "Play a sound with the reminder",
+  "reminderVibrate": "Vibration",
+  "reminderSoundChoose": "Choose the sound",
+  "soundDefault": "Phone default",
+  "soundAlarm": "Alarm (loud)",
+  "soundChime": "Chime",
+  "soundBell": "Bell",
+  "soundBeep": "Beep",
+  "reminderTest": "Send a test reminder",
+  "reminderTestTitle": "Test reminder",
+  "reminderTestBody": "This is how your medicine reminder looks and sounds.",
+  "reminderBoxNote": "The box and this phone control the same doses. Press Taken here and the box stops buzzing at its next check-in (about a minute). Press the box button and this phone updates too.",
+  "widgetSection": "Home screen widget",
+  "widgetHelp": "Shows the medicine that is due, with Taken and Missed buttons. You can also add it yourself: long-press the home screen, then Widgets, then SmartMMS.",
+  "widgetAdd": "Add to home screen",
+  "widgetAddManual": "Your phone cannot add it from here. Long-press the home screen, then Widgets, then SmartMMS.",
+  "widgetNone": "No medicine today",
+  "widgetDue": "Time for medicine",
+  "widgetNext": "Next medicine",
+  "widgetAllDone": "All done for today",
+  "widgetGood": "Good! Everything was taken.",
+  "widgetSomeMissed": "{n} missed today",
+  "@widgetSomeMissed": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetMore": "+{n} more",
+  "@widgetMore": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetLastTaken": "✔ Good: {medicine} taken at {time}",
+  "@widgetLastTaken": {
+    "placeholders": {
+      "medicine": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetLastMissed": "✖ Missed: {medicine} ({time})",
+  "@widgetLastMissed": {
+    "placeholders": {
+      "medicine": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetLogin": "Open SmartMMS and log in"
 }

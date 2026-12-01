@@ -13,6 +13,7 @@ use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Family\BoardController;
 use App\Http\Controllers\Family\BoxController;
 use App\Http\Controllers\Family\DiabetesController;
+use App\Http\Controllers\Family\DoseController;
 use App\Http\Controllers\Family\GlucoseController;
 use App\Http\Controllers\Family\HistoryController;
 use App\Http\Controllers\Family\MedicineController;
@@ -116,6 +117,9 @@ Route::middleware('auth')->group(function () {
             // Family area (owner and relatives).
             Route::middleware('role:'.User::ROLE_FAMILY_OWNER.','.User::ROLE_FAMILY_USER)->group(function () {
                 Route::get('/dashboard', [BoardController::class, 'index'])->name('dashboard');
+                // "Taken" / "Missed" on the board, like the box buttons (the box is told at its next sync).
+                Route::post('/doses/{dose}/confirm', [DoseController::class, 'confirm'])->name('doses.confirm');
+                Route::post('/doses/{dose}/miss', [DoseController::class, 'miss'])->name('doses.miss');
 
                 // Family members. Other families' members give a 403 page (MemberPolicy).
                 Route::get('/members', [MemberController::class, 'index'])->name('members.index');

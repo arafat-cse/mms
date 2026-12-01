@@ -4,7 +4,11 @@ import '../../core/config/app_config.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/providers.dart';
 import '../../core/push/push_service.dart';
+import '../../core/reminders/dose_background.dart';
+import '../../core/reminders/dose_notifier.dart';
+import '../../core/reminders/widget_updater.dart';
 import '../../core/storage/session_storage.dart';
+import '../../l10n/app_localizations.dart';
 import '../../models/models.dart';
 
 enum AuthStatus { loading, signedOut, signedIn }
@@ -184,6 +188,14 @@ class AuthController extends Notifier<AuthState> {
   Future<void> _clear([String? message, bool ended = false]) async {
     await _storage.clearToken();
     ref.read(apiClientProvider).token = null;
+    // Nobody's medicines stay on the home screen widget or in the notification shade.
+    try {
+      final locale = await DoseBackground.savedLocale();
+      await WidgetUpdater.signedOut(lookupAppLocalizations(locale), locale.languageCode);
+      await DoseNotifier.cancelAll();
+    } catch (_) {
+      // The widget / notifications are cosmetic; logging out must not fail because of them.
+    }
     state = AuthState.signedOut(message, ended);
   }
 }

@@ -58,6 +58,24 @@ void main() {
     }
   }, skip: server.isEmpty);
 
+  test('dose actions: taken / missed from the phone, like the box buttons', () async {
+    final board = Board.fromJson(asJson(await api.get('/board')));
+    final doses = [for (final card in board.cards) ...card.doses];
+    // A dose that is open (waiting for "taken") and already due or within the hour.
+    final open = doses.where((d) => d.status.key == 'due' || d.status.key == 'snoozed').toList();
+    if (open.isEmpty) return; // demo data has no open dose right now: nothing to press
+    final taken = Dose.fromJson(asJson(await api.post('/doses/${open.first.id}/confirm')));
+    expect(taken.status.key, 'confirmed');
+    // Pressing it again is harmless; a taken dose can never become "missed".
+    expect(Dose.fromJson(asJson(await api.post('/doses/${open.first.id}/confirm'))).status.key, 'confirmed');
+    try {
+      await api.post('/doses/${open.first.id}/miss');
+      fail('a taken dose must not become missed');
+    } on ApiException catch (e) {
+      expect(e.statusCode, 422);
+    }
+  }, skip: server.isEmpty);
+
   test('members, compartments, medicines, week', () async {
     final members = await MembersRepository(api).list();
     expect(members, isNotEmpty);

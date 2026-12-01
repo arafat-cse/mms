@@ -117,6 +117,16 @@ BoxBrief + {
 ```
 (Alerts = the website's `BoardAlerts`, red first then amber; `type`: temperature | missed | glucose | offline | other. No `member_id`. Empty list = "No problems right now".)
 
+### Doses: Taken / Missed from the phone
+The phone controls the same doses as the box. The box hears about it at its next sync (within `sync_interval_sec`, 60 s by default) and stops its buzzer and light.
+
+| Method | Path | Notes |
+|---|---|---|
+| POST | `/doses/{id}/confirm` | Taken → `Dose` (`status.key = confirmed`). Also allowed for a dose already `missed` (taken late). Twice = same result. |
+| POST | `/doses/{id}/miss` | Missed → `Dose`. A dose already taken → 422 `errors.dose`. Twice = same result. |
+
+Both: a dose more than 60 minutes in the future → 422 `errors.dose` ("It is not time for this dose yet."). Another family's dose, or (member login) another member's → 403; unknown id → 404. The `Dose` ids come from `/board`, `/history`, `/diabetes/{member}`.
+
 ### Members
 | Method | Path | Notes |
 |---|---|---|
@@ -222,11 +232,16 @@ Allowed while `must_change_password` is true? **No** (403 like other endpoints) 
 | `missed` | A dose became `missed` (box or server sweep) within the last 6 hours **and** was due within the last 24 hours (a box that reports old doses days later sends no alert) | dose (several missed doses of one member in the same run = one notification) |
 | `temperature` | A box reports `temp_alarm = true` | alarm episode (again only after the alarm cleared) |
 | `offline` | A box assigned to a member has not checked in for 60 minutes (and had connected before) | offline episode (again only after it came back online) |
+| `due` | A dose became due (within the last 15 minutes, status still `pending`, medicine and time switched on) | dose (doses of one member due in the same minute = one push) |
+| `resolved` | A dose that was announced with `due` was closed on the box, on another phone, on the website or by the server sweep | dose (grouped per member) |
 
 Message (FCM HTTP v1): `notification: { title, body }` in the token's `locale`, Android `priority: high`, channel id `smartmms_alerts`, and
-`data: { type, member_id, device_id?, dose_id?, route }` where `route` is the app page to open: `/home` (missed, offline) or `/boxes` (temperature). All `data` values are strings. `member_id` is `""` for a temperature alarm of a box that is not given to a member; `device_id` is also sent for a missed dose when the member has a box.
+`data: { type, member_id, device_id?, dose_id?, route }` where `route` is the app page to open: `/home` (missed, offline, due) or `/boxes` (temperature). All `data` values are strings. `member_id` is `""` for a temperature alarm of a box that is not given to a member; `device_id` is also sent for a missed dose when the member has a box.
+
+`due` and `resolved` are **data-only** pushes (no `notification` part), so the app can show the reminder with the family's own sound and Taken / Missed buttons, and clear it again. Android `priority: high`, `ttl: 900s`. `data`: `type`, `member_id`, `dose_ids` (comma-separated dose ids), `route` (`/home`), and for `due` also `title` and `body` already in the phone's language (`body` has one line per dose).
 
 Examples (en / bn):
+- due: "Rahim: time for medicine" — "Metformin 500 mg – 1 tablet (compartment 1) at 08:00."
 - missed: "Missed dose" / "ওষুধ খাওয়া হয়নি" — "Karim did not take Metformin 500 mg at 08:00 (compartment 1)." / "করিম ০৮:০০-এর Metformin 500 mg খাননি (খোপ ১)।"
 - temperature: "Storage temperature alarm" / "তাপমাত্রা সতর্কতা" — "Karim's box: 12.5 °C, safe range 2–8 °C."
 - offline: "Box is offline" / "বক্স অফলাইন" — "Karim's box has not connected for 1 hour. Reminders may not reach it."

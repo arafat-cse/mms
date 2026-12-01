@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -6,8 +7,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../features/board/board_data.dart';
 import '../network/api_exception.dart';
 import '../providers.dart';
+import '../reminders/dose_background.dart';
+import '../reminders/dose_notifier.dart';
 
 /// Firebase project values, given at build time (see README "Push notifications"):
 /// `--dart-define-from-file=firebase.json` with FIREBASE_API_KEY, FIREBASE_APP_ID,
@@ -44,13 +48,22 @@ class PushStatusNotifier extends Notifier<PushStatus> {
 
 final pushServiceProvider = Provider<PushService>((ref) => PushService(ref));
 
-/// Receives alerts from the website (missed dose, temperature, box offline) through Firebase
-/// Cloud Messaging and registers this phone with the website.
+/// A push that arrives while the app is in the background or closed (separate isolate).
+@pragma('vm:entry-point')
+Future<void> firebaseBackgroundHandler(RemoteMessage message) async {
+  DartPluginRegistrant.ensureInitialized();
+  if (!FirebaseSettings.configured) return;
+  if (Firebase.apps.isEmpty) await Firebase.initializeApp(options: FirebaseSettings.options);
+  await PushService.handleDataMessage(message.data);
+}
+
+/// Receives alerts from the website (missed dose, temperature, box offline, "time for medicine")
+/// through Firebase Cloud Messaging and registers this phone with the website.
 class PushService {
   PushService(this._ref);
 
   final Ref _ref;
-  final _local = FlutterLocalNotificationsPlugin();
+  FlutterLocalNotificationsPlugin get _local => DoseNotifier.plugin;
   bool _ready = false;
   String? _token;
   String _channelName = 'Alerts';
@@ -58,26 +71,17 @@ class PushService {
   static const channelId = 'smartmms_alerts';
 
   /// Called once at app start. [onOpen] gets the page to open when a notification is tapped.
+  /// The notification part (reminders, buttons) works even without Firebase; the push part needs it.
   Future<void> init({
     required void Function(String route) onOpen,
     required String channelName,
     required String channelDescription,
   }) async {
-    if (!FirebaseSettings.configured || _ready) return;
+    if (_ready) return;
     _channelName = channelName;
     try {
-      await Firebase.initializeApp(options: FirebaseSettings.options);
-
-      await _local.initialize(
-        settings: const InitializationSettings(
-          android: AndroidInitializationSettings('@mipmap/ic_launcher'),
-        ),
-        onDidReceiveNotificationResponse: (response) {
-          final route = response.payload;
-          if (route != null && route.isNotEmpty) onOpen(route);
-        },
-      );
-      // The website sends with this channel; it must exist before the first alert.
+      await DoseNotifier.init(onOpen: onOpen);
+      // The website sends alerts with this channel; it must exist before the first alert.
       await _local
           .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
           ?.createNotificationChannel(AndroidNotificationChannel(
@@ -86,9 +90,26 @@ class PushService {
             description: channelDescription,
             importance: Importance.high,
           ));
+    } catch (e) {
+      debugPrint('Notification init failed: $e');
+    }
+    if (!FirebaseSettings.configured) return;
+
+    try {
+      await Firebase.initializeApp(options: FirebaseSettings.options);
+
+      // "Time for medicine" arrives as a data-only push while the app is closed too.
+      FirebaseMessaging.onBackgroundMessage(firebaseBackgroundHandler);
 
       // App open: Firebase does not show the alert itself, so show it here.
-      FirebaseMessaging.onMessage.listen(_showForeground);
+      FirebaseMessaging.onMessage.listen((message) async {
+        if (await handleDataMessage(message.data)) {
+          // The home screen of the app shows the new state at once.
+          _ref.invalidate(boardProvider);
+          return;
+        }
+        await _showForeground(message);
+      });
       // App in the background / closed and the alert tapped.
       FirebaseMessaging.onMessageOpenedApp.listen((m) => onOpen(_route(m)));
       final initial = await FirebaseMessaging.instance.getInitialMessage();
@@ -106,6 +127,22 @@ class PushService {
       debugPrint('Push init failed: $e');
       _setStatus(PushStatus.failed);
     }
+  }
+
+  /// A data-only push of the reminder feature. True = it was one of ours (nothing more to show).
+  /// - `due`: a dose is due → the reminder with the family's sound and the Taken / Missed buttons,
+  /// - `resolved`: the dose was closed elsewhere (box, other phone) → clear the reminder, redraw the widget.
+  static Future<bool> handleDataMessage(Map<String, dynamic> data) async {
+    switch (data['type']) {
+      case 'due':
+        await DoseNotifier.showDue(data);
+        await DoseBackground.refresh();
+        return true;
+      case 'resolved':
+        await DoseBackground.refresh();
+        return true;
+    }
+    return false;
   }
 
   static String _route(RemoteMessage m) {
