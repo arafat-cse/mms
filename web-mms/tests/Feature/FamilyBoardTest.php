@@ -70,6 +70,46 @@ class FamilyBoardTest extends TestCase
         return $this->actingAs($this->owner)->get('/dashboard')->assertOk();
     }
 
+    // ---- Taken / Missed buttons (same as the box buttons) ---------------------------------------
+
+    public function test_a_due_dose_has_taken_and_missed_buttons_and_they_work(): void
+    {
+        $member = $this->member(['name' => 'Rahima']);
+        $dose = $this->dose($member, '2026-11-25 20:25:00');
+
+        $this->board()
+            ->assertSee(route('doses.confirm', $dose), false)
+            ->assertSee(route('doses.miss', $dose), false);
+
+        $this->actingAs($this->owner)->post(route('doses.confirm', $dose))
+            ->assertRedirect()
+            ->assertSessionHas('success', 'Marked as taken. Good job!');
+        $this->assertSame(DoseLog::STATUS_CONFIRMED, $dose->refresh()->status);
+        $this->assertSame(DoseLog::VIA_APP, $dose->resolved_via);
+
+        $other = $this->dose($member, '2026-11-25 20:20:00', ['name' => 'Second']);
+        $this->actingAs($this->owner)->post(route('doses.miss', $other))->assertSessionHas('success', 'Marked as missed.');
+        $this->assertSame(DoseLog::STATUS_MISSED, $other->refresh()->status);
+
+        // A missed dose can still be taken late; a future one has no buttons.
+        $this->board()->assertSee('Taken late');
+        $future = $this->dose($member, '2026-11-26 03:30:00', ['name' => 'Evening pill']);
+        $this->board()->assertDontSee(route('doses.miss', $future), false);
+    }
+
+    public function test_a_taken_dose_cannot_be_marked_missed_and_other_families_are_refused(): void
+    {
+        $member = $this->member(['name' => 'Rahima']);
+        $dose = $this->dose($member, '2026-11-25 20:25:00', [], [], 'confirmed');
+
+        $this->actingAs($this->owner)->post(route('doses.miss', $dose))
+            ->assertSessionHas('error', 'This dose was already marked as taken.');
+        $this->assertSame(DoseLog::STATUS_CONFIRMED, $dose->refresh()->status);
+
+        $stranger = User::factory()->owner(Family::factory()->create())->create();
+        $this->actingAs($stranger)->post(route('doses.confirm', $dose))->assertForbidden();
+    }
+
     // ---- cards ----------------------------------------------------------------------------
 
     public function test_board_shows_a_card_per_member_with_relation_type_and_colour(): void
