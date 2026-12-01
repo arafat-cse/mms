@@ -91,6 +91,28 @@
     </section>
 </div>
 
+@if (auth()->user()->hasOwnerRights())
+    <section class="mt-6 space-y-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+        <h2 class="text-lg font-bold text-brand">Their own login</h2>
+
+        @if ($member->exists && $member->login)
+            <p class="text-base text-slate-700">
+                Login: <strong>{{ $member->login->email }}</strong>
+                ({{ $member->login->active ? 'On' : 'Off' }}).
+                Switch it off or make a new password under
+                <a href="{{ route('logins.index') }}" class="font-semibold text-brand-light hover:underline">Family logins</a>.
+            </p>
+        @else
+            <p class="text-base text-slate-600">
+                Give this person their own login. They see and manage only their own medicines, nobody else's.
+                Leave the email empty if they do not need one.
+            </p>
+            <x-field label="Their email" name="login_email" type="email" autocomplete="off" hint="Optional. They log in with this email." />
+            <x-field label="Temporary password" name="login_password" autocomplete="off" hint="Optional, at least 8 characters. Leave it empty and we make one. They choose their own at the first login." />
+        @endif
+    </section>
+@endif
+
 @push('scripts')
     <script>
         (function () {

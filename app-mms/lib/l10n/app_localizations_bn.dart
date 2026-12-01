@@ -1483,6 +1483,36 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
+  String get giveOwnLoginThisPerson => 'এই মানুষটিকে নিজের লগইন দিন';
+
+  @override
+  String get ownLoginHelp =>
+      'ঐচ্ছিক। নিজের ইমেইল আর পাসওয়ার্ড দিয়ে তিনি শুধু নিজের ওষুধ দেখবেন ও চালাবেন, পরিবারের বাকিদের নয়।';
+
+  @override
+  String get loginEmailLabel => 'তার ইমেইল';
+
+  @override
+  String get loginTempPasswordLabel => 'অস্থায়ী পাসওয়ার্ড (ঐচ্ছিক)';
+
+  @override
+  String get loginTempPasswordHelp =>
+      'খালি রাখলে নিজে থেকে তৈরি হবে। প্রথম লগইনে তিনি নিজের পাসওয়ার্ড দেবেন।';
+
+  @override
+  String hasOwnLogin(String email, String state) {
+    return 'নিজের লগইন: $email ($state)';
+  }
+
+  @override
+  String get hasOwnLoginManage => 'এটি আরও → পরিবারের লগইন থেকে চালান।';
+
+  @override
+  String memberAddedWithLogin(String name) {
+    return '$name-কে নিজের লগইনসহ যোগ করা হয়েছে।';
+  }
+
+  @override
   String get yourName => 'আপনার নাম';
 
   @override

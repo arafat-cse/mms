@@ -4,6 +4,8 @@
 @section('header_sub', 'People who take medicine')
 
 @section('content')
+    @include('partials.credentials-card')
+
     <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
         <p class="text-base text-slate-600">Each person has their own box. Add the people in your family here.</p>
         @can('create', \App\Models\Member::class)

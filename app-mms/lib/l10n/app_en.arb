@@ -898,6 +898,31 @@
       }
     }
   },
+  "giveOwnLoginThisPerson": "Give this person their own login",
+  "ownLoginHelp": "Optional. With their own email and password they see and manage only their own medicines, not the rest of the family.",
+  "loginEmailLabel": "Their email",
+  "loginTempPasswordLabel": "Temporary password (optional)",
+  "loginTempPasswordHelp": "Leave empty and one is made for you. They choose their own at the first login.",
+  "hasOwnLogin": "Own login: {email} ({state})",
+  "@hasOwnLogin": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "hasOwnLoginManage": "Manage it under More → Family logins.",
+  "memberAddedWithLogin": "{name} was added with their own login.",
+  "@memberAddedWithLogin": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "yourName": "Your name",
   "saveName": "Save name",
   "nameSaved": "Your name was saved.",

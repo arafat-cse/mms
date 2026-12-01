@@ -30,6 +30,30 @@ class MemberResource extends JsonResource
             'glucose_low' => $this->glucose_low,
             'glucose_high' => $this->glucose_high,
             'box' => $device !== null ? BoxBriefResource::fields($device) : null,
+            'login' => $this->loginFor($request),
+        ];
+    }
+
+    /**
+     * The member's own login, shown to the family owner only (everyone else gets null).
+     *
+     * @return array{id: int, email: string, active: bool, must_change_password: bool}|null
+     */
+    private function loginFor(Request $request): ?array
+    {
+        $viewer = $request->user();
+
+        if ($viewer === null || ! $viewer->hasOwnerRights()) {
+            return null;
+        }
+
+        $login = $this->login;
+
+        return $login === null ? null : [
+            'id' => $login->id,
+            'email' => $login->email,
+            'active' => (bool) $login->active,
+            'must_change_password' => (bool) $login->must_change_password,
         ];
     }
 

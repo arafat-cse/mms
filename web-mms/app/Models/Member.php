@@ -51,6 +51,14 @@ class Member extends Model
         return $this->hasOne(Device::class);
     }
 
+    /**
+     * The member's own login (a family_user limited to this member), if the owner made one.
+     */
+    public function login(): HasOne
+    {
+        return $this->hasOne(User::class, 'member_id');
+    }
+
     public function medicines(): HasMany
     {
         return $this->hasMany(Medicine::class);

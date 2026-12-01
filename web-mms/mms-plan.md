@@ -768,3 +768,11 @@ Checklist:
 - `Admin\CompanyLoginController` + `admin/logins` views + "Company logins" menu (super admin only); `smartmms:create-admin --role=admin`.
 - Family logins page: "Who can this login see?" (whole family / only one member), chips "Only <member>", "Whole family", "Member removed". API `POST /logins` accepts `member_id`; login rows and `/me` have `member_id` + `member {id, name, color}`.
 - Tests: `tests/Feature/RolesTest.php`, `tests/Feature/Api/V1/RolesApiTest.php`, push test for member logins.
+
+### Phase 18b — member login created in the member form
+The owner gives a person their own login in the same form that adds or edits the member (web and app), instead of only on the separate Family logins page.
+- **Fields:** `login_email` (email, unique among logins, same control-character guard as the logins page) and `login_password` (optional, min 8, else generated) on `SaveMemberRequest` (the API request extends it). Only the owner may send them (403 otherwise, also for a member login); an edit adds a login only when the member has none (422 `login_email`). Member and login are saved in one transaction, so bad member data or a used email creates nothing.
+- **Result:** the login is a `family_user` limited to this member, named like the member, must change its temporary password at first login. `POST/PUT /members` return `new_login` (same shape as `POST /logins`, shown once); the website redirects to Members and shows the one-time credentials card there. Activity log `login.created` comes from `UserObserver` as before.
+- **JSON:** every Member has `login` ({id, email, active, must_change_password} | null), filled only for the owner. New `Member::login()` relation, `FamilyProvisioner::createMemberLogin()`, `App\Support\LoginCredentials` (shared ready-to-send text, now also used by `Api\V1\LoginController`).
+- **Tests:** `MemberLoginTogetherApiTest` (11), `MemberLoginTogetherWebTest` (7).
+
