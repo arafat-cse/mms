@@ -255,7 +255,7 @@ class _MedicineCard extends StatelessWidget {
                         color: s.enabled ? AppColors.secondary : AppColors.gray,
                       ),
                       const SizedBox(width: 8),
-                      Text(context.n(s.time), style: const TextStyle(fontWeight: FontWeight.bold)),
+                      Text(Labels.clock(context, s.time), style: const TextStyle(fontWeight: FontWeight.bold)),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -302,7 +302,7 @@ class _WeekTable extends StatelessWidget {
         rows: [
           for (final row in rows)
             DataRow(cells: [
-              DataCell(Text(context.n(row.time), style: const TextStyle(fontWeight: FontWeight.bold))),
+              DataCell(Text(Labels.clock(context, row.time), style: const TextStyle(fontWeight: FontWeight.bold))),
               for (final day in row.days)
                 DataCell(
                   Padding(

@@ -273,7 +273,7 @@ class _GlucoseTabState extends ConsumerState<_GlucoseTab> with AutomaticKeepAliv
     final ok = await confirmAction(
       context,
       title: context.l.deleteReadingTitle,
-      message: context.n('${r.valueMgdl} mg/dL · ${r.localDate} ${r.localTime}'),
+      message: '${context.n('${r.valueMgdl} mg/dL')} · ${context.n(r.localDate)} ${Labels.clock(context, r.localTime)}',
       confirmLabel: context.l.delete,
       destructive: true,
     );
@@ -355,7 +355,7 @@ class _GlucoseTabState extends ConsumerState<_GlucoseTab> with AutomaticKeepAliv
                               ],
                             ),
                             subtitle: Text([
-                              '${Labels.shortDate(context, r.localDate)} ${context.n(r.localTime)}',
+                              '${Labels.shortDate(context, r.localDate)} ${Labels.clock(context, r.localTime)}',
                               Labels.glucoseContext(l, r.context),
                               if (r.note != null && r.note!.isNotEmpty) r.note!,
                               if (r.enteredBy != null) l.byName(r.enteredBy!),
@@ -460,7 +460,7 @@ class _InsulinTab extends ConsumerWidget {
                           padding: const EdgeInsets.symmetric(vertical: 2),
                           child: Text(
                             [
-                              context.n(s.time),
+                              Labels.clock(context, s.time),
                               Labels.units(context, s.insulinUnits),
                               s.daysLabel.isEmpty ? Labels.days(context, s.days) : s.daysLabel,
                               if (s.meal != 'any') Labels.meal(l, s.meal),

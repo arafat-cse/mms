@@ -6,6 +6,7 @@ import '../../core/providers.dart';
 import '../../core/push/push_service.dart';
 import '../../core/reminders/dose_background.dart';
 import '../../core/reminders/dose_notifier.dart';
+import '../../core/reminders/local_reminders.dart';
 import '../../core/reminders/widget_updater.dart';
 import '../../core/storage/session_storage.dart';
 import '../../l10n/app_localizations.dart';
@@ -193,6 +194,7 @@ class AuthController extends Notifier<AuthState> {
       final locale = await DoseBackground.savedLocale();
       await WidgetUpdater.signedOut(lookupAppLocalizations(locale), locale.languageCode);
       await DoseNotifier.cancelAll();
+      await LocalReminders.cancelAll();
     } catch (_) {
       // The widget / notifications are cosmetic; logging out must not fail because of them.
     }

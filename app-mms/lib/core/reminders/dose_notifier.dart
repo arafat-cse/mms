@@ -155,7 +155,19 @@ class DoseNotifier {
       title: title,
       body: body,
       payload: jsonEncode({'route': '/home', 'ids': doseIds, 'member': memberId}),
-      notificationDetails: NotificationDetails(
+      notificationDetails: detailsFor(channel, body, l, doseIds, testing: testing),
+    );
+  }
+
+  /// How a reminder looks and sounds (shown now by [showDue] or scheduled by LocalReminders).
+  static NotificationDetails detailsFor(
+    AndroidNotificationChannel channel,
+    String body,
+    AppLocalizations l,
+    List<int> doseIds, {
+    bool testing = false,
+  }) =>
+      NotificationDetails(
         android: AndroidNotificationDetails(
           channel.id,
           channel.name,
@@ -178,9 +190,7 @@ class DoseNotifier {
                   AndroidNotificationAction(_missedAction, l.doseActionMissed, cancelNotification: false),
                 ],
         ),
-      ),
-    );
-  }
+      );
 
   /// "Could not save" for a notification button pressed while offline.
   static Future<void> _showFailure() async {
@@ -241,7 +251,9 @@ class DoseNotifier {
       final memberId = payload['member'] is int ? payload['member'] as int : 0;
       final saved = await DoseBackground.apply(ids, taken: action == _takenAction);
       if (saved) {
+        // The reminder that was answered goes away (a pushed one and a phone-scheduled one).
         await plugin.cancel(id: _notificationId(memberId));
+        if (response.id != null) await plugin.cancel(id: response.id!);
       } else {
         await _showFailure();
       }

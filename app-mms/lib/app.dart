@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/locale_controller.dart';
 import 'core/push/push_service.dart';
+import 'core/reminders/local_reminders.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/auth_controller.dart';
@@ -40,6 +41,9 @@ class _SmartMmsAppState extends ConsumerState<SmartMmsApp> {
   void _registerIfReady() {
     final auth = ref.read(authProvider);
     if (auth.isSignedIn && !auth.mustChangePassword) {
+      // The reminders at dose time are the phone's own: they need the notification permission even
+      // when Firebase is not set up.
+      LocalReminders.requestPermissions();
       ref.read(pushServiceProvider).register();
     }
   }

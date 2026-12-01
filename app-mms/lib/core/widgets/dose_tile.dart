@@ -30,11 +30,11 @@ class DoseTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            width: 56,
+            width: 84,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(context.n(dose.localTime), style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+                Text(Labels.clock(context, dose.localTime), style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
                 if (showDate)
                   Text(
                     Labels.shortDate(context, dose.localDate),
@@ -82,7 +82,7 @@ class DoseTile extends StatelessWidget {
               if (dose.confirmedLocalTime != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
-                  child: Text(l.atTime(context.n(dose.confirmedLocalTime)), style: theme.textTheme.bodySmall),
+                  child: Text(l.atTime(Labels.clock(context, dose.confirmedLocalTime)), style: theme.textTheme.bodySmall),
                 ),
             ],
           ),

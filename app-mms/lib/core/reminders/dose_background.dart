@@ -9,6 +9,7 @@ import '../network/api_client.dart';
 import '../network/api_exception.dart';
 import '../storage/session_storage.dart';
 import 'dose_notifier.dart';
+import 'local_reminders.dart';
 import 'widget_updater.dart';
 
 /// Work that must run without the app screen: the notification buttons (Taken / Missed), the widget
@@ -66,16 +67,45 @@ class DoseBackground {
     if (api == null) return;
     try {
       final board = Board.fromJson(asJson(await api.get('/board')));
-      await afterBoardLoaded(board, await savedLocale());
+      await afterBoardLoaded(board, await savedLocale(), api: api);
     } catch (e) {
       debugPrint('Widget refresh failed: $e');
     }
   }
 
-  /// Called with every fresh board (app open, push, button press).
-  static Future<void> afterBoardLoaded(Board board, Locale locale) async {
+  /// Called with every fresh board (app open, push, button press): redraws the widget, sets the phone's
+  /// own reminders for the next two days and takes away reminders of doses that are closed.
+  static Future<void> afterBoardLoaded(Board board, Locale locale, {ApiClient? api}) async {
     final AppLocalizations l = lookupAppLocalizations(locale);
-    await WidgetUpdater.update(board, l, locale.languageCode);
+    final lang = locale.languageCode;
+
+    // The next two days from the website. Failing (offline, an older website) keeps what is set already.
+    List<Dose>? upcoming;
+    try {
+      final client = api ?? await DoseBackground.client();
+      if (client != null) {
+        upcoming = asList(asJson(await client.get('/doses/upcoming'))['doses'], Dose.fromJson);
+      }
+    } catch (e) {
+      debugPrint('Upcoming doses not loaded: $e');
+    }
+
+    await WidgetUpdater.update(board, l, lang, upcoming: upcoming ?? const []);
+
+    final items = <ReminderDose>[];
+    if (upcoming != null) {
+      for (final d in upcoming) {
+        items.add(ReminderDose(d, d.member?.id ?? 0, d.member?.name ?? ''));
+      }
+    } else {
+      // Today's doses from the board are still worth an alarm each.
+      for (final card in board.cards) {
+        for (final d in card.doses) {
+          items.add(ReminderDose(d, card.member.id, card.member.name));
+        }
+      }
+    }
+    await LocalReminders.sync(items, l, lang, cancelOthers: upcoming != null);
     await DoseNotifier.clearClosed(board);
   }
 }

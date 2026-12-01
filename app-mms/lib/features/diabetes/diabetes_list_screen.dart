@@ -48,7 +48,7 @@ class DiabetesListScreen extends ConsumerWidget {
                           : context.l.latestValue(
                               context.n(item.latest!.valueMgdl),
                               Labels.shortDate(context, item.latest!.localDate),
-                              context.n(item.latest!.localTime),
+                              Labels.clock(context, item.latest!.localTime),
                             ),
                     ),
                     trailing: item.latest == null ? null : StatusChip.info(item.latest!.level),

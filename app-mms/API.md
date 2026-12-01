@@ -299,3 +299,28 @@ Errors (all with `message` translated and `suggested_slots`, so the app can stil
   `"new_login": { "login": Login, "temporary_password": "…", "message": "ready-to-send text" }` — shown **once**.
 - Every `Member` JSON gets `"login": { "id", "email", "active", "must_change_password" } | null` — the member's own login (null = none). Sent only to the owner (and to other family logins as null); a member login always gets `null`.
 - Validation errors use the field names above (`errors.login_email`, `errors.login_password`). If the member data is invalid nothing is created (member and login are saved together or not at all).
+
+---
+
+## Upcoming doses (local reminders)
+
+`GET /doses/upcoming?hours=48` — the open doses of the next hours, so the phone can schedule its **own** "time for medicine" notifications and fill the home-screen widget without Firebase or internet at dose time.
+
+- `hours`: default 48, minimum 1, maximum 72 (out of range is clamped, not an error).
+- Doses: status `pending` or `snoozed`, `scheduled_for` between **now − 3 h** and **now + hours**, only enabled dose times of active medicines of your family; a member login sees only its own member; another family never. Ordered by `scheduled_for`, then `id`. Company logins → 403, no token → 401.
+- Each entry is the normal `Dose` object (same as `/board`); texts follow `Accept-Language`, codes and times stay ASCII.
+- The server makes dose rows for **today and tomorrow (box local days)** every hour, so the far end of a 48–72 h window can be missing; ask again whenever the app opens (and after a push).
+- Taken / missed doses are not listed: after the phone confirms a dose (or sees it closed on the box) it must cancel the local notification for that `id`.
+
+```jsonc
+{ "now": "2026-11-25T20:30:00Z",
+  "doses": [ {
+    "id": 10, "schedule_id": 4,
+    "member": { "id": 2, "name": "Rahim", "color": "#006699" },
+    "medicine": { "id": 1, "name": "Napa", "strength": "500 mg", "kind": "oral" },
+    "slot": 1, "slot_label": "Morning", "dose_text": "1 tablet", "insulin_units": null, "insulin_type": null,
+    "meal": "any",
+    "scheduled_for": "2026-11-25T21:00:00Z", "local_date": "2026-11-26", "local_time": "03:00",
+    "status": { "key": "pending", "label": "Waiting", "tone": "gray" },
+    "confirmed_at": null, "confirmed_local_time": null, "snooze_count": 0 } ] }
+```

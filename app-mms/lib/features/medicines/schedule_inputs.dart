@@ -38,7 +38,7 @@ class TimesPicker extends StatelessWidget {
       context: context,
       initialTime: TimeOfDay(hour: int.parse(parts[0]), minute: int.parse(parts[1])),
       builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
+        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: false),
         child: child!,
       ),
     );
@@ -59,7 +59,7 @@ class TimesPicker extends StatelessWidget {
             for (final e in quick.entries)
               OutlinedButton(
                 onPressed: () => _add(e.value),
-                child: Text('${e.key} ${context.n(e.value)}'),
+                child: Text('${e.key} ${Labels.clock(context, e.value)}'),
               ),
             FilledButton.tonalIcon(
               onPressed: () => _pick(context),
@@ -79,7 +79,7 @@ class TimesPicker extends StatelessWidget {
               for (final t in times)
                 InputChip(
                   avatar: const Icon(Icons.alarm, size: 18),
-                  label: Text(context.n(t), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                  label: Text(Labels.clock(context, t), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                   onDeleted: single ? null : () => onChanged([...times]..remove(t)),
                 ),
             ],

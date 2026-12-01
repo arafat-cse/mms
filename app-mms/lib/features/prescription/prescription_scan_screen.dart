@@ -488,7 +488,7 @@ class _ClockRow extends StatelessWidget {
       context: context,
       initialTime: TimeOfDay(hour: int.parse(parts[0]), minute: int.parse(parts[1])),
       builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
+        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: false),
         child: child!,
       ),
     );
@@ -513,7 +513,7 @@ class _ClockRow extends StatelessWidget {
             for (final t in scanTimes)
               ActionChip(
                 avatar: const Icon(Icons.schedule, size: 18),
-                label: Text('${_timeName(l, t)} ${context.n(clock[t])}'),
+                label: Text('${_timeName(l, t)} ${Labels.clock(context, clock[t])}'),
                 onPressed: () => _pick(context, t),
               ),
           ],

@@ -128,7 +128,7 @@ class _EditBodyState extends ConsumerState<_EditBody> {
     final l = context.l;
     final ok = await confirmAction(
       context,
-      title: l.deleteTimeTitle(context.n(s.time)),
+      title: l.deleteTimeTitle(Labels.clock(context, s.time)),
       message: l.deleteTimeMessage,
       confirmLabel: l.delete,
       destructive: true,
@@ -229,7 +229,7 @@ class _EditBodyState extends ConsumerState<_EditBody> {
                     color: s.enabled ? AppColors.secondary : AppColors.gray,
                   ),
                   title: Text(
-                    context.n(s.time),
+                    Labels.clock(context, s.time),
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       decoration: s.enabled ? null : TextDecoration.lineThrough,

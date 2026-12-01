@@ -66,7 +66,7 @@ class _GlucoseFormState extends ConsumerState<_GlucoseForm> {
       context: context,
       initialTime: TimeOfDay.fromDateTime(_when),
       builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
+        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: false),
         child: child!,
       ),
     );
@@ -174,7 +174,7 @@ class _GlucoseFormState extends ConsumerState<_GlucoseForm> {
                 suffixIcon: const Icon(Icons.edit_calendar),
                 errorText: _error?.field('measured_at'),
               ),
-              child: Text(context.n(_whenText)),
+              child: Text('${context.n(Labels.ymd(_when))} ${Labels.clock(context, Labels.hm(_when.hour, _when.minute))}'),
             ),
           ),
           const SizedBox(height: 16),

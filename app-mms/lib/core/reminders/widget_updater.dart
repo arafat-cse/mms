@@ -31,29 +31,38 @@ class WidgetUpdater {
   }
 
   /// [board] = what the website says right now. [l] is in the app language, [lang] is `en` or `bn`.
-  static Future<void> update(Board board, AppLocalizations l, String lang) async {
+  static Future<void> update(Board board, AppLocalizations l, String lang, {List<Dose> upcoming = const []}) async {
     if (!_supported) return;
     try {
       final doses = <Map<String, Object?>>[];
+      final seen = <int>{};
+      void add(Dose dose, String memberName) {
+        final at = dose.scheduledFor;
+        if (at == null || !seen.add(dose.id)) return;
+        final slot = dose.slot == null
+            ? ''
+            : ((dose.slotLabel ?? '').isEmpty
+                ? l.compartmentChip(_digits('${dose.slot}', lang))
+                : '${_digits('${dose.slot}', lang)} · ${dose.slotLabel}');
+        doses.add({
+          'id': dose.id,
+          'med': dose.medicine.label,
+          'detail': [memberName, _doseText(l, dose, lang), slot].where((p) => p.isNotEmpty).join(' · '),
+          'time': Labels.clockText(dose.localTime, lang),
+          'at': at.millisecondsSinceEpoch ~/ 1000,
+          'st': dose.status.key,
+          'ct': dose.confirmedLocalTime == null ? '' : Labels.clockText(dose.confirmedLocalTime, lang),
+        });
+      }
+
       for (final card in board.cards) {
         for (final dose in card.doses) {
-          final at = dose.scheduledFor;
-          if (at == null) continue;
-          final slot = dose.slot == null
-              ? ''
-              : ((dose.slotLabel ?? '').isEmpty
-                  ? l.compartmentChip(_digits('${dose.slot}', lang))
-                  : '${_digits('${dose.slot}', lang)} · ${dose.slotLabel}');
-          doses.add({
-            'id': dose.id,
-            'med': dose.medicine.label,
-            'detail': [card.member.name, _doseText(l, dose, lang), slot].where((p) => p.isNotEmpty).join(' · '),
-            'time': _digits(dose.localTime, lang),
-            'at': at.millisecondsSinceEpoch ~/ 1000,
-            'st': dose.status.key,
-            'ct': dose.confirmedLocalTime == null ? '' : _digits(dose.confirmedLocalTime!, lang),
-          });
+          add(dose, card.member.name);
         }
+      }
+      // Tomorrow's doses too: the widget keeps working for two days even if the app is not opened.
+      for (final dose in upcoming) {
+        add(dose, dose.member?.name ?? '');
       }
       doses.sort((a, b) => (a['at']! as int).compareTo(b['at']! as int));
 

@@ -5,6 +5,7 @@ import 'package:smartmms/core/network/api_exception.dart';
 import 'package:smartmms/core/reminders/reminder_settings.dart';
 import 'package:smartmms/core/storage/session_storage.dart';
 import 'package:smartmms/core/theme/app_theme.dart';
+import 'package:smartmms/core/reminders/local_reminders.dart';
 import 'package:smartmms/core/utils/labels.dart';
 import 'package:smartmms/features/prescription/prescription_data.dart';
 import 'package:smartmms/l10n/app_localizations.dart';
@@ -208,6 +209,56 @@ void main() {
       final l = lookupAppLocalizations(const Locale('bn'));
       expect(l.widgetMore('{n}'), contains('{n}'));
       expect(l.widgetLastTaken('{medicine}', '{time}'), allOf(contains('{medicine}'), contains('{time}')));
+    });
+  });
+
+  group('clock with AM / PM', () {
+    test('English', () {
+      expect(Labels.clockText('08:00', 'en'), '8:00 AM');
+      expect(Labels.clockText('13:05', 'en'), '1:05 PM');
+      expect(Labels.clockText('00:30', 'en'), '12:30 AM');
+      expect(Labels.clockText('12:00', 'en'), '12:00 PM');
+      expect(Labels.clockText('22:00', 'en'), '10:00 PM');
+      expect(Labels.clockText(null, 'en'), '');
+    });
+
+    test('Bangla: part of the day and Bangla digits', () {
+      expect(Labels.clockText('08:00', 'bn'), 'সকাল ৮:০০');
+      expect(Labels.clockText('13:00', 'bn'), 'দুপুর ১:০০');
+      expect(Labels.clockText('17:15', 'bn'), 'বিকাল ৫:১৫');
+      expect(Labels.clockText('19:00', 'bn'), 'সন্ধ্যা ৭:০০');
+      expect(Labels.clockText('22:00', 'bn'), 'রাত ১০:০০');
+      expect(Labels.clockText('01:00', 'bn'), 'রাত ১:০০');
+    });
+  });
+
+  group('phone reminders', () {
+    Dose dose(int id, String at, {String status = 'pending'}) => Dose.fromJson({
+          'id': id,
+          'medicine': {'id': 1, 'name': 'Napa', 'strength': '500 mg', 'kind': 'oral'},
+          'slot': 1,
+          'dose_text': '1 tablet',
+          'scheduled_for': at,
+          'local_time': '08:00',
+          'status': {'key': status, 'label': '', 'tone': 'gray'},
+        });
+
+    test('one reminder per member and minute; past and closed doses get none', () {
+      final from = DateTime.utc(2026, 12, 1, 6, 0);
+      final items = [
+        ReminderDose(dose(1, '2026-12-01T08:00:00Z'), 7, 'Rahima'),
+        ReminderDose(dose(2, '2026-12-01T08:00:30Z'), 7, 'Rahima'), // same minute, same member
+        ReminderDose(dose(3, '2026-12-01T08:00:00Z'), 8, 'Karim'), // other member
+        ReminderDose(dose(4, '2026-12-01T05:00:00Z'), 7, 'Rahima'), // already past
+        ReminderDose(dose(5, '2026-12-01T09:00:00Z', status: 'confirmed'), 7, 'Rahima'), // closed
+        ReminderDose(dose(6, '2026-12-02T08:00:00Z'), 7, 'Rahima'), // tomorrow
+      ];
+      final groups = LocalReminders.groupByMemberAndTime(items, from);
+      expect(groups.length, 3);
+      expect(groups.first.doses.map((d) => d.dose.id).toList()..sort(), [1, 2]);
+      expect(groups.map((g) => g.at.day).toList(), [1, 1, 2]);
+      expect(LocalReminders.body(groups.first, 'en'), contains('Rahima · 8:00 AM'));
+      expect(LocalReminders.body(groups.first, 'bn'), contains('সকাল ৮:০০'));
     });
   });
 }

@@ -124,6 +124,31 @@ class Labels {
     return d == null ? (ymd ?? '') : DateFormat('d MMM', context.localeName).format(d);
   }
 
+  /// "08:00" -> "8:00 AM" (English) / "সকাল ৮:০০" (Bangla). Anything that is not HH:MM is returned as is.
+  static String clockText(String? hm, String lang) {
+    final m = RegExp(r'^(\d{1,2}):(\d{2})').firstMatch((hm ?? '').trim());
+    if (m == null) return hm ?? '';
+    final hour = int.parse(m[1]!) % 24;
+    final minute = m[2]!;
+    final h12 = hour % 12 == 0 ? 12 : hour % 12;
+    if (lang == 'bn') {
+      final part = hour >= 4 && hour < 12
+          ? 'সকাল'
+          : hour >= 12 && hour < 16
+              ? 'দুপুর'
+              : hour >= 16 && hour < 18
+                  ? 'বিকাল'
+                  : hour >= 18 && hour < 20
+                      ? 'সন্ধ্যা'
+                      : 'রাত';
+      return '$part ${toBanglaDigits('$h12:$minute')}';
+    }
+    return '$h12:$minute ${hour < 12 ? 'AM' : 'PM'}';
+  }
+
+  /// A clock time as people read it: 12-hour with AM / PM (বাংলায়: সকাল, দুপুর, বিকাল, সন্ধ্যা, রাত).
+  static String clock(BuildContext context, String? hm) => clockText(hm, context.localeName);
+
   static String hm(int hour, int minute) =>
       '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
 
