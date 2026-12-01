@@ -57,6 +57,13 @@ class MoreScreen extends ConsumerWidget {
                   )
                 : null,
           ),
+          ListTile(
+            leading: const Icon(Icons.alarm_on_outlined),
+            title: Text(l.reminders),
+            subtitle: Text(l.remindersSubtitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/reminders'),
+          ),
           const Divider(),
           ListTile(
             leading: const Icon(Icons.inventory_2_outlined),

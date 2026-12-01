@@ -21,6 +21,7 @@ import '../../features/members/member_form_screen.dart';
 import '../../features/members/members_screen.dart';
 import '../../features/prescription/prescription_scan_screen.dart';
 import '../../features/profile/profile_screen.dart';
+import '../../features/reminders/reminders_screen.dart';
 import '../../features/shell/home_shell.dart';
 import '../../features/shell/more_screen.dart';
 
@@ -144,6 +145,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         parentNavigatorKey: _rootKey,
         path: '/logins',
         builder: (_, _) => const LoginsScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootKey,
+        path: '/reminders',
+        builder: (_, _) => const RemindersScreen(),
       ),
       GoRoute(
         parentNavigatorKey: _rootKey,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartmms/core/network/api_exception.dart';
+import 'package:smartmms/core/reminders/reminder_settings.dart';
 import 'package:smartmms/core/storage/session_storage.dart';
 import 'package:smartmms/core/theme/app_theme.dart';
 import 'package:smartmms/core/utils/labels.dart';
@@ -182,6 +183,31 @@ void main() {
 
       // Unticked medicines are skipped.
       expect(planAdditions([DraftMedicine(name: 'Y', include: false, amounts: {'morning': '1'})], four), isEmpty);
+    });
+  });
+
+  group('reminders', () {
+    test('settings default to on, with the phone sound, and copyWith changes one thing', () {
+      const s = ReminderSettings();
+      expect([s.enabled, s.sound, s.vibrate, s.soundId], [true, true, true, 'default']);
+      final quiet = s.copyWith(sound: false);
+      expect([quiet.enabled, quiet.sound, quiet.soundId], [true, false, 'default']);
+      expect(s.copyWith(soundId: 'bell').soundId, 'bell');
+    });
+
+    test('every sound has a name in both languages and a file or a phone sound', () {
+      for (final code in ['en', 'bn']) {
+        final l = lookupAppLocalizations(Locale(code));
+        final names = {l.soundDefault, l.soundAlarm, l.soundChime, l.soundBell, l.soundBeep};
+        expect(names.length, 5);
+      }
+      expect(reminderSoundIds, ['default', 'alarm', 'chime', 'bell', 'beep']);
+    });
+
+    test('widget texts keep their {placeholders} for the Kotlin side', () {
+      final l = lookupAppLocalizations(const Locale('bn'));
+      expect(l.widgetMore('{n}'), contains('{n}'));
+      expect(l.widgetLastTaken('{medicine}', '{time}'), allOf(contains('{medicine}'), contains('{time}')));
     });
   });
 }

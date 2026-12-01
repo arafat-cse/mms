@@ -8,6 +8,7 @@ import '../../core/config/app_config.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/labels.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/dose_actions.dart';
 import '../../core/widgets/dose_tile.dart';
 import '../../models/models.dart';
 import '../auth/auth_controller.dart';
@@ -189,7 +190,10 @@ class _MemberCard extends StatelessWidget {
               child: Text(l.noMedicinesToday, style: theme.textTheme.bodyMedium),
             )
           else ...[
-            for (final dose in card.doses) DoseTile(dose: dose),
+            for (final dose in card.doses) ...[
+              DoseTile(dose: dose),
+              DoseActionBar(dose: dose),
+            ],
             const SizedBox(height: 8),
             Text(l.takenCount(context.n(card.taken), context.n(card.total)), style: theme.textTheme.bodySmall),
             const SizedBox(height: 4),
