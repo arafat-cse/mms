@@ -3,6 +3,10 @@
 // Push alerts to the mobile app (Services\PushAlerts). Bangla: lang/bn/push.php.
 
 return [
+    'due_title' => ':name: time for medicine',
+    'due_one' => ':medicine at :time',
+    'due_slot' => 'compartment :slot',
+
     'missed_title' => 'Missed dose',
     'missed_one' => ':name did not take :medicine at :time (compartment :slot).',
     'missed_one_no_slot' => ':name did not take :medicine at :time.',

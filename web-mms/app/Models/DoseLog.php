@@ -18,6 +18,15 @@ class DoseLog extends Model
 
     public const STATUS_MISSED = 'missed';
 
+    /**
+     * Who closed a dose (dose_logs.resolved_via).
+     */
+    public const VIA_BOX = 'box';
+
+    public const VIA_APP = 'app';
+
+    public const VIA_SERVER = 'server';
+
     public const STATUSES = [
         self::STATUS_PENDING,
         self::STATUS_CONFIRMED,
@@ -32,6 +41,10 @@ class DoseLog extends Model
         'status',
         'snooze_count',
         'confirmed_at',
+        'resolved_via',
+        'resolved_at',
+        'due_pushed_at',
+        'resolved_pushed_at',
     ];
 
     protected function casts(): array
@@ -39,6 +52,9 @@ class DoseLog extends Model
         return [
             'scheduled_for' => 'datetime',
             'confirmed_at' => 'datetime',
+            'resolved_at' => 'datetime',
+            'due_pushed_at' => 'datetime',
+            'resolved_pushed_at' => 'datetime',
             'snooze_count' => 'integer',
         ];
     }

@@ -25,6 +25,10 @@ Route::prefix('v1')->name('api.v1.')->middleware('api.locale')->group(function (
 
             Route::get('/board', V1\BoardController::class)->name('board');
 
+            // "Taken" / "Missed" from the phone (notification, widget, home screen). The box is told at its next sync.
+            Route::post('/doses/{dose}/confirm', [V1\DoseController::class, 'confirm'])->name('doses.confirm');
+            Route::post('/doses/{dose}/miss', [V1\DoseController::class, 'miss'])->name('doses.miss');
+
             Route::get('/members/form-options', [V1\MemberController::class, 'formOptions'])->name('members.options');
             Route::get('/members', [V1\MemberController::class, 'index'])->name('members.index');
             Route::post('/members', [V1\MemberController::class, 'store'])->name('members.store');

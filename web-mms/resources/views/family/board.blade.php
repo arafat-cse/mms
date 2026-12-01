@@ -116,7 +116,27 @@
                                                 @endif
                                             </div>
                                         </div>
-                                        <x-chip :tone="$dose['tone']">{{ $dose['label'] }}</x-chip>
+                                        <div class="flex shrink-0 flex-col items-end gap-2">
+                                            <x-chip :tone="$dose['tone']">{{ $dose['label'] }}</x-chip>
+                                            {{-- Same as the box buttons: the box hears about it at its next sync. --}}
+                                            @if (in_array($dose['status'], ['due', 'snoozed'], true))
+                                                <div class="flex gap-1.5">
+                                                    <form method="POST" action="{{ route('doses.confirm', $dose['log']) }}">
+                                                        @csrf
+                                                        <x-btn type="submit" variant="success" size="sm">✔ Taken</x-btn>
+                                                    </form>
+                                                    <form method="POST" action="{{ route('doses.miss', $dose['log']) }}">
+                                                        @csrf
+                                                        <x-btn type="submit" variant="ghost" size="sm">✖ Missed</x-btn>
+                                                    </form>
+                                                </div>
+                                            @elseif ($dose['status'] === 'missed')
+                                                <form method="POST" action="{{ route('doses.confirm', $dose['log']) }}">
+                                                    @csrf
+                                                    <x-btn type="submit" variant="secondary" size="sm">✔ Taken late</x-btn>
+                                                </form>
+                                            @endif
+                                        </div>
                                     </li>
                                 @endforeach
                             </ul>

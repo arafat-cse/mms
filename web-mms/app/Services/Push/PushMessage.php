@@ -11,11 +11,15 @@ class PushMessage
 
     /**
      * @param  array<string, string>  $data  all values are strings (FCM rule)
+     * @param  bool  $dataOnly  true = no "notification" part: the app itself shows the alert (with the
+     *                          family's own sound choice and the Taken / Missed buttons) or only updates
+     *                          its widget. Title and body then travel inside "data".
      */
     public function __construct(
         public readonly string $title,
         public readonly string $body,
         public readonly array $data,
+        public readonly bool $dataOnly = false,
     ) {
     }
 
@@ -26,6 +30,15 @@ class PushMessage
      */
     public function toFcm(string $token): array
     {
+        if ($this->dataOnly) {
+            return [
+                'token' => $token,
+                'data' => array_map('strval', $this->data + ['title' => $this->title, 'body' => $this->body]),
+                // High priority wakes the app even when the phone is dozing; a reminder is useless if late.
+                'android' => ['priority' => 'high', 'ttl' => '900s'],
+            ];
+        }
+
         return [
             'token' => $token,
             'notification' => ['title' => $this->title, 'body' => $this->body],

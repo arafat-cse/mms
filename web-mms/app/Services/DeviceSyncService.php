@@ -54,6 +54,7 @@ class DeviceSyncService
 
         $response['commands'] = $this->takeCommands($device);
         $response['accepted_uids'] = $acceptedUids;
+        $response['resolved'] = $this->resolvedFromPhone($device);
 
         return $response;
     }
@@ -172,6 +173,7 @@ class DeviceSyncService
                 if ($log->status !== DoseLog::STATUS_CONFIRMED) {
                     $log->status = DoseLog::STATUS_CONFIRMED;
                     $log->confirmed_at = $occurredAt;
+                    $this->closedByBox($log, $occurredAt);
                 }
                 break;
 
@@ -183,13 +185,50 @@ class DeviceSyncService
                 break;
 
             case DeviceEvent::TYPE_MISSED:
-                if ($log->status !== DoseLog::STATUS_CONFIRMED) {
+                if ($log->status !== DoseLog::STATUS_CONFIRMED && $log->status !== DoseLog::STATUS_MISSED) {
                     $log->status = DoseLog::STATUS_MISSED;
+                    $this->closedByBox($log, $occurredAt);
                 }
                 break;
         }
 
         $log->save();
+    }
+
+    private function closedByBox(DoseLog $log, Carbon $occurredAt): void
+    {
+        $log->resolved_via = DoseLog::VIA_BOX;
+        $log->resolved_at = $occurredAt;
+    }
+
+    /**
+     * Doses the family closed on the phone or website ("Taken" / "Missed") in the last hours, so the
+     * box can stop its buzzer and light for them. The list is not remembered per box: the box
+     * ignores doses it already knows, so a repeat is harmless.
+     *
+     * @return list<array{schedule_id: int, scheduled_for: int, status: string}>
+     */
+    private function resolvedFromPhone(Device $device): array
+    {
+        if ($device->member_id === null) {
+            return [];
+        }
+
+        return DoseLog::query()
+            ->where('member_id', $device->member_id)
+            ->where('resolved_via', DoseLog::VIA_APP)
+            ->where('resolved_at', '>=', now()->subHours((int) config('smartmms.dose.box_notice_hours', 12)))
+            ->whereIn('status', [DoseLog::STATUS_CONFIRMED, DoseLog::STATUS_MISSED])
+            ->orderByDesc('resolved_at')
+            ->limit(20)
+            ->get()
+            ->map(fn (DoseLog $log) => [
+                'schedule_id' => (int) $log->schedule_id,
+                'scheduled_for' => $log->scheduled_for->timestamp,
+                'status' => $log->status,
+            ])
+            ->values()
+            ->all();
     }
 
     /**

@@ -3,6 +3,10 @@
 // মোবাইল অ্যাপে পুশ সতর্কতা (Services\PushAlerts)। সংখ্যাগুলো আগে থেকেই বাংলা অঙ্কে বসানো হয়।
 
 return [
+    'due_title' => ':name: ওষুধ খাওয়ার সময়',
+    'due_one' => ':time-এর :medicine',
+    'due_slot' => 'খোপ :slot',
+
     'missed_title' => 'ওষুধ খাওয়া হয়নি',
     'missed_one' => ':name :time-এর :medicine খাননি (খোপ :slot)।',
     'missed_one_no_slot' => ':name :time-এর :medicine খাননি।',
