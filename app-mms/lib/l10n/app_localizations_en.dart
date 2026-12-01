@@ -1572,7 +1572,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderEnable => 'Remind me when it is time';
 
   @override
-  String get reminderEnableHelp => 'A notification with Taken and Missed buttons appears when a dose is due.';
+  String get reminderEnableHelp =>
+      'A notification with Taken and Missed buttons appears when a dose is due.';
 
   @override
   String get reminderSound => 'Sound';
@@ -1608,22 +1609,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderTestTitle => 'Test reminder';
 
   @override
-  String get reminderTestBody => 'This is how your medicine reminder looks and sounds.';
+  String get reminderTestBody =>
+      'This is how your medicine reminder looks and sounds.';
 
   @override
-  String get reminderBoxNote => 'The box and this phone control the same doses. Press Taken here and the box stops buzzing at its next check-in (about a minute). Press the box button and this phone updates too.';
+  String get reminderBoxNote =>
+      'The box and this phone control the same doses. Press Taken here and the box stops buzzing at its next check-in (about a minute). Press the box button and this phone updates too.';
 
   @override
   String get widgetSection => 'Home screen widget';
 
   @override
-  String get widgetHelp => 'Shows the medicine that is due, with Taken and Missed buttons. You can also add it yourself: long-press the home screen, then Widgets, then SmartMMS.';
+  String get widgetHelp =>
+      'Shows the medicine that is due, with Taken and Missed buttons. You can also add it yourself: long-press the home screen, then Widgets, then SmartMMS.';
 
   @override
   String get widgetAdd => 'Add to home screen';
 
   @override
-  String get widgetAddManual => 'Your phone cannot add it from here. Long-press the home screen, then Widgets, then SmartMMS.';
+  String get widgetAddManual =>
+      'Your phone cannot add it from here. Long-press the home screen, then Widgets, then SmartMMS.';
 
   @override
   String get widgetNone => 'No medicine today';

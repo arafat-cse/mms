@@ -1550,7 +1550,8 @@ class AppLocalizationsBn extends AppLocalizations {
   String get doseMarkedMissed => 'বাদ পড়েছে বলে সেভ হয়েছে।';
 
   @override
-  String get doseActionFailed => 'সেভ করা যায়নি। SmartMMS খুলে আবার চেষ্টা করুন।';
+  String get doseActionFailed =>
+      'সেভ করা যায়নি। SmartMMS খুলে আবার চেষ্টা করুন।';
 
   @override
   String get doseChannelName => 'ওষুধের রিমাইন্ডার';
@@ -1568,7 +1569,8 @@ class AppLocalizationsBn extends AppLocalizations {
   String get reminderEnable => 'সময় হলে আমাকে মনে করিয়ে দিন';
 
   @override
-  String get reminderEnableHelp => 'ওষুধের সময় হলে খেয়েছি ও বাদ পড়েছে বোতামসহ নোটিফিকেশন আসে।';
+  String get reminderEnableHelp =>
+      'ওষুধের সময় হলে খেয়েছি ও বাদ পড়েছে বোতামসহ নোটিফিকেশন আসে।';
 
   @override
   String get reminderSound => 'শব্দ';
@@ -1607,19 +1609,22 @@ class AppLocalizationsBn extends AppLocalizations {
   String get reminderTestBody => 'আপনার ওষুধের রিমাইন্ডার এমন দেখাবে ও শোনাবে।';
 
   @override
-  String get reminderBoxNote => 'বক্স আর এই ফোন একই ডোজ নিয়ন্ত্রণ করে। এখানে খেয়েছি চাপলে বক্সের পরের সংযোগে (প্রায় এক মিনিটে) বক্সের বাজনা থামবে। বক্সের বোতাম চাপলে এই ফোনেও আপডেট হবে।';
+  String get reminderBoxNote =>
+      'বক্স আর এই ফোন একই ডোজ নিয়ন্ত্রণ করে। এখানে খেয়েছি চাপলে বক্সের পরের সংযোগে (প্রায় এক মিনিটে) বক্সের বাজনা থামবে। বক্সের বোতাম চাপলে এই ফোনেও আপডেট হবে।';
 
   @override
   String get widgetSection => 'হোম স্ক্রিন উইজেট';
 
   @override
-  String get widgetHelp => 'যে ওষুধের সময় হয়েছে সেটি খেয়েছি ও বাদ পড়েছে বোতামসহ দেখায়। নিজেও যোগ করা যায়: হোম স্ক্রিনে চেপে ধরুন, তারপর উইজেট, তারপর SmartMMS।';
+  String get widgetHelp =>
+      'যে ওষুধের সময় হয়েছে সেটি খেয়েছি ও বাদ পড়েছে বোতামসহ দেখায়। নিজেও যোগ করা যায়: হোম স্ক্রিনে চেপে ধরুন, তারপর উইজেট, তারপর SmartMMS।';
 
   @override
   String get widgetAdd => 'হোম স্ক্রিনে যোগ করুন';
 
   @override
-  String get widgetAddManual => 'আপনার ফোন এখান থেকে যোগ করতে পারছে না। হোম স্ক্রিনে চেপে ধরুন, তারপর উইজেট, তারপর SmartMMS।';
+  String get widgetAddManual =>
+      'আপনার ফোন এখান থেকে যোগ করতে পারছে না। হোম স্ক্রিনে চেপে ধরুন, তারপর উইজেট, তারপর SmartMMS।';
 
   @override
   String get widgetNone => 'আজ কোনো ওষুধ নেই';

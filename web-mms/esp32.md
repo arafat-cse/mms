@@ -102,9 +102,11 @@ Box power gele ba restart hole schedule, unsent event, Wi-Fi shob flash theke fe
 
 `POST {server}/api/device/sync`, header `X-Device-Token`. Box pathay: `fw, mac, rssi, ip, uptime, schedule_version, time_valid, device_time, temp_c, temp_alarm, events[]` (event: `uid, schedule_id, type, scheduled_for, occurred_at`, type = `confirmed | snoozed | missed`).
 
-Box pay: `server_time`, `config` (`tz_offset_min, slot_count, snooze_minutes, missed_after_minutes, sync_interval_sec, buzzer_enabled, temp_monitor, temp_min, temp_max`, ar family-r Wi-Fi thakle `wifi_ssid`, `wifi_password`), `schedule_version`, `schedules` (version bodlale), `commands` (`["test"]`), `accepted_uids`.
+Box pay: `server_time`, `config` (`tz_offset_min, slot_count, snooze_minutes, missed_after_minutes, sync_interval_sec, buzzer_enabled, temp_monitor, temp_min, temp_max`, ar family-r Wi-Fi thakle `wifi_ssid`, `wifi_password`), `schedule_version`, `schedules` (version bodlale), `commands` (`["test"]`), `accepted_uids`, `resolved`.
 
 - Box `accepted_uids`-e je uid ashe shudhu seigulo flash theke mochhe. Network fail hole event pore abar pathay (uid ek, tai website duibar gone na).
+- `resolved` = phone ba website theke **Taken / Missed** deoya dose (gelo 12 ghonta): `[{schedule_id, scheduled_for, status}]`, status = `confirmed | missed`. Box ei dose-er buzzer ar LED bondho kore, dose-ta "handled" dhore (abar alert dey na), ar website-e **kono event pathay na** (website age thekei jane). Confirmed hole green LED 5 second + ek beep, missed hole red LED. Ek-i dose bar bar ashle box ignore kore. Dose box-e alert-er age phone-e close hole box kokhono alert-i dey na.
+- Box ar phone ek-i dose control kore: box button -> website-e event -> phone-e "taken"; phone-e Taken -> box-er porer sync-e (60 second-er moddhe) buzzer bondho. Duto ek shathe hole prothom-ta thake (taken-ke missed kora jay na; missed-ke taken kora jay).
 - Somoy NTP theke ashe; na pele website-er `server_time` theke set hoy. Somoy thik na hole box alert dey na.
 - Box-er local somoy = UTC + `tz_offset_min`. Dhaka = +360.
 
