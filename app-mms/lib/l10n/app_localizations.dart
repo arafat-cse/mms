@@ -3048,6 +3048,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open SmartMMS and log in'**
   String get widgetLogin;
+
+  /// No description provided for @voiceSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own voice'**
+  String get voiceSection;
+
+  /// No description provided for @voiceHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a voice (for example \"Khoka, take your morning medicine\") for each part of the day. At that time this phone plays your voice instead of the reminder sound, even when the phone is on silent. The voice stays on this phone only.'**
+  String get voiceHelp;
+
+  /// No description provided for @voiceChannelName.
+  ///
+  /// In en, this message translates to:
+  /// **'Own voice'**
+  String get voiceChannelName;
+
+  /// No description provided for @voiceMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning (4 AM – 12 PM)'**
+  String get voiceMorning;
+
+  /// No description provided for @voiceNoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Noon (12 PM – 4 PM)'**
+  String get voiceNoon;
+
+  /// No description provided for @voiceEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening (4 PM – 8 PM)'**
+  String get voiceEvening;
+
+  /// No description provided for @voiceNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Night (8 PM – 4 AM)'**
+  String get voiceNight;
+
+  /// No description provided for @voiceNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No voice saved – the normal sound plays'**
+  String get voiceNone;
+
+  /// No description provided for @voiceRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Record'**
+  String get voiceRecord;
+
+  /// No description provided for @voiceStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop and save'**
+  String get voiceStop;
+
+  /// No description provided for @voiceRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording… speak now (up to 30 seconds)'**
+  String get voiceRecording;
+
+  /// No description provided for @voicePick.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a file'**
+  String get voicePick;
+
+  /// No description provided for @voicePlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen'**
+  String get voicePlay;
+
+  /// No description provided for @voiceStopPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get voiceStopPlay;
+
+  /// No description provided for @voiceDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get voiceDelete;
+
+  /// No description provided for @voiceTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Test as reminder'**
+  String get voiceTest;
+
+  /// No description provided for @voiceSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice saved.'**
+  String get voiceSaved;
+
+  /// No description provided for @voiceFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The voice could not be saved. Please try again.'**
+  String get voiceFailed;
+
+  /// No description provided for @voiceNeedMic.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow the microphone to record a voice.'**
+  String get voiceNeedMic;
+
+  /// No description provided for @voiceOldPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone (Android 9 or older) cannot use your own voice as a reminder sound. The normal sound plays.'**
+  String get voiceOldPhone;
+
+  /// No description provided for @voiceFileName.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice from a file'**
+  String get voiceFileName;
+
+  /// No description provided for @voiceRecordedName.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded voice'**
+  String get voiceRecordedName;
 }
 
 class _AppLocalizationsDelegate

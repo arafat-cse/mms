@@ -1002,5 +1002,27 @@
       }
     }
   },
-  "widgetLogin": "Open SmartMMS and log in"
+  "widgetLogin": "Open SmartMMS and log in",
+  "voiceSection": "Your own voice",
+  "voiceHelp": "Record a voice (for example \"Khoka, take your morning medicine\") for each part of the day. At that time this phone plays your voice instead of the reminder sound, even when the phone is on silent. The voice stays on this phone only.",
+  "voiceChannelName": "Own voice",
+  "voiceMorning": "Morning (4 AM – 12 PM)",
+  "voiceNoon": "Noon (12 PM – 4 PM)",
+  "voiceEvening": "Evening (4 PM – 8 PM)",
+  "voiceNight": "Night (8 PM – 4 AM)",
+  "voiceNone": "No voice saved – the normal sound plays",
+  "voiceRecord": "Record",
+  "voiceStop": "Stop and save",
+  "voiceRecording": "Recording… speak now (up to 30 seconds)",
+  "voicePick": "Choose a file",
+  "voicePlay": "Listen",
+  "voiceStopPlay": "Stop",
+  "voiceDelete": "Delete",
+  "voiceTest": "Test as reminder",
+  "voiceSaved": "Voice saved.",
+  "voiceFailed": "The voice could not be saved. Please try again.",
+  "voiceNeedMic": "Allow the microphone to record a voice.",
+  "voiceOldPhone": "This phone (Android 9 or older) cannot use your own voice as a reminder sound. The normal sound plays.",
+  "voiceFileName": "Voice from a file",
+  "voiceRecordedName": "Recorded voice"
 }

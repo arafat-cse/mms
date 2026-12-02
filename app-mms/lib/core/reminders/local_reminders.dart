@@ -8,6 +8,7 @@ import '../../l10n/app_localizations.dart';
 import '../../models/models.dart';
 import '../utils/labels.dart';
 import 'dose_notifier.dart';
+import 'voice_reminders.dart';
 import 'reminder_settings.dart';
 
 /// One dose that may get a reminder, with the member it belongs to.
@@ -68,8 +69,7 @@ class LocalReminders {
         return;
       }
 
-      final channel = DoseNotifier.channelFor(settings, l);
-      await _android?.createNotificationChannel(channel);
+      final voices = await VoiceReminders.loadAll();
       final exact = await _android?.canScheduleExactNotifications() ?? false;
 
       final now = DateTime.now().toUtc().add(const Duration(seconds: 5));
@@ -81,6 +81,9 @@ class LocalReminders {
         final id = _base + (first % _range);
         wanted.add(id);
         final ids = [for (final d in group.doses) d.dose.id]..sort();
+        final slot = VoiceReminders.slotForHour(group.at.toLocal().hour);
+        final channel = DoseNotifier.channelFor(settings, l, slot: slot, voice: voices[slot]);
+        await _android?.createNotificationChannel(channel);
 
         await plugin.zonedSchedule(
           id: id,

@@ -7,6 +7,7 @@ import '../../l10n/app_localizations.dart';
 import '../../models/models.dart';
 import 'dose_background.dart';
 import 'reminder_settings.dart';
+import 'voice_reminders.dart';
 
 /// Shows the "time for medicine" reminder (with Taken / Missed buttons) on this phone.
 ///
@@ -50,7 +51,7 @@ class DoseNotifier {
 
   /// One channel per sound and vibration choice: Android fixes a channel's sound when it is created,
   /// so a changed choice needs another channel.
-  static AndroidNotificationChannel channelFor(ReminderSettings s, AppLocalizations l) {
+  static AndroidNotificationChannel channelFor(ReminderSettings s, AppLocalizations l, {String? slot, VoiceClip? voice}) {
     final vib = s.vibrate;
     final tail = vib ? 'v' : 'q';
     final name = l.doseChannelName;
@@ -64,6 +65,19 @@ class DoseNotifier {
         importance: Importance.high,
         playSound: false,
         enableVibration: vib,
+      );
+    }
+
+    // The family's own voice for this part of the day replaces the sound (played like an alarm).
+    if (voice != null && slot != null) {
+      return AndroidNotificationChannel(
+        'smartmms_dose_voice_${slot}_${voice.version}_$tail',
+        '$name – ${l.voiceChannelName}',
+        description: desc,
+        importance: Importance.max,
+        sound: UriAndroidNotificationSound(voice.uri),
+        enableVibration: vib,
+        audioAttributesUsage: AudioAttributesUsage.alarm,
       );
     }
 
@@ -103,6 +117,7 @@ class DoseNotifier {
 
     final ids = _ids(data['dose_ids']);
     if (ids.isEmpty) return;
+    final slot = VoiceReminders.slotForHour(DateTime.now().hour);
     final memberId = int.tryParse('${data['member_id']}') ?? 0;
     final l = lookupAppLocalizations(await DoseBackground.savedLocale());
 
@@ -114,11 +129,12 @@ class DoseNotifier {
       l: l,
       doseIds: ids,
       memberId: memberId,
+      slot: slot,
     );
   }
 
   /// "Send a test reminder": looks and sounds like the real one, without buttons.
-  static Future<void> showTest(AppLocalizations l) async {
+  static Future<void> showTest(AppLocalizations l, {String? slot}) async {
     await init();
     // Android 13+: the person must allow notifications once (Firebase asks too when it is set up).
     await plugin
@@ -133,6 +149,7 @@ class DoseNotifier {
       doseIds: const [],
       memberId: 0,
       testing: true,
+      slot: slot,
     );
   }
 
@@ -145,9 +162,11 @@ class DoseNotifier {
     required List<int> doseIds,
     required int memberId,
     bool testing = false,
+    String? slot,
   }) async {
     await init();
-    final channel = channelFor(settings, l);
+    final voice = slot == null ? null : await VoiceReminders.load(slot);
+    final channel = channelFor(settings, l, slot: slot, voice: voice);
     await plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.createNotificationChannel(channel);
 
     await plugin.show(

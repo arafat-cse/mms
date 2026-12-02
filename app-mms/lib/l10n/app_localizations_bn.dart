@@ -1663,4 +1663,72 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get widgetLogin => 'SmartMMS খুলে লগইন করুন';
+
+  @override
+  String get voiceSection => 'নিজের কণ্ঠস্বর';
+
+  @override
+  String get voiceHelp =>
+      'দিনের প্রতিটি সময়ের জন্য একটি কণ্ঠ রেকর্ড করুন (যেমন \"খোকা, সকালে ওষুধ খেয়ে নাও\")। সেই সময়ে এই ফোন রিমাইন্ডারের শব্দের বদলে আপনার কণ্ঠ বাজাবে, ফোন সাইলেন্ট থাকলেও। কণ্ঠ শুধু এই ফোনেই থাকে।';
+
+  @override
+  String get voiceChannelName => 'নিজের কণ্ঠ';
+
+  @override
+  String get voiceMorning => 'সকাল (ভোর ৪টা – দুপুর ১২টা)';
+
+  @override
+  String get voiceNoon => 'দুপুর (১২টা – বিকাল ৪টা)';
+
+  @override
+  String get voiceEvening => 'সন্ধ্যা (বিকাল ৪টা – রাত ৮টা)';
+
+  @override
+  String get voiceNight => 'রাত (রাত ৮টা – ভোর ৪টা)';
+
+  @override
+  String get voiceNone => 'কোনো কণ্ঠ সেভ নেই – সাধারণ শব্দ বাজবে';
+
+  @override
+  String get voiceRecord => 'রেকর্ড করুন';
+
+  @override
+  String get voiceStop => 'থামান ও সেভ করুন';
+
+  @override
+  String get voiceRecording => 'রেকর্ড হচ্ছে… এখন বলুন (সর্বোচ্চ ৩০ সেকেন্ড)';
+
+  @override
+  String get voicePick => 'ফাইল বাছুন';
+
+  @override
+  String get voicePlay => 'শুনুন';
+
+  @override
+  String get voiceStopPlay => 'থামান';
+
+  @override
+  String get voiceDelete => 'মুছুন';
+
+  @override
+  String get voiceTest => 'রিমাইন্ডার হিসেবে পরীক্ষা';
+
+  @override
+  String get voiceSaved => 'কণ্ঠ সেভ হয়েছে।';
+
+  @override
+  String get voiceFailed => 'কণ্ঠ সেভ করা গেল না। আবার চেষ্টা করুন।';
+
+  @override
+  String get voiceNeedMic => 'কণ্ঠ রেকর্ড করতে মাইক্রোফোনের অনুমতি দিন।';
+
+  @override
+  String get voiceOldPhone =>
+      'এই ফোনে (অ্যান্ড্রয়েড ৯ বা পুরনো) নিজের কণ্ঠ রিমাইন্ডারের শব্দ হিসেবে চলে না। সাধারণ শব্দ বাজবে।';
+
+  @override
+  String get voiceFileName => 'ফাইল থেকে কণ্ঠ';
+
+  @override
+  String get voiceRecordedName => 'রেকর্ড করা কণ্ঠ';
 }

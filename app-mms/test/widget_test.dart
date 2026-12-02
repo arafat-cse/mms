@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartmms/core/network/api_exception.dart';
+import 'package:smartmms/core/reminders/dose_notifier.dart';
 import 'package:smartmms/core/reminders/reminder_settings.dart';
+import 'package:smartmms/core/reminders/voice_reminders.dart';
 import 'package:smartmms/core/storage/session_storage.dart';
 import 'package:smartmms/core/theme/app_theme.dart';
 import 'package:smartmms/core/reminders/local_reminders.dart';
@@ -209,6 +212,34 @@ void main() {
       final l = lookupAppLocalizations(const Locale('bn'));
       expect(l.widgetMore('{n}'), contains('{n}'));
       expect(l.widgetLastTaken('{medicine}', '{time}'), allOf(contains('{medicine}'), contains('{time}')));
+    });
+  });
+
+  group('own voice reminders', () {
+    test('part of the day from the hour', () {
+      expect([for (final h in [4, 11, 12, 15, 16, 19, 20, 23, 0, 3]) VoiceReminders.slotForHour(h)],
+          ['morning', 'morning', 'noon', 'noon', 'evening', 'evening', 'night', 'night', 'night', 'night']);
+    });
+
+    test('a saved voice gets its own alarm channel; a new voice gets a new channel', () {
+      final l = lookupAppLocalizations(const Locale('en'));
+      const s = ReminderSettings();
+      final plain = DoseNotifier.channelFor(s, l, slot: 'morning');
+      final a = DoseNotifier.channelFor(s, l, slot: 'morning', voice: const VoiceClip(uri: 'content://a', name: 'x', version: 1));
+      final b = DoseNotifier.channelFor(s, l, slot: 'morning', voice: const VoiceClip(uri: 'content://b', name: 'x', version: 2));
+      expect(plain.id, isNot(a.id));
+      expect(a.id, isNot(b.id));
+      expect(a.sound, isA<UriAndroidNotificationSound>());
+      // Sound switched off: no voice either.
+      expect(DoseNotifier.channelFor(s.copyWith(sound: false), l, slot: 'morning', voice: const VoiceClip(uri: 'content://a', name: 'x', version: 1)).playSound, isFalse);
+    });
+
+    test('voice texts exist in both languages', () {
+      for (final code in ['en', 'bn']) {
+        final l = lookupAppLocalizations(Locale(code));
+        expect({l.voiceMorning, l.voiceNoon, l.voiceEvening, l.voiceNight}.length, 4);
+        expect(l.voiceHelp, isNotEmpty);
+      }
     });
   });
 

@@ -7,6 +7,7 @@ import '../../core/reminders/widget_updater.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/labels.dart';
 import '../../core/widgets/common.dart';
+import 'voice_section.dart';
 
 /// More → Medicine reminders: reminder on/off, sound on/off and which sound, vibration, a test
 /// reminder, and the home screen widget. These choices are for THIS phone only.
@@ -80,6 +81,8 @@ class RemindersScreen extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: NoticeBox(text: l.reminderBoxNote, icon: Icons.sync_alt),
           ),
+          const Divider(height: 32),
+          const VoiceSection(),
           const Divider(height: 32),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),

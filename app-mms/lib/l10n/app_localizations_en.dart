@@ -1667,4 +1667,72 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get widgetLogin => 'Open SmartMMS and log in';
+
+  @override
+  String get voiceSection => 'Your own voice';
+
+  @override
+  String get voiceHelp =>
+      'Record a voice (for example \"Khoka, take your morning medicine\") for each part of the day. At that time this phone plays your voice instead of the reminder sound, even when the phone is on silent. The voice stays on this phone only.';
+
+  @override
+  String get voiceChannelName => 'Own voice';
+
+  @override
+  String get voiceMorning => 'Morning (4 AM – 12 PM)';
+
+  @override
+  String get voiceNoon => 'Noon (12 PM – 4 PM)';
+
+  @override
+  String get voiceEvening => 'Evening (4 PM – 8 PM)';
+
+  @override
+  String get voiceNight => 'Night (8 PM – 4 AM)';
+
+  @override
+  String get voiceNone => 'No voice saved – the normal sound plays';
+
+  @override
+  String get voiceRecord => 'Record';
+
+  @override
+  String get voiceStop => 'Stop and save';
+
+  @override
+  String get voiceRecording => 'Recording… speak now (up to 30 seconds)';
+
+  @override
+  String get voicePick => 'Choose a file';
+
+  @override
+  String get voicePlay => 'Listen';
+
+  @override
+  String get voiceStopPlay => 'Stop';
+
+  @override
+  String get voiceDelete => 'Delete';
+
+  @override
+  String get voiceTest => 'Test as reminder';
+
+  @override
+  String get voiceSaved => 'Voice saved.';
+
+  @override
+  String get voiceFailed => 'The voice could not be saved. Please try again.';
+
+  @override
+  String get voiceNeedMic => 'Allow the microphone to record a voice.';
+
+  @override
+  String get voiceOldPhone =>
+      'This phone (Android 9 or older) cannot use your own voice as a reminder sound. The normal sound plays.';
+
+  @override
+  String get voiceFileName => 'Voice from a file';
+
+  @override
+  String get voiceRecordedName => 'Recorded voice';
 }
