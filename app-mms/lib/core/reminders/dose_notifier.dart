@@ -186,8 +186,8 @@ class DoseNotifier {
           actions: doseIds.isEmpty
               ? null
               : [
-                  AndroidNotificationAction(_takenAction, l.doseActionTaken, cancelNotification: false),
-                  AndroidNotificationAction(_missedAction, l.doseActionMissed, cancelNotification: false),
+                  AndroidNotificationAction(_takenAction, l.doseActionTaken, cancelNotification: true),
+                  AndroidNotificationAction(_missedAction, l.doseActionMissed, cancelNotification: true),
                 ],
         ),
       );

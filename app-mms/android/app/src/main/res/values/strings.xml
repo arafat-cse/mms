@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_description">Next medicine, with Taken and Missed buttons</string>
+    <string name="widget_description">Your next 5 medicines, with small Taken and Missed buttons</string>
 </resources>

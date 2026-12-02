@@ -30,6 +30,9 @@ class WidgetUpdater {
     return dose.doseText ?? '';
   }
 
+  /// "Before meal" / "After meal" (nothing when the prescription does not say).
+  static String _meal(AppLocalizations l, Dose dose) => dose.meal == 'any' ? '' : Labels.meal(l, dose.meal);
+
   /// [board] = what the website says right now. [l] is in the app language, [lang] is `en` or `bn`.
   static Future<void> update(Board board, AppLocalizations l, String lang, {List<Dose> upcoming = const []}) async {
     if (!_supported) return;
@@ -47,7 +50,7 @@ class WidgetUpdater {
         doses.add({
           'id': dose.id,
           'med': dose.medicine.label,
-          'detail': [memberName, _doseText(l, dose, lang), slot].where((p) => p.isNotEmpty).join(' · '),
+          'detail': [memberName, _doseText(l, dose, lang), slot, _meal(l, dose)].where((p) => p.isNotEmpty).join(' · '),
           'time': Labels.clockText(dose.localTime, lang),
           'at': at.millisecondsSinceEpoch ~/ 1000,
           'st': dose.status.key,
