@@ -1631,7 +1631,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your phone cannot add it from here. Long-press the home screen, then Widgets, then SmartMMS.';
 
   @override
-  String get widgetNone => 'No medicine today';
+  String get widgetNone => 'No medicine due now';
 
   @override
   String get widgetDue => 'Time for medicine';

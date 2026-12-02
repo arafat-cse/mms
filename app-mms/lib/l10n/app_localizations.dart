@@ -2992,7 +2992,7 @@ abstract class AppLocalizations {
   /// No description provided for @widgetNone.
   ///
   /// In en, this message translates to:
-  /// **'No medicine today'**
+  /// **'No medicine due now'**
   String get widgetNone;
 
   /// No description provided for @widgetDue.

@@ -139,8 +139,8 @@ class MedicineWidgetProvider : HomeWidgetProvider() {
         val open = doses.filter { it.isOpen }.sortedBy { it.at }
         val due = open.filter { it.at <= now }
         val later = open.filter { it.at > now }
-        // Due now first, then the next ones; at most 5 lines.
-        val list = (due + later).take(rows.size)
+        // Only the medicines whose time has come (a taken / missed one is gone); at most 5 lines.
+        val list = due.take(rows.size)
 
         when {
             list.isNotEmpty() -> {
@@ -150,7 +150,7 @@ class MedicineWidgetProvider : HomeWidgetProvider() {
                     if (due.isNotEmpty()) R.drawable.widget_bg_due else R.drawable.widget_bg,
                 )
                 views.setTextViewText(R.id.widget_title, if (due.isNotEmpty()) s("due") else s("next"))
-                val hidden = open.size - list.size
+                val hidden = due.size - list.size
                 if (hidden > 0) views.setTextViewText(R.id.widget_more, s("more").replace("{n}", digits(hidden.toString())))
 
                 list.forEachIndexed { i, dose ->
@@ -177,6 +177,11 @@ class MedicineWidgetProvider : HomeWidgetProvider() {
                         views.setViewVisibility(row.missed, View.GONE)
                     }
                 }
+            }
+            later.isNotEmpty() -> {
+                views.setInt(R.id.widget_root, "setBackgroundResource", R.drawable.widget_bg)
+                views.setTextViewText(R.id.widget_title, "SmartMMS")
+                message(s("none"))
             }
             doses.isNotEmpty() -> {
                 val missed = doses.count { it.status == "missed" }

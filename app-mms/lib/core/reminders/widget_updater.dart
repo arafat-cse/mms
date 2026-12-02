@@ -39,18 +39,15 @@ class WidgetUpdater {
     try {
       final doses = <Map<String, Object?>>[];
       final seen = <int>{};
+      // One person (a member's own login, or a family with one member): no need to repeat the name.
+      final showName = board.cards.length > 1;
       void add(Dose dose, String memberName) {
         final at = dose.scheduledFor;
         if (at == null || !seen.add(dose.id)) return;
-        final slot = dose.slot == null
-            ? ''
-            : ((dose.slotLabel ?? '').isEmpty
-                ? l.compartmentChip(_digits('${dose.slot}', lang))
-                : '${_digits('${dose.slot}', lang)} · ${dose.slotLabel}');
         doses.add({
           'id': dose.id,
           'med': dose.medicine.label,
-          'detail': [memberName, _doseText(l, dose, lang), slot, _meal(l, dose)].where((p) => p.isNotEmpty).join(' · '),
+          'detail': [if (showName) memberName, _doseText(l, dose, lang), _meal(l, dose)].where((p) => p.isNotEmpty).join(' · '),
           'time': Labels.clockText(dose.localTime, lang),
           'at': at.millisecondsSinceEpoch ~/ 1000,
           'st': dose.status.key,

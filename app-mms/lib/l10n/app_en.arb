@@ -959,7 +959,7 @@
   "widgetHelp": "Shows the medicine that is due, with Taken and Missed buttons. You can also add it yourself: long-press the home screen, then Widgets, then SmartMMS.",
   "widgetAdd": "Add to home screen",
   "widgetAddManual": "Your phone cannot add it from here. Long-press the home screen, then Widgets, then SmartMMS.",
-  "widgetNone": "No medicine today",
+  "widgetNone": "No medicine due now",
   "widgetDue": "Time for medicine",
   "widgetNext": "Next medicine",
   "widgetAllDone": "All done for today",

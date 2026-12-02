@@ -1627,7 +1627,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'আপনার ফোন এখান থেকে যোগ করতে পারছে না। হোম স্ক্রিনে চেপে ধরুন, তারপর উইজেট, তারপর SmartMMS।';
 
   @override
-  String get widgetNone => 'আজ কোনো ওষুধ নেই';
+  String get widgetNone => 'এখন কোনো ওষুধ খাওয়ার সময় নয়';
 
   @override
   String get widgetDue => 'ওষুধ খাওয়ার সময়';
